@@ -113,6 +113,7 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
     Route::get('orders', [OrderAdminController::class, 'index']);
     Route::get('orders/{code}', [OrderAdminController::class, 'show']);
     Route::post('orders/{code}/confirm', [OrderAdminController::class, 'confirm']);
+    Route::post('orders/{code}/confirm-transfer', [OrderAdminController::class, 'confirmTransfer']);
     Route::post('orders/{code}/process', [OrderAdminController::class, 'process']);
     Route::post('orders/{code}/ship', [OrderAdminController::class, 'ship']);
     Route::post('orders/{code}/deliver', [OrderAdminController::class, 'deliver']);

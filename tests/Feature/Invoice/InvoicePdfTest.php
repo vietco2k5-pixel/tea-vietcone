@@ -48,6 +48,13 @@ class InvoicePdfTest extends TestCase
         $this->actingAs($o->user)->get("/api/v1/orders/{$o->order_code}/invoice.pdf")->assertForbidden();
     }
 
+    public function test_guest_opening_pdf_link_gets_401_not_server_error(): void
+    {
+        $o = Order::factory()->create();
+        // Mở link PDF trong tab mới khi phiên đã hết: trình duyệt gửi Accept text/html, không phải JSON.
+        $this->get("/api/v1/orders/{$o->order_code}/invoice.pdf", ['Accept' => 'text/html'])->assertUnauthorized();
+    }
+
     public function test_pdf_of_other_customer_is_404(): void
     {
         $o = $this->completed();

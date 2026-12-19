@@ -5,6 +5,7 @@ namespace App\Http\Api\V1\Admin;
 use App\Domain\Audit\Audit;
 use App\Domain\Order\Order;
 use App\Domain\Order\OrderFulfillment;
+use App\Domain\Payment\PaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -15,7 +16,7 @@ class OrderAdminController
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $q = Order::query()->with(['items', 'user:id,name,email,phone']);
+        $q = Order::query()->with(['items', 'payments', 'user:id,name,email,phone']);
         foreach (['status', 'payment_status', 'payment_method'] as $f) {
             if ($v = $request->query($f)) {
                 $q->where($f, $v);
@@ -83,6 +84,20 @@ class OrderAdminController
         ], attributes: ['note' => 'ghi chú kiểm hàng']);
 
         return $this->done($r, 'order.returned', $this->flow->receiveReturn($this->find($code), $r->user(), $d['lines'], $d['note']), $d);
+    }
+
+    /** Xác nhận chuyển khoản VietQR khi đã thấy tiền trong sao kê. */
+    public function confirmTransfer(Request $r, string $code, PaymentService $payments): AdminOrderResource
+    {
+        $d = $r->validate([
+            'amount' => ['required', 'integer', 'min:1'],
+            'reference_code' => ['required', 'string', 'max:64'],
+            'note' => ['required', 'string', 'max:1000'],
+        ], attributes: ['amount' => 'số tiền nhận', 'reference_code' => 'mã giao dịch ngân hàng', 'note' => 'căn cứ xác nhận']);
+        $order = $this->find($code);
+        $payments->confirmTransfer($order, (int) $d['amount'], $d['reference_code'], $d['note'], $r->user());
+
+        return $this->done($r, 'order.transfer_confirmed', $order->fresh(), $d);
     }
 
     private function find(string $code): Order

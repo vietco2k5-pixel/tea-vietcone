@@ -20,7 +20,7 @@ type AdminOrder = Order & {
 };
 const ACTION_LABEL: Record<string, string> = {
   confirm: 'Xác nhận đơn', process: 'Bắt đầu chuẩn bị hàng', ship: 'Bàn giao vận chuyển', deliver: 'Giao thành công',
-  'delivery-failed': 'Giao không thành công', redeliver: 'Giao lại', 'return-to-stock': 'Hoàn hàng về kho', 'receive-return': 'Nhận hàng hoàn',
+  'confirm-transfer': 'Xác nhận đã nhận chuyển khoản', 'delivery-failed': 'Giao không thành công', redeliver: 'Giao lại', 'return-to-stock': 'Hoàn hàng về kho', 'receive-return': 'Nhận hàng hoàn',
 };
 const route = useRoute();
 const ui = useUiStore();
@@ -31,6 +31,8 @@ const error = ref('');
 const tracking = ref('');
 const failOpen = ref(false);
 const receiveOpen = ref(false);
+const transferOpen = ref(false);
+const transfer = reactive({ amount: 0, reference_code: '', note: '' });
 const recv = reactive({ note: '', lines: {} as Record<number, { sellable: number; damaged: number }> });
 
 const load = async () => (order.value = (await api.get<{ data: AdminOrder }>(`/admin/orders/${encodeURIComponent(code)}`)).data);
@@ -38,6 +40,10 @@ onMounted(load);
 
 async function act(action: string, body: Record<string, unknown> = {}) {
   if (action === 'delivery-failed' && !body.reason) return (failOpen.value = true);
+  if (action === 'confirm-transfer' && !body.reference_code) {
+    Object.assign(transfer, { amount: order.value?.total_amount ?? 0, reference_code: '', note: '' });
+    return (transferOpen.value = true);
+  }
   if (action === 'receive-return' && !body.lines) {
     recv.note = '';
     recv.lines = Object.fromEntries((order.value?.items ?? []).map((i) => [i.variant_id ?? 0, { sellable: i.quantity, damaged: 0 }]));
@@ -48,7 +54,7 @@ async function act(action: string, body: Record<string, unknown> = {}) {
   try {
     order.value = (await api.post<{ data: AdminOrder }>(`/admin/orders/${encodeURIComponent(code)}/${action}`, body)).data;
     ui.toast(`${ACTION_LABEL[action]}: xong.`);
-    failOpen.value = receiveOpen.value = false;
+    failOpen.value = receiveOpen.value = transferOpen.value = false;
   } catch (e) {
     error.value = e instanceof ValidationError ? (Object.values(e.errors)[0]?.[0] ?? e.message) : (e as Error).message;
   } finally {
@@ -86,6 +92,15 @@ const submitReceive = () =>
         :disabled="busy" @click="act(a, a === 'ship' ? { tracking_code: tracking || undefined } : {})">{{ ACTION_LABEL[a] }}</button>
     </div>
     <p v-if="error" class="field-error mt-3" role="alert">{{ error }}</p>
+
+    <form v-if="transferOpen" class="card mt-4 grid gap-3 p-5 ring-1 ring-paper-200 sm:grid-cols-2" data-test="transfer-form" @submit.prevent="act('confirm-transfer', { ...transfer })">
+      <p class="font-semibold sm:col-span-2">Xác nhận chuyển khoản VietQR</p>
+      <p class="text-sm text-ink-muted sm:col-span-2">Chỉ xác nhận khi sao kê có giao dịch đúng nội dung {{ order.order_code }}. Số tiền khác tổng đơn sẽ chuyển sang đối soát.</p>
+      <div><label for="tf-amount" class="label">Số tiền nhận (đ)</label><input id="tf-amount" v-model.number="transfer.amount" type="number" min="1" class="field" required /></div>
+      <div><label for="tf-ref" class="label">Mã giao dịch ngân hàng</label><input id="tf-ref" v-model="transfer.reference_code" class="field" required maxlength="64" data-test="transfer-ref" /></div>
+      <div class="sm:col-span-2"><label for="tf-note" class="label">Căn cứ xác nhận</label><input id="tf-note" v-model="transfer.note" class="field" required maxlength="1000" placeholder="Ví dụ: sao kê 10:05, đúng nội dung chuyển khoản" data-test="transfer-note" /></div>
+      <div class="flex gap-3 sm:col-span-2"><button class="btn-primary" :disabled="busy" data-test="transfer-submit">Xác nhận đã nhận tiền</button><button type="button" class="btn-ghost" @click="transferOpen = false">Đóng</button></div>
+    </form>
 
     <form v-if="receiveOpen" class="card mt-4 space-y-3 p-5 ring-1 ring-paper-200" @submit.prevent="submitReceive">
       <p class="font-semibold">Kiểm hàng hoàn về</p>

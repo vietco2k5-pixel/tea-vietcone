@@ -7,6 +7,7 @@ use App\Domain\Order\Enums\OrderStatus;
 use App\Domain\Order\Enums\PaymentMethod;
 use App\Domain\Order\Enums\PaymentStatus;
 use App\Domain\Order\Order;
+use App\Domain\Order\OrderActionRefused;
 use App\Domain\Order\OrderWorkflow;
 use App\Domain\Payment\Gateways\MomoGateway;
 use App\Domain\Payment\Gateways\VietQr;
@@ -58,6 +59,22 @@ class PaymentService
                     "Đã nhận thanh toán {$payment->method->label()}, mã giao dịch {$transactionCode}");
             }
         });
+    }
+
+    /**
+     * Quản trị viên xác nhận đã thấy tiền chuyển khoản VietQR trong sao kê trước khi hết hạn.
+     * Đi qua recordSuccess nên số tiền lệch vẫn chuyển đối soát (PAY-16); trình duyệt khách không bao giờ gọi được (PAY-09).
+     */
+    public function confirmTransfer(Order $o, int $amount, string $reference, string $note, User $admin): Payment
+    {
+        $payment = Payment::query()->where('order_id', $o->id)->where('method', PaymentMethod::VietQr->value)->whereNull('invalidated_at')
+            ->where('status', TransactionStatus::Pending->value)->latest('id')->first();
+        if ($o->status !== OrderStatus::PendingPayment || $o->payment_method !== PaymentMethod::VietQr || ! $payment) {
+            throw new OrderActionRefused('Chỉ xác nhận được đơn VietQR đã phát mã và đang chờ thanh toán. Đơn đã hết hạn thì xử lý ở trang Đối soát.', 'transfer_not_confirmable');
+        }
+        $this->recordSuccess($payment, $amount, $reference, ['confirmed_by_admin' => true, 'note' => $note], $admin);
+
+        return $payment->fresh();
     }
 
     /** Giao dịch thất bại/hủy/hết hạn phía cổng: vô hiệu giao dịch, đơn vẫn chờ thanh toán nếu còn hạn. */

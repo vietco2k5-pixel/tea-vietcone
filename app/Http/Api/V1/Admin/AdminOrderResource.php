@@ -38,6 +38,8 @@ class AdminOrderResource extends OrderResource
     private function adminActions(): array
     {
         return match ($this->status->value) {
+            'pending_payment' => $this->payment_method->value === 'vietqr' && $this->payments->contains(
+                fn ($p) => $p->method->value === 'vietqr' && $p->status->value === 'pending' && $p->invalidated_at === null) ? ['confirm-transfer'] : [],
             'pending_confirmation' => ['confirm'],
             'confirmed' => ['process'],
             'processing' => ['ship'],
