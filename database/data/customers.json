@@ -1,0 +1,562 @@
+[
+ {
+  "code": "KH001",
+  "name": "Khách thử nghiệm 001",
+  "email": "customer001@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 100000
+ },
+ {
+  "code": "KH002",
+  "name": "Khách thử nghiệm 002",
+  "email": "customer002@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 100000
+ },
+ {
+  "code": "KH003",
+  "name": "Khách thử nghiệm 003",
+  "email": "customer003@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 200000
+ },
+ {
+  "code": "KH004",
+  "name": "Khách thử nghiệm 004",
+  "email": "customer004@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 200000
+ },
+ {
+  "code": "KH005",
+  "name": "Khách thử nghiệm 005",
+  "email": "customer005@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 500000
+ },
+ {
+  "code": "KH006",
+  "name": "Khách thử nghiệm 006",
+  "email": "customer006@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 500000
+ },
+ {
+  "code": "KH007",
+  "name": "Khách thử nghiệm 007",
+  "email": "customer007@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 200000
+ },
+ {
+  "code": "KH008",
+  "name": "Khách thử nghiệm 008",
+  "email": "customer008@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 500000
+ },
+ {
+  "code": "KH009",
+  "name": "Khách thử nghiệm 009",
+  "email": "customer009@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 500000
+ },
+ {
+  "code": "KH010",
+  "name": "Khách thử nghiệm 010",
+  "email": "customer010@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 200000
+ },
+ {
+  "code": "KH011",
+  "name": "Khách thử nghiệm 011",
+  "email": "customer011@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 100000
+ },
+ {
+  "code": "KH012",
+  "name": "Khách thử nghiệm 012",
+  "email": "customer012@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 100000
+ },
+ {
+  "code": "KH013",
+  "name": "Khách thử nghiệm 013",
+  "email": "customer013@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 500000
+ },
+ {
+  "code": "KH014",
+  "name": "Khách thử nghiệm 014",
+  "email": "customer014@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 200000
+ },
+ {
+  "code": "KH015",
+  "name": "Khách thử nghiệm 015",
+  "email": "customer015@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 100000
+ },
+ {
+  "code": "KH016",
+  "name": "Khách thử nghiệm 016",
+  "email": "customer016@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 200000
+ },
+ {
+  "code": "KH017",
+  "name": "Khách thử nghiệm 017",
+  "email": "customer017@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 200000
+ },
+ {
+  "code": "KH018",
+  "name": "Khách thử nghiệm 018",
+  "email": "customer018@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 200000
+ },
+ {
+  "code": "KH019",
+  "name": "Khách thử nghiệm 019",
+  "email": "customer019@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 200000
+ },
+ {
+  "code": "KH020",
+  "name": "Khách thử nghiệm 020",
+  "email": "customer020@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 100000
+ },
+ {
+  "code": "KH021",
+  "name": "Khách thử nghiệm 021",
+  "email": "customer021@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 200000
+ },
+ {
+  "code": "KH022",
+  "name": "Khách thử nghiệm 022",
+  "email": "customer022@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 500000
+ },
+ {
+  "code": "KH023",
+  "name": "Khách thử nghiệm 023",
+  "email": "customer023@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 100000
+ },
+ {
+  "code": "KH024",
+  "name": "Khách thử nghiệm 024",
+  "email": "customer024@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 500000
+ },
+ {
+  "code": "KH025",
+  "name": "Khách thử nghiệm 025",
+  "email": "customer025@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 500000
+ },
+ {
+  "code": "KH026",
+  "name": "Khách thử nghiệm 026",
+  "email": "customer026@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 100000
+ },
+ {
+  "code": "KH027",
+  "name": "Khách thử nghiệm 027",
+  "email": "customer027@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 200000
+ },
+ {
+  "code": "KH028",
+  "name": "Khách thử nghiệm 028",
+  "email": "customer028@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 200000
+ },
+ {
+  "code": "KH029",
+  "name": "Khách thử nghiệm 029",
+  "email": "customer029@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 500000
+ },
+ {
+  "code": "KH030",
+  "name": "Khách thử nghiệm 030",
+  "email": "customer030@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 100000
+ },
+ {
+  "code": "KH031",
+  "name": "Khách thử nghiệm 031",
+  "email": "customer031@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 200000
+ },
+ {
+  "code": "KH032",
+  "name": "Khách thử nghiệm 032",
+  "email": "customer032@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 100000
+ },
+ {
+  "code": "KH033",
+  "name": "Khách thử nghiệm 033",
+  "email": "customer033@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 200000
+ },
+ {
+  "code": "KH034",
+  "name": "Khách thử nghiệm 034",
+  "email": "customer034@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 200000
+ },
+ {
+  "code": "KH035",
+  "name": "Khách thử nghiệm 035",
+  "email": "customer035@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 100000
+ },
+ {
+  "code": "KH036",
+  "name": "Khách thử nghiệm 036",
+  "email": "customer036@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 500000
+ },
+ {
+  "code": "KH037",
+  "name": "Khách thử nghiệm 037",
+  "email": "customer037@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 100000
+ },
+ {
+  "code": "KH038",
+  "name": "Khách thử nghiệm 038",
+  "email": "customer038@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 200000
+ },
+ {
+  "code": "KH039",
+  "name": "Khách thử nghiệm 039",
+  "email": "customer039@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 500000
+ },
+ {
+  "code": "KH040",
+  "name": "Khách thử nghiệm 040",
+  "email": "customer040@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 100000
+ },
+ {
+  "code": "KH041",
+  "name": "Khách thử nghiệm 041",
+  "email": "customer041@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 100000
+ },
+ {
+  "code": "KH042",
+  "name": "Khách thử nghiệm 042",
+  "email": "customer042@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 500000
+ },
+ {
+  "code": "KH043",
+  "name": "Khách thử nghiệm 043",
+  "email": "customer043@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 500000
+ },
+ {
+  "code": "KH044",
+  "name": "Khách thử nghiệm 044",
+  "email": "customer044@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 500000
+ },
+ {
+  "code": "KH045",
+  "name": "Khách thử nghiệm 045",
+  "email": "customer045@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 200000
+ },
+ {
+  "code": "KH046",
+  "name": "Khách thử nghiệm 046",
+  "email": "customer046@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 200000
+ },
+ {
+  "code": "KH047",
+  "name": "Khách thử nghiệm 047",
+  "email": "customer047@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 100000
+ },
+ {
+  "code": "KH048",
+  "name": "Khách thử nghiệm 048",
+  "email": "customer048@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 500000
+ },
+ {
+  "code": "KH049",
+  "name": "Khách thử nghiệm 049",
+  "email": "customer049@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 100000
+ },
+ {
+  "code": "KH050",
+  "name": "Khách thử nghiệm 050",
+  "email": "customer050@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 100000
+ },
+ {
+  "code": "KH051",
+  "name": "Khách thử nghiệm 051",
+  "email": "customer051@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 500000
+ },
+ {
+  "code": "KH052",
+  "name": "Khách thử nghiệm 052",
+  "email": "customer052@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 500000
+ },
+ {
+  "code": "KH053",
+  "name": "Khách thử nghiệm 053",
+  "email": "customer053@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 500000
+ },
+ {
+  "code": "KH054",
+  "name": "Khách thử nghiệm 054",
+  "email": "customer054@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 200000
+ },
+ {
+  "code": "KH055",
+  "name": "Khách thử nghiệm 055",
+  "email": "customer055@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 500000
+ },
+ {
+  "code": "KH056",
+  "name": "Khách thử nghiệm 056",
+  "email": "customer056@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 500000
+ },
+ {
+  "code": "KH057",
+  "name": "Khách thử nghiệm 057",
+  "email": "customer057@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 500000
+ },
+ {
+  "code": "KH058",
+  "name": "Khách thử nghiệm 058",
+  "email": "customer058@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 500000
+ },
+ {
+  "code": "KH059",
+  "name": "Khách thử nghiệm 059",
+  "email": "customer059@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 100000
+ },
+ {
+  "code": "KH060",
+  "name": "Khách thử nghiệm 060",
+  "email": "customer060@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 500000
+ },
+ {
+  "code": "KH061",
+  "name": "Khách thử nghiệm 061",
+  "email": "customer061@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 500000
+ },
+ {
+  "code": "KH062",
+  "name": "Khách thử nghiệm 062",
+  "email": "customer062@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 100000
+ },
+ {
+  "code": "KH063",
+  "name": "Khách thử nghiệm 063",
+  "email": "customer063@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 200000
+ },
+ {
+  "code": "KH064",
+  "name": "Khách thử nghiệm 064",
+  "email": "customer064@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 200000
+ },
+ {
+  "code": "KH065",
+  "name": "Khách thử nghiệm 065",
+  "email": "customer065@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 500000
+ },
+ {
+  "code": "KH066",
+  "name": "Khách thử nghiệm 066",
+  "email": "customer066@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 200000
+ },
+ {
+  "code": "KH067",
+  "name": "Khách thử nghiệm 067",
+  "email": "customer067@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 100000
+ },
+ {
+  "code": "KH068",
+  "name": "Khách thử nghiệm 068",
+  "email": "customer068@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 100000
+ },
+ {
+  "code": "KH069",
+  "name": "Khách thử nghiệm 069",
+  "email": "customer069@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 200000
+ },
+ {
+  "code": "KH070",
+  "name": "Khách thử nghiệm 070",
+  "email": "customer070@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 500000
+ },
+ {
+  "code": "KH071",
+  "name": "Khách thử nghiệm 071",
+  "email": "customer071@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 100000
+ },
+ {
+  "code": "KH072",
+  "name": "Khách thử nghiệm 072",
+  "email": "customer072@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 200000
+ },
+ {
+  "code": "KH073",
+  "name": "Khách thử nghiệm 073",
+  "email": "customer073@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 500000
+ },
+ {
+  "code": "KH074",
+  "name": "Khách thử nghiệm 074",
+  "email": "customer074@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 100000
+ },
+ {
+  "code": "KH075",
+  "name": "Khách thử nghiệm 075",
+  "email": "customer075@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 200000
+ },
+ {
+  "code": "KH076",
+  "name": "Khách thử nghiệm 076",
+  "email": "customer076@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 100000
+ },
+ {
+  "code": "KH077",
+  "name": "Khách thử nghiệm 077",
+  "email": "customer077@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 200000
+ },
+ {
+  "code": "KH078",
+  "name": "Khách thử nghiệm 078",
+  "email": "customer078@example.invalid",
+  "preferred_taste": "diu",
+  "budget": 100000
+ },
+ {
+  "code": "KH079",
+  "name": "Khách thử nghiệm 079",
+  "email": "customer079@example.invalid",
+  "preferred_taste": "dam",
+  "budget": 100000
+ },
+ {
+  "code": "KH080",
+  "name": "Khách thử nghiệm 080",
+  "email": "customer080@example.invalid",
+  "preferred_taste": "diu_nhe",
+  "budget": 100000
+ }
+]

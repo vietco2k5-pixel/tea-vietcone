@@ -1,0 +1,1602 @@
+[
+ {
+  "code": "DH001",
+  "customer": "KH001",
+  "date": "2026-11-13",
+  "method": "momo",
+  "status": "completed",
+  "items": [
+   {
+    "sku": "TC006",
+    "quantity": 1
+   },
+   {
+    "sku": "TC032",
+    "quantity": 3
+   }
+  ],
+  "payment_status": "success"
+ },
+ {
+  "code": "DH002",
+  "customer": "KH002",
+  "date": "2026-11-14",
+  "method": "vietqr",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC009",
+    "quantity": 1
+   }
+  ],
+  "payment_status": "pending"
+ },
+ {
+  "code": "DH003",
+  "customer": "KH003",
+  "date": "2026-11-15",
+  "method": "cod",
+  "status": "cancelled",
+  "items": [
+   {
+    "sku": "TC031",
+    "quantity": 1
+   },
+   {
+    "sku": "TC036",
+    "quantity": 2
+   }
+  ],
+  "payment_status": "failed"
+ },
+ {
+  "code": "DH004",
+  "customer": "KH004",
+  "date": "2026-11-16",
+  "method": "momo",
+  "status": "cancelled",
+  "items": [
+   {
+    "sku": "TC034",
+    "quantity": 3
+   }
+  ],
+  "payment_status": "cancelled"
+ },
+ {
+  "code": "DH005",
+  "customer": "KH005",
+  "date": "2026-11-17",
+  "method": "vietqr",
+  "status": "cancelled",
+  "items": [
+   {
+    "sku": "TC028",
+    "quantity": 3
+   },
+   {
+    "sku": "TC014",
+    "quantity": 3
+   }
+  ],
+  "payment_status": "expired"
+ },
+ {
+  "code": "DH006",
+  "customer": "KH006",
+  "date": "2026-11-18",
+  "method": "cod",
+  "status": "completed",
+  "items": [
+   {
+    "sku": "TC013",
+    "quantity": 3
+   }
+  ],
+  "payment_status": "success"
+ },
+ {
+  "code": "DH007",
+  "customer": "KH007",
+  "date": "2026-11-19",
+  "method": "momo",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC020",
+    "quantity": 3
+   },
+   {
+    "sku": "TC026",
+    "quantity": 3
+   }
+  ],
+  "payment_status": "pending"
+ },
+ {
+  "code": "DH008",
+  "customer": "KH008",
+  "date": "2026-11-20",
+  "method": "vietqr",
+  "status": "cancelled",
+  "items": [
+   {
+    "sku": "TC024",
+    "quantity": 2
+   }
+  ],
+  "payment_status": "failed"
+ },
+ {
+  "code": "DH009",
+  "customer": "KH009",
+  "date": "2026-11-21",
+  "method": "cod",
+  "status": "cancelled",
+  "items": [
+   {
+    "sku": "TC034",
+    "quantity": 1
+   },
+   {
+    "sku": "TC029",
+    "quantity": 1
+   }
+  ],
+  "payment_status": "cancelled"
+ },
+ {
+  "code": "DH010",
+  "customer": "KH010",
+  "date": "2026-11-22",
+  "method": "momo",
+  "status": "cancelled",
+  "items": [
+   {
+    "sku": "TC015",
+    "quantity": 1
+   }
+  ],
+  "payment_status": "expired"
+ },
+ {
+  "code": "DH011",
+  "customer": "KH011",
+  "date": "2026-11-23",
+  "method": "vietqr",
+  "status": "completed",
+  "items": [
+   {
+    "sku": "TC022",
+    "quantity": 3
+   },
+   {
+    "sku": "TC002",
+    "quantity": 3
+   }
+  ],
+  "payment_status": "success"
+ },
+ {
+  "code": "DH012",
+  "customer": "KH012",
+  "date": "2026-11-24",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC015",
+    "quantity": 3
+   }
+  ],
+  "payment_status": "pending"
+ },
+ {
+  "code": "DH013",
+  "customer": "KH013",
+  "date": "2026-11-25",
+  "method": "momo",
+  "status": "cancelled",
+  "items": [
+   {
+    "sku": "TC015",
+    "quantity": 1
+   },
+   {
+    "sku": "TC001",
+    "quantity": 3
+   }
+  ],
+  "payment_status": "failed"
+ },
+ {
+  "code": "DH014",
+  "customer": "KH014",
+  "date": "2026-11-26",
+  "method": "vietqr",
+  "status": "cancelled",
+  "items": [
+   {
+    "sku": "TC004",
+    "quantity": 1
+   }
+  ],
+  "payment_status": "cancelled"
+ },
+ {
+  "code": "DH015",
+  "customer": "KH015",
+  "date": "2026-11-12",
+  "method": "cod",
+  "status": "cancelled",
+  "items": [
+   {
+    "sku": "TC005",
+    "quantity": 2
+   },
+   {
+    "sku": "TC003",
+    "quantity": 1
+   }
+  ],
+  "payment_status": "expired"
+ },
+ {
+  "code": "DH016",
+  "customer": "KH016",
+  "date": "2026-11-13",
+  "method": "momo",
+  "status": "completed",
+  "items": [
+   {
+    "sku": "TC033",
+    "quantity": 1
+   }
+  ],
+  "payment_status": "success"
+ },
+ {
+  "code": "DH017",
+  "customer": "KH017",
+  "date": "2026-11-14",
+  "method": "vietqr",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC018",
+    "quantity": 1
+   },
+   {
+    "sku": "TC032",
+    "quantity": 3
+   }
+  ],
+  "payment_status": "pending"
+ },
+ {
+  "code": "DH018",
+  "customer": "KH018",
+  "date": "2026-11-15",
+  "method": "cod",
+  "status": "cancelled",
+  "items": [
+   {
+    "sku": "TC009",
+    "quantity": 3
+   }
+  ],
+  "payment_status": "failed"
+ },
+ {
+  "code": "DH019",
+  "customer": "KH019",
+  "date": "2026-11-16",
+  "method": "momo",
+  "status": "cancelled",
+  "items": [
+   {
+    "sku": "TC037",
+    "quantity": 1
+   },
+   {
+    "sku": "TC031",
+    "quantity": 2
+   }
+  ],
+  "payment_status": "cancelled"
+ },
+ {
+  "code": "DH020",
+  "customer": "KH020",
+  "date": "2026-11-17",
+  "method": "vietqr",
+  "status": "cancelled",
+  "items": [
+   {
+    "sku": "TC027",
+    "quantity": 1
+   }
+  ],
+  "payment_status": "expired"
+ },
+ {
+  "code": "DH021",
+  "customer": "KH021",
+  "date": "2026-11-18",
+  "method": "cod",
+  "status": "completed",
+  "items": [
+   {
+    "sku": "TC007",
+    "quantity": 2
+   },
+   {
+    "sku": "TC028",
+    "quantity": 2
+   }
+  ],
+  "payment_status": "success"
+ },
+ {
+  "code": "DH022",
+  "customer": "KH022",
+  "date": "2026-11-19",
+  "method": "momo",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC027",
+    "quantity": 2
+   }
+  ],
+  "payment_status": "pending"
+ },
+ {
+  "code": "DH023",
+  "customer": "KH023",
+  "date": "2026-11-20",
+  "method": "vietqr",
+  "status": "cancelled",
+  "items": [
+   {
+    "sku": "TC004",
+    "quantity": 1
+   },
+   {
+    "sku": "TC007",
+    "quantity": 2
+   }
+  ],
+  "payment_status": "failed"
+ },
+ {
+  "code": "DH024",
+  "customer": "KH024",
+  "date": "2026-11-21",
+  "method": "cod",
+  "status": "cancelled",
+  "items": [
+   {
+    "sku": "TC022",
+    "quantity": 1
+   }
+  ],
+  "payment_status": "cancelled"
+ },
+ {
+  "code": "DH025",
+  "customer": "KH025",
+  "date": "2026-11-22",
+  "method": "momo",
+  "status": "cancelled",
+  "items": [
+   {
+    "sku": "TC016",
+    "quantity": 1
+   },
+   {
+    "sku": "TC013",
+    "quantity": 3
+   }
+  ],
+  "payment_status": "expired"
+ },
+ {
+  "code": "DH026",
+  "customer": "KH026",
+  "date": "2026-11-23",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC029",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH027",
+  "customer": "KH027",
+  "date": "2026-11-24",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC028",
+    "quantity": 2
+   },
+   {
+    "sku": "TC012",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH028",
+  "customer": "KH028",
+  "date": "2026-11-25",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC016",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH029",
+  "customer": "KH029",
+  "date": "2026-11-26",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC029",
+    "quantity": 1
+   },
+   {
+    "sku": "TC036",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH030",
+  "customer": "KH030",
+  "date": "2026-11-12",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC035",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH031",
+  "customer": "KH031",
+  "date": "2026-11-13",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC006",
+    "quantity": 1
+   },
+   {
+    "sku": "TC016",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH032",
+  "customer": "KH032",
+  "date": "2026-11-14",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC032",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH033",
+  "customer": "KH033",
+  "date": "2026-11-15",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC014",
+    "quantity": 1
+   },
+   {
+    "sku": "TC026",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH034",
+  "customer": "KH034",
+  "date": "2026-11-16",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC025",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH035",
+  "customer": "KH035",
+  "date": "2026-11-17",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC025",
+    "quantity": 2
+   },
+   {
+    "sku": "TC017",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH036",
+  "customer": "KH036",
+  "date": "2026-11-18",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC028",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH037",
+  "customer": "KH037",
+  "date": "2026-11-19",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC036",
+    "quantity": 1
+   },
+   {
+    "sku": "TC032",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH038",
+  "customer": "KH038",
+  "date": "2026-11-20",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC019",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH039",
+  "customer": "KH039",
+  "date": "2026-11-21",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC004",
+    "quantity": 3
+   },
+   {
+    "sku": "TC038",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH040",
+  "customer": "KH040",
+  "date": "2026-11-22",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC004",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH041",
+  "customer": "KH041",
+  "date": "2026-11-23",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC021",
+    "quantity": 1
+   },
+   {
+    "sku": "TC004",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH042",
+  "customer": "KH042",
+  "date": "2026-11-24",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC031",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH043",
+  "customer": "KH043",
+  "date": "2026-11-25",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC034",
+    "quantity": 1
+   },
+   {
+    "sku": "TC011",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH044",
+  "customer": "KH044",
+  "date": "2026-11-26",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC006",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH045",
+  "customer": "KH045",
+  "date": "2026-11-12",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC005",
+    "quantity": 1
+   },
+   {
+    "sku": "TC039",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH046",
+  "customer": "KH046",
+  "date": "2026-11-13",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC016",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH047",
+  "customer": "KH047",
+  "date": "2026-11-14",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC008",
+    "quantity": 1
+   },
+   {
+    "sku": "TC037",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH048",
+  "customer": "KH048",
+  "date": "2026-11-15",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC039",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH049",
+  "customer": "KH049",
+  "date": "2026-11-16",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC040",
+    "quantity": 2
+   },
+   {
+    "sku": "TC006",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH050",
+  "customer": "KH050",
+  "date": "2026-11-17",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC038",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH051",
+  "customer": "KH051",
+  "date": "2026-11-18",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC034",
+    "quantity": 2
+   },
+   {
+    "sku": "TC021",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH052",
+  "customer": "KH052",
+  "date": "2026-11-19",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC021",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH053",
+  "customer": "KH053",
+  "date": "2026-11-20",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC017",
+    "quantity": 1
+   },
+   {
+    "sku": "TC026",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH054",
+  "customer": "KH054",
+  "date": "2026-11-21",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC020",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH055",
+  "customer": "KH055",
+  "date": "2026-11-22",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC021",
+    "quantity": 1
+   },
+   {
+    "sku": "TC005",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH056",
+  "customer": "KH056",
+  "date": "2026-11-23",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC040",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH057",
+  "customer": "KH057",
+  "date": "2026-11-24",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC007",
+    "quantity": 3
+   },
+   {
+    "sku": "TC005",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH058",
+  "customer": "KH058",
+  "date": "2026-11-25",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC033",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH059",
+  "customer": "KH059",
+  "date": "2026-11-26",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC009",
+    "quantity": 1
+   },
+   {
+    "sku": "TC023",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH060",
+  "customer": "KH060",
+  "date": "2026-11-12",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC024",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH061",
+  "customer": "KH061",
+  "date": "2026-11-13",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC011",
+    "quantity": 3
+   },
+   {
+    "sku": "TC029",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH062",
+  "customer": "KH062",
+  "date": "2026-11-14",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC020",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH063",
+  "customer": "KH063",
+  "date": "2026-11-15",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC034",
+    "quantity": 3
+   },
+   {
+    "sku": "TC001",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH064",
+  "customer": "KH064",
+  "date": "2026-11-16",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC020",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH065",
+  "customer": "KH065",
+  "date": "2026-11-17",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC007",
+    "quantity": 2
+   },
+   {
+    "sku": "TC009",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH066",
+  "customer": "KH066",
+  "date": "2026-11-18",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC007",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH067",
+  "customer": "KH067",
+  "date": "2026-11-19",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC036",
+    "quantity": 2
+   },
+   {
+    "sku": "TC010",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH068",
+  "customer": "KH068",
+  "date": "2026-11-20",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC039",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH069",
+  "customer": "KH069",
+  "date": "2026-11-21",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC022",
+    "quantity": 3
+   },
+   {
+    "sku": "TC014",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH070",
+  "customer": "KH070",
+  "date": "2026-11-22",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC017",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH071",
+  "customer": "KH071",
+  "date": "2026-11-23",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC032",
+    "quantity": 1
+   },
+   {
+    "sku": "TC017",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH072",
+  "customer": "KH072",
+  "date": "2026-11-24",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC028",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH073",
+  "customer": "KH073",
+  "date": "2026-11-25",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC003",
+    "quantity": 2
+   },
+   {
+    "sku": "TC001",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH074",
+  "customer": "KH074",
+  "date": "2026-11-26",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC017",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH075",
+  "customer": "KH075",
+  "date": "2026-11-12",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC029",
+    "quantity": 3
+   },
+   {
+    "sku": "TC036",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH076",
+  "customer": "KH076",
+  "date": "2026-11-13",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC036",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH077",
+  "customer": "KH077",
+  "date": "2026-11-14",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC008",
+    "quantity": 3
+   },
+   {
+    "sku": "TC005",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH078",
+  "customer": "KH078",
+  "date": "2026-11-15",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC035",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH079",
+  "customer": "KH079",
+  "date": "2026-11-16",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC024",
+    "quantity": 3
+   },
+   {
+    "sku": "TC038",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH080",
+  "customer": "KH080",
+  "date": "2026-11-17",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC028",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH081",
+  "customer": "KH001",
+  "date": "2026-11-18",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC003",
+    "quantity": 2
+   },
+   {
+    "sku": "TC020",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH082",
+  "customer": "KH002",
+  "date": "2026-11-19",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC023",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH083",
+  "customer": "KH003",
+  "date": "2026-11-20",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC016",
+    "quantity": 2
+   },
+   {
+    "sku": "TC007",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH084",
+  "customer": "KH004",
+  "date": "2026-11-21",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC027",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH085",
+  "customer": "KH005",
+  "date": "2026-11-22",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC010",
+    "quantity": 1
+   },
+   {
+    "sku": "TC016",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH086",
+  "customer": "KH006",
+  "date": "2026-11-23",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC027",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH087",
+  "customer": "KH007",
+  "date": "2026-11-24",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC012",
+    "quantity": 2
+   },
+   {
+    "sku": "TC022",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH088",
+  "customer": "KH008",
+  "date": "2026-11-25",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC016",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH089",
+  "customer": "KH009",
+  "date": "2026-11-26",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC011",
+    "quantity": 2
+   },
+   {
+    "sku": "TC007",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH090",
+  "customer": "KH010",
+  "date": "2026-11-12",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC031",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH091",
+  "customer": "KH011",
+  "date": "2026-11-13",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC013",
+    "quantity": 2
+   },
+   {
+    "sku": "TC030",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH092",
+  "customer": "KH012",
+  "date": "2026-11-14",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC015",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH093",
+  "customer": "KH013",
+  "date": "2026-11-15",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC002",
+    "quantity": 2
+   },
+   {
+    "sku": "TC013",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH094",
+  "customer": "KH014",
+  "date": "2026-11-16",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC018",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH095",
+  "customer": "KH015",
+  "date": "2026-11-17",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC018",
+    "quantity": 3
+   },
+   {
+    "sku": "TC023",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH096",
+  "customer": "KH016",
+  "date": "2026-11-18",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC026",
+    "quantity": 3
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH097",
+  "customer": "KH017",
+  "date": "2026-11-19",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC035",
+    "quantity": 1
+   },
+   {
+    "sku": "TC022",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH098",
+  "customer": "KH018",
+  "date": "2026-11-20",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC017",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH099",
+  "customer": "KH019",
+  "date": "2026-11-21",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC038",
+    "quantity": 1
+   },
+   {
+    "sku": "TC017",
+    "quantity": 1
+   }
+  ],
+  "payment_status": null
+ },
+ {
+  "code": "DH100",
+  "customer": "KH020",
+  "date": "2026-11-22",
+  "method": "cod",
+  "status": "pending",
+  "items": [
+   {
+    "sku": "TC039",
+    "quantity": 2
+   }
+  ],
+  "payment_status": null
+ }
+]
