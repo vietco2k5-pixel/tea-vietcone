@@ -30,7 +30,7 @@ Route::get('health', fn () => response()->json([
 // Xác thực (FR-01, FR-30, FR-31)
 Route::prefix('auth')->group(function () {
     Route::post('register', RegisterController::class)->middleware('throttle:10,1');
-    Route::post('login', LoginController::class);
+    Route::post('login', LoginController::class)->middleware('throttle:20,1');
     Route::post('password/forgot', [PasswordResetController::class, 'forgot'])->middleware('throttle:5,1');
     Route::post('password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1');
     Route::get('email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])

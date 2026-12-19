@@ -40,7 +40,7 @@ async function confirm(note: string) {
   act.busy = true;
   act.error = '';
   try {
-    const body = act.type === 'adjust' ? { on_hand: act.quantity, reason: note } : { quantity: act.quantity, note };
+    const body = act.type === 'adjust' ? { on_hand: act.quantity, expected_on_hand: act.row.on_hand, reason: note } : { quantity: act.quantity, note };
     const r = await api.post<{ data: Row }>(`/admin/inventory/${act.row.variant_id}/${act.type}`, body);
     rows.value = rows.value.map((x) => (x.variant_id === r.data.variant_id ? r.data : x));
     ui.toast(`${ACTION_LABEL[act.type]}: ${r.data.sku} còn ${r.data.on_hand}.`);

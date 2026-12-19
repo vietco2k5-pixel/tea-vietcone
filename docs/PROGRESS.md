@@ -6,7 +6,7 @@ Cập nhật: 20/12/2026, cuối đợt 1 (nền tảng). Kế hoạch các đ�
 
 | Bộ kiểm thử | Lệnh | Kết quả |
 |---|---|---|
-| PHPUnit (SQLite và MySQL 8.4 trong CI) | `php artisan test` | 96 test đạt |
+| PHPUnit (SQLite và MySQL 8.4 trong CI) | `php artisan test` | 102 test đạt |
 | Vitest (component Vue) | `npx vitest run` | 17 test đạt |
 | Kiểm tra kiểu TypeScript | `npm run typecheck` | không lỗi |
 | Playwright e2e (máy tính và điện thoại) | `npx playwright test` | 13 test đạt, 1 bỏ qua có chủ đích (luồng quản trị trên điện thoại) |

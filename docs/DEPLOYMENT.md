@@ -61,6 +61,6 @@ Mở http://localhost:8080. Compose dựng image giống hệt Vercel và một 
 
 ## Giới hạn cần biết
 
-- Hệ thống file của container không bền: ảnh tải lên từ trang quản trị lưu vào Vercel Blob khi có `BLOB_READ_WRITE_TOKEN`.
+- Hệ thống file của container không bền. Ảnh sản phẩm có sẵn (thư mục `public/images`) đi kèm mã nguồn nên luôn hiển thị. Ảnh tải lên từ trang quản trị cần kho S3 tương thích (Cloudflare R2, AWS S3...): đặt `PRODUCT_IMAGE_DISK=s3` cùng `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION` (R2 dùng `auto`), `AWS_BUCKET`, `AWS_ENDPOINT`, `AWS_URL` (địa chỉ công khai của bucket). Chưa cấu hình thì trang quản trị báo lỗi rõ ràng khi tải ảnh, thay vì lưu ảnh vào ổ tạm rồi mất.
 - Không có worker hàng đợi (`QUEUE_CONNECTION=sync`); email gửi ngay trong request.
 - Container tắt sau 5 phút không có truy cập, lần truy cập kế tiếp chậm hơn vài giây.

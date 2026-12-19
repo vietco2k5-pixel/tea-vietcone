@@ -87,6 +87,12 @@ class ProductAdminService
     public function addImage(Product $product, UploadedFile $file, ?string $alt = null): ProductImage
     {
         $disk = config('filesystems.product_images', 'public');
+        $localDisk = in_array(config("filesystems.disks.{$disk}.driver"), ['local', null], true);
+        if ($localDisk && ! config('filesystems.allow_local_product_images')) {
+            throw ValidationException::withMessages([
+                'image' => 'Chưa cấu hình kho lưu ảnh lâu dài (PRODUCT_IMAGE_DISK=s3). Ảnh lưu trên máy chủ tạm sẽ mất khi máy chủ khởi động lại.',
+            ]);
+        }
         $path = $file->store('products', $disk);
 
         return DB::transaction(function () use ($product, $disk, $path, $alt) {

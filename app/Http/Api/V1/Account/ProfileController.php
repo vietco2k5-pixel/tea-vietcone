@@ -7,6 +7,7 @@ use App\Support\Rules\VietnamesePhone;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class ProfileController
@@ -32,7 +33,7 @@ class ProfileController
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
         ]);
         $user = $request->user();
-        $user->forceFill(['password' => $data['password']])->save();
+        $user->forceFill(['password' => $data['password'], 'remember_token' => Str::random(60)])->save();
         // Đăng xuất các phiên khác của tài khoản, giữ phiên hiện tại.
         if ($request->hasSession()) {
             DB::table('sessions')->where('user_id', $user->id)->where('id', '!=', $request->session()->getId())->delete();

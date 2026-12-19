@@ -6,6 +6,7 @@ use App\Domain\Account\Enums\UserStatus;
 use App\Domain\Audit\Audit;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /** Khóa / mở tài khoản khách hàng (FR-15): khóa thì thu hồi mọi phiên và token, ghi nhật ký. */
@@ -18,7 +19,9 @@ class CustomerAdminService
         }
 
         return DB::transaction(function () use ($customer, $reason) {
-            $customer->forceFill(['status' => UserStatus::Locked, 'locked_at' => now(), 'locked_reason' => $reason])->save();
+            $customer->forceFill(['status' => UserStatus::Locked, 'locked_at' => now(), 'locked_reason' => $reason])
+                ->setRememberToken(Str::random(60));
+            $customer->save();
             DB::table('sessions')->where('user_id', $customer->id)->delete();
             $customer->tokens()->delete();
             Audit::record('customer.lock', $customer, ['reason' => $reason]);

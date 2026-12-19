@@ -63,8 +63,12 @@ class InventoryAdminController
 
     public function adjust(Request $request, ProductVariant $variant): JsonResponse
     {
-        $d = $request->validate(['on_hand' => ['required', 'integer', 'min:0', 'max:1000000'], 'reason' => ['required', 'string', 'max:255']]);
-        $this->inventory->adjust($variant, $d['on_hand'], $d['reason'], $request->user());
+        $d = $request->validate([
+            'on_hand' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'expected_on_hand' => ['nullable', 'integer', 'min:0'],
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+        $this->inventory->adjust($variant, $d['on_hand'], $d['reason'], $request->user(), $d['expected_on_hand'] ?? null);
         Audit::record('inventory.adjust', $variant, $d);
 
         return response()->json(['data' => $this->row($variant->fresh(['product', 'stock']))]);

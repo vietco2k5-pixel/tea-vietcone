@@ -51,10 +51,16 @@ class InventoryService
         });
     }
 
-    public function adjust(ProductVariant $v, int $newOnHand, string $reason, User $actor): StockMovement
+    public function adjust(ProductVariant $v, int $newOnHand, string $reason, User $actor, ?int $expectedOnHand = null): StockMovement
     {
-        return DB::transaction(function () use ($v, $newOnHand, $reason, $actor) {
+        return DB::transaction(function () use ($v, $newOnHand, $reason, $actor, $expectedOnHand) {
             $s = $this->lock([$v->id])[$v->id];
+            // Khóa lạc quan: người điều chỉnh dựa trên số tồn đã xem; số đã đổi thì yêu cầu tải lại.
+            if ($expectedOnHand !== null && $expectedOnHand !== $s->on_hand) {
+                throw ValidationException::withMessages([
+                    'on_hand' => "Tồn kho vừa được người khác thay đổi (hiện là {$s->on_hand}). Vui lòng tải lại rồi điều chỉnh.",
+                ]);
+            }
             if ($newOnHand < $s->reserved) {
                 throw ValidationException::withMessages([
                     'on_hand' => "Tồn thực tế không được nhỏ hơn số đang giữ cho đơn hàng ({$s->reserved}).",
