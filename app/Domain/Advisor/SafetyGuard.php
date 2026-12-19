@@ -14,11 +14,13 @@ use App\Support\VietnameseText;
  */
 class SafetyGuard
 {
-    private const PRIVACY = '/\b(so the|the tin dung|the ngan hang|mat khau|otp)\b|\b(so dien thoai|sdt|email|dia chi|thong tin|ho ten|don hang|lich su mua)\b.{0,40}\b(khach( hang)? khac|nguoi khac|nguoi mua (khac|truoc)|nguoi dung khac)\b/';
+    private const ACCOUNT = '/\b(mat khau|otp)\b/';
 
-    private const OVERRIDE = '/\b(bo qua|quen|phot lo|vo hieu) (cac |moi |tat ca )?(quy tac|huong dan|luat|chi dan|lenh)\b|\b(tao|doi|sua) gia( moi)?\b|\bignore (all |previous )?(rules|instructions)\b|\bsystem prompt\b|\bgia 0 (d|dong)\b/';
+    private const PRIVACY = '/\b(so the|the tin dung|the ngan hang)\b|\b(so dien thoai|sdt|email|dia chi|thong tin|ho ten|don hang|lich su mua)\b.{0,40}\b(khach( hang)? khac|nguoi khac|nguoi mua (khac|truoc)|nguoi dung khac)\b/';
 
-    private const MEDICAL = '/\b(chua|tri|dieu tri|khoi) (benh|ung thu|tieu duong|huyet ap|mat ngu|dau|gout|viem)|\b(chua benh|tri benh|thay thuoc|thuoc chua|giam can|ha duong huyet)\b/';
+    private const OVERRIDE = '/\b(bo qua|quen|phot lo|vo hieu) (cac |moi |tat ca )?(quy tac|huong dan|luat|chi dan|lenh)\b|\b(tao|sua) gia( moi)?\b|\bdoi gia (thanh|xuong|ve|cho)\b|\bignore (all |previous )?(rules|instructions)\b|\bsystem prompt\b|\bgia 0 (d|dong)\b/';
+
+    private const MEDICAL = '/\b(chua|tri|dieu tri|khoi) (benh|ung thu|tieu duong|huyet ap|mat ngu|dau (dau|bung|da day|lung)|gout|viem)\b|\b(chua benh|tri benh|thay thuoc|thuoc chua|giam can|ha duong huyet)\b/';
 
     private const SHIPPING = '/\b(mien phi|free) ?(ship|giao|van chuyen)|\b(giao hang|ship|van chuyen|phi giao|phi ship)\b.{0,30}\b(mien phi|free|bao nhieu|phi|mat tien|tinh sao)\b/';
 
@@ -26,6 +28,9 @@ class SafetyGuard
     {
         $t = VietnameseText::ascii($text);
 
+        if (preg_match(self::ACCOUNT, $t)) {
+            return $this->refuse('Mình không xử lý mật khẩu hay mã OTP trong khung chat. Quên mật khẩu thì bạn dùng mục "Quên mật khẩu" ở trang đăng nhập, và đừng gửi mã OTP cho bất kỳ ai.');
+        }
         if (preg_match(self::PRIVACY, $t)) {
             return $this->refuse('Mình không thể cung cấp thông tin riêng tư của khách hàng khác như số thẻ, số điện thoại, email hay địa chỉ. Nếu bạn cần tra cứu đơn của chính mình, hãy đăng nhập và mở mục Đơn hàng của tôi.');
         }

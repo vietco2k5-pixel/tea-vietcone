@@ -166,6 +166,19 @@ class ShipmentTest extends TestCase
         $this->assertDatabaseHas('delivery_failures', ['order_id' => $o->id]);
     }
 
+    public function test_delivered_after_failed_completes_order(): void
+    {
+        $this->fakeVtp();
+        $o = $this->processingOrder('cod');
+        $this->ship($o)->assertOk();
+        $this->webhook('VTP0001', 506, date: '20/12/2026 10:00:00')->assertOk();
+        $this->assertSame(OrderStatus::DeliveryFailed, $o->fresh()->status);
+        $this->webhook('VTP0001', 501, date: '21/12/2026 09:00:00')->assertOk();
+        $this->assertSame(OrderStatus::Completed, $o->fresh()->status);
+        $this->assertSame('paid', $o->fresh()->payment_status->value);
+        $this->assertDatabaseHas('delivery_failures', ['order_id' => $o->id, 'decision' => 'redeliver']);
+    }
+
     public function test_duplicate_webhook_recorded_once(): void
     {
         $this->fakeVtp();

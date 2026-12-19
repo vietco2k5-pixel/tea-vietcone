@@ -81,7 +81,7 @@ class ShipmentService
         $order = $shipment->order;
         try {
             match ($action) {
-                'deliver' => $this->fulfillment->deliver($order, null),
+                'deliver' => $this->carrierDelivered($order),
                 'delivery_failed' => $this->fulfillment->deliveryFailed($order, null, $statusName ?: "Hãng báo giao không thành công (mã {$statusCode})"),
                 default => null,
             };
@@ -90,5 +90,14 @@ class ShipmentService
         }
 
         return $shipment->fresh();
+    }
+
+    /** Hãng báo đã giao sau một lần báo thất bại: hãng đã tự giao lại, nên ghi giao lại rồi hoàn thành. */
+    private function carrierDelivered(Order $order): void
+    {
+        if ($order->fresh()->status === OrderStatus::DeliveryFailed) {
+            $this->fulfillment->redeliver($order, null);
+        }
+        $this->fulfillment->deliver($order, null);
     }
 }

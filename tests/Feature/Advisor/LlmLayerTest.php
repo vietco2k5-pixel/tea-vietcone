@@ -115,6 +115,10 @@ class LlmLayerTest extends TestCase
         $this->assertTrue($guard->accept('Giá 90.000đ, vừa ngân sách 100 nghìn.', $r));
         $this->assertFalse($guard->accept('Chè này chữa mất ngủ.', $r));
         $this->assertFalse($guard->accept('Chỉ 1 triệu thôi.', $r));
+        $this->assertFalse($guard->accept('Giá 650.000₫ thôi.', $r));
+        $this->assertFalse($guard->accept('Giá chỉ 650.000 cho gói này.', $r));
+        $this->assertFalse($guard->accept('Khoảng 1tr2 một cân.', $r));
+        $this->assertTrue($guard->accept('Giá 90.000₫, gói 90.000.', $r));
     }
 
     public function test_reply_with_unknown_sku_is_replaced(): void

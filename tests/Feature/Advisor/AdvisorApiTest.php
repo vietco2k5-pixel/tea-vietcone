@@ -53,6 +53,19 @@ class AdvisorApiTest extends TestCase
         $this->getJson('/api/v1/advisor/sessions')->assertUnauthorized();
     }
 
+    public function test_guarded_turn_keeps_earlier_criteria(): void
+    {
+        $other = ProductVariant::factory()->for(Product::factory()->create(['name' => 'Chè nõn tôm thử', 'tea_type' => 'non_tom']))->create(['sku' => 'TC002', 'price' => 150000]);
+        DB::table('stock_levels')->insert(['variant_id' => $other->id, 'on_hand' => 5, 'reserved' => 0, 'low_stock_threshold' => 1, 'updated_at' => now()]);
+        $this->ask('chè móc câu dưới 200 nghìn')->assertOk();
+        $this->ask('phí ship bao nhiêu?')->assertOk()->assertJsonPath('data.intent', 'policy');
+        $this->ask('chè chữa bệnh được không')->assertOk();
+        // Ngân sách và loại chè vẫn được nhớ sau hai câu bị chặn: chỉ đổi ngân sách là ra sản phẩm.
+        $this->ask('đổi ngân sách lên 300 nghìn')->assertOk()
+            ->assertJsonCount(1, 'data.products')
+            ->assertJsonPath('data.products.0.variant_id', $this->v->id);
+    }
+
     public function test_logged_in_chat_is_saved_and_continued(): void
     {
         $u = User::factory()->create();

@@ -34,7 +34,7 @@ class AdvisorService
     public function respond(string $text, Criteria $previous, ?User $u): AdvisorReply
     {
         if ($blocked = $this->guard->check($text)) {
-            return $blocked;
+            return $blocked->withCriteria($previous);
         }
 
         $started = microtime(true);

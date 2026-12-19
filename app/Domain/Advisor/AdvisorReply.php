@@ -22,6 +22,12 @@ final class AdvisorReply
         public readonly bool $guarded = false,
     ) {}
 
+    /** Câu bị chặn không được xóa tiêu chí khách đã nói trước đó. */
+    public function withCriteria(Criteria $c): AdvisorReply
+    {
+        return new AdvisorReply($this->text, $this->intent, $c, $this->matches, $this->knowledge, $this->followUp, $this->mode, $this->guarded);
+    }
+
     public function with(string $text, string $mode, bool $guarded): AdvisorReply
     {
         return new AdvisorReply($text, $this->intent, $this->criteria, $this->matches, $this->knowledge, $this->followUp, $mode, $guarded);

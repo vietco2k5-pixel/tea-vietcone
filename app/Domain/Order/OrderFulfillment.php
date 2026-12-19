@@ -80,7 +80,7 @@ class OrderFulfillment
     }
 
     /** Giao lại: không xuất kho lần hai (RET-04, INV-13). */
-    public function redeliver(Order $o, User $admin): Order
+    public function redeliver(Order $o, ?User $admin): Order
     {
         return $this->locked($o, function (Order $order) use ($admin) {
             $this->workflow->transition($order, OrderStatus::Shipping, $admin, 'Giao lại');
