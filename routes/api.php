@@ -20,8 +20,10 @@ use App\Http\Api\V1\Auth\SessionController;
 use App\Http\Api\V1\Cart\CartController;
 use App\Http\Api\V1\Catalog\CategoryController;
 use App\Http\Api\V1\Catalog\ProductController;
+use App\Http\Api\V1\Checkout\CheckoutController;
 use App\Http\Api\V1\Common\ProvinceController;
 use App\Http\Api\V1\Contact\ContactController;
+use App\Http\Api\V1\Order\OrderController;
 use App\Http\Api\V1\Shipping\ShippingQuoteController;
 use Illuminate\Support\Facades\Route;
 
@@ -68,6 +70,14 @@ Route::middleware(['auth:sanctum', 'active'])->prefix('cart')->group(function ()
     Route::put('items/{variant}', [CartController::class, 'update'])->whereNumber('variant');
     Route::delete('items/{variant}', [CartController::class, 'destroy'])->whereNumber('variant');
     Route::post('merge', [CartController::class, 'merge']);
+});
+
+// Đặt hàng và đơn của khách (FR-06, FR-08)
+Route::middleware(['auth:sanctum', 'active'])->group(function () {
+    Route::post('checkout/preview', [CheckoutController::class, 'preview']);
+    Route::get('orders', [OrderController::class, 'index']);
+    Route::get('orders/{code}', [OrderController::class, 'show']);
+    Route::post('orders', [OrderController::class, 'store'])->middleware(['verified.json', 'throttle:20,1']);
 });
 
 // Catalog công khai (FR-02, FR-03, FR-04)
