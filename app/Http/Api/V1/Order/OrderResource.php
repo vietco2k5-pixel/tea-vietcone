@@ -5,6 +5,7 @@ namespace App\Http\Api\V1\Order;
 use App\Domain\Order\Order;
 use App\Domain\Order\OrderItem;
 use App\Domain\Order\OrderStatusHistory;
+use App\Domain\Payment\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -44,6 +45,12 @@ class OrderResource extends JsonResource
             'history' => $this->whenLoaded('histories', fn () => $this->histories->map(fn (OrderStatusHistory $h) => [
                 'from_status' => $h->from_status?->value, 'to_status' => $h->to_status->value, 'to_label' => $h->to_status->label(),
                 'note' => $h->note, 'created_at' => $h->created_at?->toIso8601String(),
+            ])->values()),
+            'payments' => $this->whenLoaded('payments', fn () => $this->payments->map(fn (Payment $p) => [
+                'id' => $p->id, 'method' => $p->method->value, 'status' => $p->status->value, 'status_label' => $p->status->label(),
+                'expected_amount' => $p->expected_amount, 'received_amount' => $p->received_amount,
+                'pay_url' => $p->isAlive() ? $p->pay_url : null, 'qr_url' => $p->qr_payload,
+                'paid_at' => $p->paid_at?->toIso8601String(), 'created_at' => $p->created_at?->toIso8601String(),
             ])->values()),
             'can' => $this->abilities(),
         ];

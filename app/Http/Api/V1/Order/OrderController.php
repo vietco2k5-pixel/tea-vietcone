@@ -23,7 +23,7 @@ class OrderController
 
     public function show(Request $request, string $code): OrderResource
     {
-        return new OrderResource($this->own($request, $code)->load(['items', 'histories']));
+        return new OrderResource($this->own($request, $code)->load(['items', 'histories', 'payments']));
     }
 
     public function store(Request $request, PlaceOrder $place): JsonResponse
@@ -43,7 +43,7 @@ class OrderController
 
         $order = $place->handle($request->user(), $d, $key);
 
-        return (new OrderResource($order->load(['items', 'histories'])))
+        return (new OrderResource($order->load(['items', 'histories', 'payments'])))
             ->response()->setStatusCode($order->wasRecentlyCreated ? 201 : 200);
     }
 

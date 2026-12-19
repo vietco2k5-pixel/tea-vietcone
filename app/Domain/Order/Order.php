@@ -5,6 +5,8 @@ namespace App\Domain\Order;
 use App\Domain\Order\Enums\OrderStatus;
 use App\Domain\Order\Enums\PaymentMethod;
 use App\Domain\Order\Enums\PaymentStatus;
+use App\Domain\Payment\Payment;
+use App\Domain\Payment\TransactionStatus;
 use App\Models\User;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -54,6 +56,20 @@ class Order extends Model
         return $this->hasMany(OrderStatusHistory::class)->orderBy('id');
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->orderBy('id');
+    }
+
+    /** Có giao dịch còn khả năng nhận tiền, hoặc đã phát mã VietQR (PAY-07, PAY-08). */
+    public function hasLivePayment(): bool
+    {
+        $payments = $this->relationLoaded('payments') ? $this->payments : $this->payments()->get();
+
+        return $payments->contains(fn (Payment $p) => $p->method === PaymentMethod::VietQr
+            || ($p->status !== TransactionStatus::Succeeded && $p->invalidated_at === null));
+    }
+
     /** variant_id => số lượng, dùng cho InventoryService. @return array<int,int> */
     public function stockLines(): array
     {
@@ -74,7 +90,8 @@ class Order extends Model
         return [
             'cancel_request' => in_array($s, [OrderStatus::PendingPayment, OrderStatus::PendingVerification, OrderStatus::PendingConfirmation, OrderStatus::Confirmed], true),
             'change_method' => in_array($s, [OrderStatus::PendingPayment, OrderStatus::PendingConfirmation], true)
-                && $this->payment_status === PaymentStatus::Unpaid && ! $this->paymentExpired(),
+                && in_array($this->payment_status, [PaymentStatus::Unpaid, PaymentStatus::Pending], true)
+                && ! $this->paymentExpired() && ! $this->hasLivePayment(),
             'pay' => $s === OrderStatus::PendingPayment && $this->payment_method->isOnline() && ! $this->paymentExpired(),
             'return_request' => $s === OrderStatus::Completed && $this->completed_at?->gt(now()->subDays(3)) === true,
             'invoice' => $s !== OrderStatus::PendingPayment,

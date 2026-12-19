@@ -24,6 +24,7 @@ use App\Http\Api\V1\Checkout\CheckoutController;
 use App\Http\Api\V1\Common\ProvinceController;
 use App\Http\Api\V1\Contact\ContactController;
 use App\Http\Api\V1\Order\OrderController;
+use App\Http\Api\V1\Payment\PaymentController;
 use App\Http\Api\V1\Shipping\ShippingQuoteController;
 use Illuminate\Support\Facades\Route;
 
@@ -78,6 +79,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('orders', [OrderController::class, 'index']);
     Route::get('orders/{code}', [OrderController::class, 'show']);
     Route::post('orders', [OrderController::class, 'store'])->middleware(['verified.json', 'throttle:20,1']);
+    Route::post('orders/{code}/payments', [PaymentController::class, 'start'])->middleware('throttle:20,1');
+    Route::post('orders/{code}/payment-method', [PaymentController::class, 'changeMethod'])->middleware('throttle:20,1');
 });
 
 // Catalog công khai (FR-02, FR-03, FR-04)

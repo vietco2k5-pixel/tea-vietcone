@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // VietQR: tài khoản nhận chuyển khoản (ảnh QR từ img.vietqr.io)
+    'vietqr' => [
+        'bank_id' => env('VIETQR_BANK_ID'),
+        'account_no' => env('VIETQR_ACCOUNT_NO'),
+        'account_name' => env('VIETQR_ACCOUNT_NAME'),
+    ],
+
 ];
