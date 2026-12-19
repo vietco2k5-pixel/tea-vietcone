@@ -1,6 +1,11 @@
 <?php
 
+use App\Http\Controllers\MomoController;
 use Illuminate\Support\Facades\Route;
+
+// MoMo: IPN server–server (ngoài CSRF) và trang quay về sau khi khách thanh toán.
+Route::post('payments/momo/ipn', [MomoController::class, 'ipn'])->middleware('throttle:120,1');
+Route::get('payments/momo/return', [MomoController::class, 'return'])->middleware('throttle:60,1');
 
 /*
 | SPA Vue: mọi đường dẫn không thuộc API, tài nguyên tĩnh hay webhook đều trả

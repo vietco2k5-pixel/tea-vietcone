@@ -7,6 +7,7 @@ use App\Domain\Order\Enums\PaymentMethod;
 use App\Domain\Order\Enums\PaymentStatus;
 use App\Domain\Order\Order;
 use App\Domain\Order\OrderWorkflow;
+use App\Domain\Payment\Gateways\MomoGateway;
 use App\Domain\Payment\Gateways\VietQr;
 use App\Domain\Shipping\ShippingZone;
 use App\Models\User;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 /** Lõi thanh toán (BPM-08, BPM-09, BPM-16, BPM-21): ghi nhận kết quả, khởi tạo giao dịch, đổi phương thức. */
 class PaymentService
 {
-    public function __construct(private OrderWorkflow $workflow, private VietQr $vietQr) {}
+    public function __construct(private OrderWorkflow $workflow, private VietQr $vietQr, private MomoGateway $momo) {}
 
     /** Ghi nhận tiền về. Gọi từ IPN đã xác thực chữ ký hoặc từ quản trị viên xác nhận thủ công (PAY-09). */
     public function recordSuccess(Payment $p, int $amount, string $transactionCode, array $raw, ?User $verifiedBy = null): void
@@ -174,9 +175,18 @@ class PaymentService
         return $order->payments()->whereNull('invalidated_at')->where('status', '!=', TransactionStatus::Succeeded->value);
     }
 
+    /** Mỗi lần thử lại MoMo là một giao dịch mới {order_code}-{n}; hạn của đơn giữ nguyên (PAY-04). */
     protected function startMomo(Order $order): Payment
     {
-        throw PaymentNotAllowed::notAllowed('Thanh toán MoMo chưa sẵn sàng.');
+        $n = $order->payments()->where('method', PaymentMethod::Momo)->count() + 1;
+        $payment = Payment::query()->create([
+            'order_id' => $order->id, 'method' => PaymentMethod::Momo, 'request_id' => $order->order_code.'-'.$n,
+            'expected_amount' => $order->total_amount, 'status' => TransactionStatus::Initiated,
+        ]);
+        $payment->setRelation('order', $order);
+        $payment->update(['pay_url' => $this->momo->create($payment), 'status' => TransactionStatus::Pending]);
+
+        return $payment;
     }
 
     protected function assertNoPendingCancellation(Order $order): void

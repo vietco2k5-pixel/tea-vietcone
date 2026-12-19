@@ -23,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
             | Request::HEADER_X_FORWARDED_PORT
             | Request::HEADER_X_FORWARDED_PROTO);
         $middleware->statefulApi();
+        $middleware->validateCsrfTokens(except: ['payments/momo/ipn', 'cron/*']);
         $middleware->alias([
             'active' => EnsureActiveAccount::class,
             'verified.json' => EnsureEmailVerifiedJson::class,
