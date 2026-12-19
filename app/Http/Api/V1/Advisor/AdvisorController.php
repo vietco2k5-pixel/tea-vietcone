@@ -5,7 +5,6 @@ namespace App\Http\Api\V1\Advisor;
 use App\Domain\Advisor\AdvisorService;
 use App\Domain\Advisor\ChatMessage;
 use App\Domain\Advisor\ChatSession;
-use App\Domain\Advisor\ChatSession;
 use App\Domain\Advisor\ConversationStore;
 use App\Domain\Advisor\Criteria;
 use Illuminate\Http\JsonResponse;
