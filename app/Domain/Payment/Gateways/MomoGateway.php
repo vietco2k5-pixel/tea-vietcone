@@ -12,6 +12,11 @@ use Throwable;
 /** Cổng MoMo (API v2, captureWallet). Mọi phản hồi đều xác minh chữ ký HMAC-SHA256. */
 class MomoGateway
 {
+    public function configured(): bool
+    {
+        return ! empty(config('momo.partner_code')) && ! empty(config('momo.access_key')) && ! empty(config('momo.secret_key'));
+    }
+
     /** Tạo yêu cầu thanh toán, trả về payUrl để chuyển khách sang MoMo. */
     public function create(Payment $p): string
     {

@@ -1,14 +1,19 @@
 <?php
 
 /*
-| Cổng MoMo môi trường thử nghiệm (sandbox). Giá trị mặc định là bộ khóa thử nghiệm công khai
-| trong tài liệu dành cho nhà phát triển của MoMo, không dùng được cho giao dịch thật.
+| Cổng MoMo. MOMO_ENDPOINT=https://test-payment.momo.vn (sandbox) hoặc https://payment.momo.vn (production).
+| Bộ khóa mặc định chỉ áp dụng cho sandbox (khóa thử nghiệm công khai trong tài liệu MoMo);
+| production bắt buộc khóa thật cấp qua tài khoản MoMo Business, thiếu thì MoMo bị ẩn khỏi trang thanh toán.
 */
+$endpoint = rtrim((string) env('MOMO_ENDPOINT', 'https://test-payment.momo.vn'), '/');
+$sandbox = str_contains($endpoint, 'test-payment.momo.vn');
+
 return [
-    'endpoint' => env('MOMO_ENDPOINT', 'https://test-payment.momo.vn'),
-    'partner_code' => env('MOMO_PARTNER_CODE', 'MOMO'),
-    'access_key' => env('MOMO_ACCESS_KEY', 'F8BBA842ECF85'),
-    'secret_key' => env('MOMO_SECRET_KEY', 'K951B6PE1waDMi640xX08PD3vg6EkVlz'),
+    'endpoint' => $endpoint,
+    'sandbox' => $sandbox,
+    'partner_code' => env('MOMO_PARTNER_CODE') ?: ($sandbox ? 'MOMO' : null),
+    'access_key' => env('MOMO_ACCESS_KEY') ?: ($sandbox ? 'F8BBA842ECF85' : null),
+    'secret_key' => env('MOMO_SECRET_KEY') ?: ($sandbox ? 'K951B6PE1waDMi640xX08PD3vg6EkVlz' : null),
     'request_type' => 'captureWallet',
     'timeout' => (int) env('MOMO_TIMEOUT', 15),
 ];

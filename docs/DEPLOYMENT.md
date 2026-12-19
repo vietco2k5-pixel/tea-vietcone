@@ -59,7 +59,7 @@ Mở http://localhost:8080. Compose dựng image giống hệt Vercel và một 
 - Tác vụ định kỳ (hết hạn thanh toán): `CRON_TOKEN` (chuỗi ngẫu nhiên dài, ví dụ `php -r "echo bin2hex(random_bytes(24));"`); để trống thì đường dẫn cron trả 404. Tạo job trên https://cron-job.org gọi `https://<tên-dự-án>.vercel.app/cron/payments/expire?token=<CRON_TOKEN>` mỗi 5 phút.
 - Thanh toán: `PAYMENT_TTL_MINUTES` (mặc định 30).
 - VietQR: `VIETQR_BANK_ID` (mã BIN ngân hàng, ví dụ 970436), `VIETQR_ACCOUNT_NO`, `VIETQR_ACCOUNT_NAME` (viết hoa không dấu). Thiếu một trong ba thì khách chọn VietQR sẽ nhận thông báo "chưa cấu hình", các phương thức khác vẫn chạy. VietQR không bao giờ tự xác nhận: quản trị viên đối chiếu sao kê rồi bấm xác nhận.
-- MoMo Sandbox: `MOMO_ENDPOINT` (mặc định https://test-payment.momo.vn), `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY` (mặc định là bộ khóa thử nghiệm công khai của MoMo). `APP_URL` phải là địa chỉ https thật của trang để MoMo gọi IPN `/payments/momo/ipn`.
+- MoMo: `MOMO_ENDPOINT` = `https://payment.momo.vn` (production) hoặc `https://test-payment.momo.vn` (sandbox, mặc định), cùng `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY`. Sandbox để trống khóa thì dùng bộ khóa thử nghiệm công khai; production bắt buộc khóa thật từ tài khoản MoMo Business (M4B) đã xác minh, thiếu thì MoMo tự ẩn khỏi trang thanh toán. `APP_URL` phải là địa chỉ https thật của trang để MoMo gọi IPN `/payments/momo/ipn`.
 - Gemini: bổ sung khi chức năng này hoàn thành.
 
 ## Giới hạn cần biết

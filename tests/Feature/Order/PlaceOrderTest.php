@@ -152,6 +152,16 @@ class PlaceOrderTest extends TestCase
         $this->placeOrder($u, [$a->id], 'vietqr', 115000)->assertUnprocessable()->assertJsonValidationErrors('payment_method');
     }
 
+    public function test_momo_hidden_in_production_without_keys(): void
+    {
+        config(['momo.partner_code' => null, 'momo.access_key' => null, 'momo.secret_key' => null]);
+        $u = $this->customerWithAddress();
+        $a = $this->stockedVariant(5);
+        $this->fillCart($u, [$a->id => 1]);
+        $this->actingAs($u)->postJson('/api/v1/checkout/preview', ['variant_ids' => [$a->id], 'address_id' => $u->addresses()->first()->id])
+            ->assertOk()->assertJsonPath('data.payment_methods', ['cod', 'vietqr']);
+    }
+
     public function test_unsupported_area_cannot_order(): void
     {
         ShippingZone::query()->update(['is_active' => false]);
