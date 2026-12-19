@@ -18,6 +18,7 @@ use App\Http\Api\V1\Admin\ReturnAdminController;
 use App\Http\Api\V1\Admin\ShippingAdminController;
 use App\Http\Api\V1\Admin\TeaKnowledgeAdminController;
 use App\Http\Api\V1\Admin\VariantAdminController;
+use App\Http\Api\V1\Advisor\AdvisorController;
 use App\Http\Api\V1\Auth\EmailVerificationController;
 use App\Http\Api\V1\Auth\LoginController;
 use App\Http\Api\V1\Auth\PasswordResetController;
@@ -98,6 +99,12 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 // Catalog công khai (FR-02, FR-03, FR-04)
 Route::get('categories', [CategoryController::class, 'index']);
 Route::get('tea-guide', TeaGuideController::class);
+Route::post('advisor/messages', [AdvisorController::class, 'message'])->middleware('throttle:20,1');
+Route::middleware(['auth:sanctum', 'active'])->prefix('advisor/sessions')->group(function () {
+    Route::get('/', [AdvisorController::class, 'index']);
+    Route::get('{id}', [AdvisorController::class, 'show'])->whereNumber('id');
+    Route::delete('{id}', [AdvisorController::class, 'destroy'])->whereNumber('id');
+});
 Route::get('products', [ProductController::class, 'index']);
 Route::get('products/{slug}', [ProductController::class, 'show']);
 Route::get('products/{slug}/related', [ProductController::class, 'related']);
