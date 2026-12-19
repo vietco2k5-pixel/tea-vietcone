@@ -10,6 +10,7 @@ use App\Http\Api\V1\Admin\DashboardController;
 use App\Http\Api\V1\Admin\InventoryAdminController;
 use App\Http\Api\V1\Admin\ProductAdminController;
 use App\Http\Api\V1\Admin\ProductImageAdminController;
+use App\Http\Api\V1\Admin\ReconciliationAdminController;
 use App\Http\Api\V1\Admin\ShippingAdminController;
 use App\Http\Api\V1\Admin\VariantAdminController;
 use App\Http\Api\V1\Auth\EmailVerificationController;
@@ -98,6 +99,10 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
     Route::get('customers', [CustomerAdminController::class, 'index']);
     Route::post('customers/{user}/lock', [CustomerAdminController::class, 'lock']);
     Route::post('customers/{user}/unlock', [CustomerAdminController::class, 'unlock']);
+
+    // Đối soát thanh toán (UC-37)
+    Route::get('reconciliations', [ReconciliationAdminController::class, 'index']);
+    Route::post('reconciliations/{reconciliation}/resolve', [ReconciliationAdminController::class, 'resolve']);
 
     // Vận chuyển (FR-25)
     Route::get('shipping-zones', [ShippingAdminController::class, 'index']);

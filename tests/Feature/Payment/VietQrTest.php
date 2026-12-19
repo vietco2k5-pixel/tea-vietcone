@@ -32,7 +32,7 @@ class VietQrTest extends TestCase
         $this->travel(40)->minutes();
         $this->actingAs($u)->getJson("/api/v1/orders/{$o->order_code}")->assertOk()
             ->assertJsonPath('data.payments.0.status', 'pending')->assertJsonCount(1, 'data.payments')
-            ->assertJsonPath('data.payment_status', 'pending');
+            ->assertJsonPath('data.status', 'pending_verification');
         $this->assertNull($o->payments()->first()->invalidated_at);
     }
 

@@ -2,8 +2,10 @@
 
 namespace App\Http\Api\V1\Order;
 
+use App\Domain\Order\Enums\OrderStatus;
 use App\Domain\Order\Order;
 use App\Domain\Order\PlaceOrder;
+use App\Domain\Payment\ExpireOverduePayments;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -21,9 +23,15 @@ class OrderController
         return OrderResource::collection($orders);
     }
 
-    public function show(Request $request, string $code): OrderResource
+    public function show(Request $request, string $code, ExpireOverduePayments $expire): OrderResource
     {
-        return new OrderResource($this->own($request, $code)->load(['items', 'histories', 'payments']));
+        $order = $this->own($request, $code);
+        if ($order->status === OrderStatus::PendingPayment && $order->paymentExpired()) {
+            $expire->run($order); // xử lý lười khi cron chưa kịp chạy
+            $order->refresh();
+        }
+
+        return new OrderResource($order->load(['items', 'histories', 'payments']));
     }
 
     public function store(Request $request, PlaceOrder $place): JsonResponse

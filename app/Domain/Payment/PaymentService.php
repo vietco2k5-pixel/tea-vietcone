@@ -2,6 +2,7 @@
 
 namespace App\Domain\Payment;
 
+use App\Domain\Inventory\InventoryService;
 use App\Domain\Order\Enums\OrderStatus;
 use App\Domain\Order\Enums\PaymentMethod;
 use App\Domain\Order\Enums\PaymentStatus;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 /** Lõi thanh toán (BPM-08, BPM-09, BPM-16, BPM-21): ghi nhận kết quả, khởi tạo giao dịch, đổi phương thức. */
 class PaymentService
 {
-    public function __construct(private OrderWorkflow $workflow, private VietQr $vietQr, private MomoGateway $momo) {}
+    public function __construct(private OrderWorkflow $workflow, private VietQr $vietQr, private MomoGateway $momo, private InventoryService $inventory) {}
 
     /** Ghi nhận tiền về. Gọi từ IPN đã xác thực chữ ký hoặc từ quản trị viên xác nhận thủ công (PAY-09). */
     public function recordSuccess(Payment $p, int $amount, string $transactionCode, array $raw, ?User $verifiedBy = null): void
@@ -168,6 +169,72 @@ class PaymentService
             ['order_id' => $order->id, 'payment_id' => $payment?->id, 'reason' => $reason, 'status' => 'pending'],
             ['reference_code' => $reference, 'note' => $note],
         );
+    }
+
+    /**
+     * Quản trị viên kết luận một hồ sơ đối soát dựa trên dữ liệu giao dịch đáng tin cậy (UC-37, PAY-14).
+     * paid: ghi nhận đã thu; unpaid: hủy đơn, trả hàng; refund: tạo yêu cầu hoàn tiền.
+     */
+    public function resolveReconciliation(Reconciliation $r, string $result, ?int $amount, ?string $reference, string $note, User $admin): Reconciliation
+    {
+        return DB::transaction(function () use ($r, $result, $amount, $reference, $note, $admin) {
+            /** @var Reconciliation $rec */
+            $rec = Reconciliation::query()->lockForUpdate()->findOrFail($r->id);
+            if ($rec->status === 'resolved') {
+                throw PaymentNotAllowed::notAllowed('Hồ sơ đối soát này đã được xử lý.');
+            }
+            /** @var Order $order */
+            $order = Order::query()->lockForUpdate()->findOrFail($rec->order_id);
+            $payment = $rec->payment_id ? Payment::query()->lockForUpdate()->find($rec->payment_id) : null;
+
+            match ($result) {
+                'paid' => $this->resolvePaid($order, $payment, $amount, $reference, $admin),
+                'unpaid' => $this->resolveUnpaid($order, $admin, $note),
+                'refund' => $this->resolveRefund($order, $payment, $amount, $note),
+            };
+
+            $rec->fill(['status' => 'resolved', 'result' => $result, 'verified_amount' => $amount, 'reference_code' => $reference ?? $rec->reference_code,
+                'note' => $note, 'processed_by' => $admin->id, 'processed_at' => now()])->save();
+
+            return $rec;
+        });
+    }
+
+    private function resolvePaid(Order $order, ?Payment $payment, ?int $amount, ?string $reference, User $admin): void
+    {
+        if ($order->status === OrderStatus::Cancelled) {
+            throw PaymentNotAllowed::notAllowed('Đơn đã hủy. Hãy chọn kết luận hoàn tiền cho khách.');
+        }
+        $payment ??= $order->payments()->where('method', $order->payment_method->value)->latest('id')->first()
+            ?? Payment::query()->create(['order_id' => $order->id, 'method' => $order->payment_method, 'request_id' => $order->order_code.'-DS'.now()->format('His'),
+                'expected_amount' => $order->total_amount, 'status' => TransactionStatus::Pending]);
+        if ($payment->status !== TransactionStatus::Succeeded) {
+            $payment->fill(['status' => TransactionStatus::Succeeded, 'received_amount' => $amount ?? $payment->expected_amount,
+                'transaction_code' => $reference ?? $payment->transaction_code, 'paid_at' => now(), 'invalidated_at' => null])->save();
+        }
+        $payment->fill(['verified_at' => now(), 'verified_by' => $admin->id])->save();
+        $order->update(['payment_status' => PaymentStatus::Paid]);
+        if (in_array($order->status, [OrderStatus::PendingPayment, OrderStatus::PendingVerification], true)) {
+            $this->workflow->transition($order, OrderStatus::PendingConfirmation, $admin, 'Đối soát: xác nhận đã nhận thanh toán');
+        }
+    }
+
+    private function resolveUnpaid(Order $order, User $admin, string $note): void
+    {
+        $order->payments()->whereNull('invalidated_at')->where('status', '!=', TransactionStatus::Succeeded->value)
+            ->update(['status' => TransactionStatus::Expired->value, 'invalidated_at' => now()]);
+        $order->update(['payment_status' => PaymentStatus::Unpaid]);
+        if ($order->status->canMoveTo(OrderStatus::Cancelled)) {
+            $this->workflow->transition($order, OrderStatus::Cancelled, $admin, 'Đối soát: xác định chưa thanh toán. '.$note);
+            $this->inventory->release($order);
+        }
+    }
+
+    private function resolveRefund(Order $order, ?Payment $payment, ?int $amount, string $note): void
+    {
+        $value = $amount ?? $payment?->received_amount ?? $order->total_amount;
+        Refund::query()->create(['order_id' => $order->id, 'payment_id' => $payment?->id, 'amount' => $value, 'status' => 'pending', 'reason' => $note]);
+        $order->update(['payment_status' => PaymentStatus::RefundPending]);
     }
 
     private function alivePayments(Order $order)
