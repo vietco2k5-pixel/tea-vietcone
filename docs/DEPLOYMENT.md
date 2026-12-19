@@ -27,7 +27,7 @@
 | `SANCTUM_STATEFUL_DOMAINS` | `<tên-dự-án>.vercel.app` |
 | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | Gmail SMTP: `smtp`, `smtp.gmail.com`, `587`, địa chỉ Gmail, mật khẩu ứng dụng, địa chỉ Gmail |
 
-Các biến cho MoMo, VietQR, Gemini và cron sẽ bổ sung ở các đợt sau (mục 5).
+Các biến cho MoMo, VietQR, trợ lý AI (OrcaRouter), Viettel Post và cron xem mục 5.
 
 4. Bấm **Deploy**. Mở `https://<tên-dự-án>.vercel.app/api/v1/health`, kết quả đúng là `{"status":"ok",...}`.
 
@@ -60,7 +60,11 @@ Mở http://localhost:8080. Compose dựng image giống hệt Vercel và một 
 - Thanh toán: `PAYMENT_TTL_MINUTES` (mặc định 30).
 - VietQR: `VIETQR_BANK_ID` (mã BIN ngân hàng, ví dụ 970436), `VIETQR_ACCOUNT_NO`, `VIETQR_ACCOUNT_NAME` (viết hoa không dấu). Thiếu một trong ba thì khách chọn VietQR sẽ nhận thông báo "chưa cấu hình", các phương thức khác vẫn chạy. VietQR không bao giờ tự xác nhận: quản trị viên đối chiếu sao kê rồi bấm xác nhận.
 - MoMo: `MOMO_ENDPOINT` = `https://payment.momo.vn` (production) hoặc `https://test-payment.momo.vn` (sandbox, mặc định), cùng `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY`. Sandbox để trống khóa thì dùng bộ khóa thử nghiệm công khai; production bắt buộc khóa thật từ tài khoản MoMo Business (M4B) đã xác minh, thiếu thì MoMo tự ẩn khỏi trang thanh toán. `APP_URL` phải là địa chỉ https thật của trang để MoMo gọi IPN `/payments/momo/ipn`.
-- Gemini: bổ sung khi chức năng này hoàn thành.
+- Trợ lý AI (OrcaRouter, chuẩn OpenAI): `ORCAROUTER_API_KEY` (khóa lấy trong tài khoản OrcaRouter), `ORCAROUTER_BASE_URL` (mặc định `https://api.orcarouter.ai/v1`), `ORCAROUTER_MODEL` (mặc định `orcarouter/free`), `ADVISOR_LLM_TIMEOUT` (giây, mặc định 8). Để trống khóa thì trợ lý vẫn chạy bằng bộ tư vấn theo luật; lỗi mạng, hết hạn mức hoặc quá thời gian chờ cũng tự chuyển sang luật. Số điện thoại, email và số thẻ trong câu hỏi được xóa trước khi gửi đi.
+
+- Viettel Post (chỉ môi trường Dev/Test): `VTP_BASE_URL` (mặc định `https://partnerdev.viettelpost.vn/v2`), `VTP_USERNAME`, `VTP_PASSWORD` (tài khoản đối tác Dev/Test), `VTP_SERVICE` (mã dịch vụ, mặc định `VCN`), `VTP_WEBHOOK_SECRET` (chuỗi ngẫu nhiên dài). Khi quản trị viên bấm "Bàn giao vận chuyển" mà không nhập mã, hệ thống tạo vận đơn trên Viettel Post; lỗi từ hãng hiện ngay và đơn giữ trạng thái "Đang chuẩn bị" để thử lại hoặc nhập mã tay. Phí khách trả vẫn theo khu vực cửa hàng cấu hình. Thiếu tài khoản thì dùng vận chuyển mô phỏng (mã `MP` + mã đơn) và quản trị viên bấm thử "giao thành công/không thành công" trên trang chi tiết đơn.
+  - Webhook: ở trang đối tác Viettel Post, khai báo URL nhận trạng thái `https://<tên-dự-án>.vercel.app/webhooks/viettelpost` và mã bảo mật (Token) trùng `VTP_WEBHOOK_SECRET`. Để trống `VTP_WEBHOOK_SECRET` thì webhook luôn trả 403.
+  - Endpoint và bảng mã trạng thái (501 giao thành công; 505, 506, 507 giao không thành công) lấy từ tài liệu tích hợp công khai, chưa đối chiếu tài liệu chính thức; cần kiểm tra lại khi có tài khoản Dev/Test (`config/viettelpost.php`).
 
 ## Giới hạn cần biết
 

@@ -9,6 +9,7 @@ import StatusBadge from '@/components/order/StatusBadge.vue';
 import OrderTimeline from '@/components/order/OrderTimeline.vue';
 import ConfirmDialog from '@/components/admin/ConfirmDialog.vue';
 import NotFoundPage from '@/pages/NotFoundPage.vue';
+import ShipmentTrack from '@/components/order/ShipmentTrack.vue';
 
 /** Chi tiết đơn của khách (UC-08): theo dõi, hủy, đổi phương thức, thanh toán tiếp, trả hàng, tải phiếu. */
 const route = useRoute();
@@ -173,7 +174,11 @@ const submitReturn = () =>
           <h3 class="font-semibold">Giao đến</h3>
           <p class="mt-2">{{ order.recipient_name }} · {{ order.recipient_phone }}</p>
           <p class="text-ink-muted">{{ order.shipping_address }}</p>
-          <p v-if="order.tracking_code" class="mt-2">Mã vận đơn: <span class="font-mono">{{ order.tracking_code }}</span></p>
+          <p v-if="order.tracking_code && !order.shipment" class="mt-2">Mã vận đơn: <span class="font-mono">{{ order.tracking_code }}</span></p>
+        </div>
+        <div v-if="order.shipment" class="card p-5">
+          <h3 class="font-semibold">Hành trình vận chuyển</h3>
+          <div class="mt-2"><ShipmentTrack :shipment="order.shipment" /></div>
         </div>
         <div class="card p-5">
           <h3 class="font-semibold">Thanh toán</h3>

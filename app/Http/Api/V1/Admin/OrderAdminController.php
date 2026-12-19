@@ -3,11 +3,14 @@
 namespace App\Http\Api\V1\Admin;
 
 use App\Domain\Audit\Audit;
+use App\Domain\Delivery\ShipmentService;
 use App\Domain\Order\Order;
+use App\Domain\Order\OrderActionRefused;
 use App\Domain\Order\OrderFulfillment;
 use App\Domain\Payment\PaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\Rule;
 
 /** Quản lý đơn hàng (FR-16, UC-22..UC-24). */
 class OrderAdminController
@@ -46,9 +49,24 @@ class OrderAdminController
 
     public function ship(Request $r, string $code): AdminOrderResource
     {
-        $d = $r->validate(['tracking_code' => ['nullable', 'string', 'max:50']]);
+        $d = $r->validate(['tracking_code' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9\-_.]+$/']], attributes: ['tracking_code' => 'mã vận đơn']);
 
-        return $this->done($r, 'order.shipped', $this->flow->ship($this->find($code), $r->user(), $d['tracking_code'] ?? null), $d);
+        return $this->done($r, 'order.shipped', app(ShipmentService::class)->handover($this->find($code), $r->user(), $d['tracking_code'] ?? null), $d);
+    }
+
+    /** Thử trạng thái vận chuyển cho đơn dùng vận chuyển mô phỏng. */
+    public function simulateShipment(Request $r, string $code): AdminOrderResource
+    {
+        $d = $r->validate(['status_code' => ['required', Rule::in(array_keys(config('viettelpost.simulate_codes')))]], attributes: ['status_code' => 'trạng thái']);
+        $order = $this->find($code);
+        $shipment = $order->shipment;
+        if (! $shipment || $shipment->carrier !== 'simulated') {
+            throw new OrderActionRefused('Chỉ mô phỏng được đơn dùng vận chuyển mô phỏng.', 'not_simulated');
+        }
+        $status = (string) $d['status_code'];
+        app(ShipmentService::class)->applyEvent($shipment->tracking_code, $status, config("viettelpost.simulate_codes.{$status}"), 'Mô phỏng từ trang quản trị', now());
+
+        return $this->done($r, 'shipment.simulated', $order->fresh(), $d);
     }
 
     public function deliver(Request $r, string $code): AdminOrderResource
@@ -107,7 +125,7 @@ class OrderAdminController
 
     private function resource(Order $o): AdminOrderResource
     {
-        return new AdminOrderResource($o->load(['items', 'histories', 'payments', 'user', 'cancellationRequests', 'deliveryFailures', 'refunds', 'reconciliations']));
+        return new AdminOrderResource($o->load(['items', 'histories', 'payments', 'user', 'cancellationRequests', 'deliveryFailures', 'refunds', 'reconciliations', 'shipment.events']));
     }
 
     /** @param array<string,mixed> $data */

@@ -7,6 +7,7 @@ import ToastStack from '@/components/ui/ToastStack.vue';
 const auth = useAuthStore();
 const menu = [
   { label: 'Tổng quan', to: '/quan-tri', icon: 'dashboard', exact: true },
+  { label: 'Thống kê', to: '/quan-tri/thong-ke', icon: 'chart' },
   { label: 'Đơn hàng', to: '/quan-tri/don-hang', icon: 'bag' },
   { label: 'Yêu cầu hủy', to: '/quan-tri/yeu-cau-huy', icon: 'ban' },
   { label: 'Đối soát', to: '/quan-tri/doi-soat', icon: 'scale' },
@@ -16,6 +17,8 @@ const menu = [
   { label: 'Danh mục', to: '/quan-tri/danh-muc', icon: 'tag' },
   { label: 'Sản phẩm', to: '/quan-tri/san-pham', icon: 'box' },
   { label: 'Tồn kho', to: '/quan-tri/ton-kho', icon: 'list' },
+  { label: 'Kiến thức chè', to: '/quan-tri/kien-thuc', icon: 'leaf' },
+  { label: 'Hội thoại AI', to: '/quan-tri/hoi-thoai-ai', icon: 'chat' },
   { label: 'Khách hàng', to: '/quan-tri/khach-hang', icon: 'users' },
   { label: 'Tin nhắn liên hệ', to: '/quan-tri/lien-he', icon: 'mail' },
   { label: 'Nhật ký thao tác', to: '/quan-tri/nhat-ky', icon: 'shield' },

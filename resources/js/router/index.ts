@@ -3,7 +3,6 @@ import ShopLayout from '@/layouts/ShopLayout.vue';
 import HomePage from '@/pages/HomePage.vue';
 import { useAuthStore } from '@/stores/auth';
 
-const soon = (title: string, text: string) => ({ component: () => import('@/pages/ComingSoonPage.vue'), props: { title, text } });
 
 export const routes: RouteRecordRaw[] = [
   {
@@ -24,6 +23,9 @@ export const routes: RouteRecordRaw[] = [
       { path: 'hoan-tien', component: () => import('@/pages/admin/RefundsPage.vue'), meta: { admin: true, title: 'Hoàn tiền' } },
       { path: 'tra-hang', component: () => import('@/pages/admin/ReturnsPage.vue'), meta: { admin: true, title: 'Trả hàng' } },
       { path: 'van-chuyen', component: () => import('@/pages/admin/ShippingPage.vue'), meta: { admin: true, title: 'Vận chuyển' } },
+      { path: 'thong-ke', component: () => import('@/pages/admin/ReportsPage.vue'), meta: { admin: true, title: 'Thống kê' } },
+      { path: 'hoi-thoai-ai', component: () => import('@/pages/admin/AdvisorSessionsPage.vue'), meta: { admin: true, title: 'Hội thoại AI' } },
+      { path: 'kien-thuc', component: () => import('@/pages/admin/TeaKnowledgePage.vue'), meta: { admin: true, title: 'Kiến thức chè' } },
       { path: 'khach-hang', component: () => import('@/pages/admin/CustomersPage.vue'), meta: { admin: true, title: 'Khách hàng' } },
       { path: 'lien-he', component: () => import('@/pages/admin/ContactMessagesPage.vue'), meta: { admin: true, title: 'Tin nhắn liên hệ' } },
       { path: 'nhat-ky', component: () => import('@/pages/admin/AuditLogPage.vue'), meta: { admin: true, title: 'Nhật ký thao tác' } },
@@ -58,8 +60,8 @@ export const routes: RouteRecordRaw[] = [
       { path: 'gio-hang', component: () => import('@/pages/CartPage.vue'), meta: { title: 'Giỏ hàng' } },
       { path: 'thanh-toan', component: () => import('@/pages/CheckoutPage.vue'), meta: { auth: true, title: 'Đặt hàng' } },
       { path: 'thanh-toan/:code', component: () => import('@/pages/PaymentPage.vue'), meta: { auth: true, title: 'Thanh toán' } },
-      { path: 'tu-van', ...soon('Tư vấn chọn chè', 'Trang tư vấn toàn màn hình đang được hoàn thiện. Bạn vẫn có thể trò chuyện với trợ lý qua nút ở góc màn hình.'), meta: { title: 'Tư vấn AI' } },
-      { path: 'cach-pha-che', ...soon('Cách pha chè', 'Hướng dẫn pha và bảo quản cho từng loại chè đang được biên soạn.'), meta: { title: 'Cách pha chè' } },
+      { path: 'tu-van', component: () => import('@/pages/AdvisorPage.vue'), meta: { title: 'Tư vấn AI' } },
+      { path: 'cach-pha-che', component: () => import('@/pages/TeaGuidePage.vue'), meta: { title: 'Cách pha chè' } },
       { path: 've-chung-toi', component: () => import('@/pages/AboutPage.vue'), meta: { title: 'Về chúng tôi' } },
       { path: 'lien-he', component: () => import('@/pages/ContactPage.vue'), meta: { title: 'Liên hệ' } },
       { path: 'chinh-sach/:slug', component: () => import('@/pages/PolicyPage.vue'), meta: { title: 'Chính sách' } },

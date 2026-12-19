@@ -31,6 +31,7 @@ class OrderResource extends JsonResource
             'shipping_address' => $this->shipping_address,
             'note' => $this->note,
             'tracking_code' => $this->tracking_code,
+            'shipment' => $this->whenLoaded('shipment', fn () => $this->shipment?->toPublicArray()),
             'cancel_reason' => $this->cancel_reason,
             'payment_expires_at' => $this->payment_expires_at?->toIso8601String(),
             'confirmed_at' => $this->confirmed_at?->toIso8601String(),

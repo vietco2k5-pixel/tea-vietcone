@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { api, ValidationError } from '@/api/client';
+import { api, errorMessage, ValidationError } from '@/api/client';
 import { dateTime, money } from '@/format';
 import type { Order } from '@/types';
 import { useUiStore } from '@/stores/ui';
 import StatusBadge from '@/components/order/StatusBadge.vue';
 import OrderTimeline from '@/components/order/OrderTimeline.vue';
 import ConfirmDialog from '@/components/admin/ConfirmDialog.vue';
+import ShipmentTrack from '@/components/order/ShipmentTrack.vue';
 
 /** Chi tiết đơn cho quản trị viên: nút thao tác theo trạng thái; backend vẫn là nơi kiểm tra quy tắc. */
 type AdminOrder = Order & {
@@ -38,6 +39,18 @@ const recv = reactive({ note: '', lines: {} as Record<number, { sellable: number
 const load = async () => (order.value = (await api.get<{ data: AdminOrder }>(`/admin/orders/${encodeURIComponent(code)}`)).data);
 onMounted(load);
 
+async function simulate(status: string) {
+  busy.value = true;
+  error.value = '';
+  try {
+    order.value = (await api.post<{ data: AdminOrder }>(`/admin/orders/${encodeURIComponent(code)}/shipment/simulate`, { status_code: status })).data;
+    ui.toast('Đã ghi trạng thái vận chuyển mô phỏng.');
+  } catch (e) {
+    error.value = errorMessage(e);
+  } finally {
+    busy.value = false;
+  }
+}
 async function act(action: string, body: Record<string, unknown> = {}) {
   if (action === 'delivery-failed' && !body.reason) return (failOpen.value = true);
   if (action === 'confirm-transfer' && !body.reference_code) {
@@ -84,8 +97,8 @@ const submitReceive = () =>
 
     <div v-if="order.actions.length" class="card mt-6 flex flex-wrap items-end gap-3 p-5 ring-1 ring-paper-200" data-test="order-actions">
       <div v-if="order.actions.includes('ship')">
-        <label for="tracking" class="label">Mã vận đơn (tùy chọn)</label>
-        <input id="tracking" v-model="tracking" class="field w-56" maxlength="50" />
+        <label for="tracking" class="label">Mã vận đơn nhập tay (để trống để tạo vận đơn tự động)</label>
+        <input id="tracking" v-model="tracking" class="field w-72" maxlength="50" />
       </div>
       <button v-for="a in order.actions" :key="a" type="button" :data-test="`action-${a}`"
         :class="['delivery-failed', 'return-to-stock'].includes(a) ? 'btn-ghost border border-paper-200' : 'btn-primary'"
@@ -144,8 +157,16 @@ const submitReceive = () =>
           <p class="mt-2">{{ order.customer?.name }}</p><p class="text-ink-muted">{{ order.customer?.email }}</p>
           <h2 class="mt-4 font-semibold">Giao đến</h2>
           <p class="mt-2">{{ order.recipient_name }} · {{ order.recipient_phone }}</p><p class="text-ink-muted">{{ order.shipping_address }}</p>
-          <p v-if="order.tracking_code" class="mt-2">Mã vận đơn: <span class="font-mono">{{ order.tracking_code }}</span></p>
+          <p v-if="order.tracking_code && !order.shipment" class="mt-2">Mã vận đơn: <span class="font-mono">{{ order.tracking_code }}</span></p>
           <p v-if="order.note" class="mt-2 rounded bg-leaf-50 p-2">Ghi chú: {{ order.note }}</p>
+        </div>
+        <div v-if="order.shipment" class="card p-5 ring-1 ring-paper-200" data-test="admin-shipment">
+          <h2 class="font-semibold">Vận chuyển</h2>
+          <div class="mt-2"><ShipmentTrack :shipment="order.shipment" /></div>
+          <div v-if="order.shipment.simulated && order.status === 'shipping'" class="mt-4 flex flex-wrap gap-2">
+            <button type="button" class="btn-ghost border border-paper-200 px-3 py-1.5 text-xs" :disabled="busy" data-test="simulate-501" @click="simulate('501')">Mô phỏng: giao thành công</button>
+            <button type="button" class="btn-ghost border border-paper-200 px-3 py-1.5 text-xs" :disabled="busy" data-test="simulate-505" @click="simulate('505')">Mô phỏng: giao không thành công</button>
+          </div>
         </div>
         <div class="card p-5 ring-1 ring-paper-200">
           <h2 class="font-semibold">Giao dịch</h2>

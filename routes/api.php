@@ -2,6 +2,7 @@
 
 use App\Http\Api\V1\Account\AddressController;
 use App\Http\Api\V1\Account\ProfileController;
+use App\Http\Api\V1\Admin\AdvisorAdminController;
 use App\Http\Api\V1\Admin\AuditLogController;
 use App\Http\Api\V1\Admin\CancellationAdminController;
 use App\Http\Api\V1\Admin\CategoryAdminController;
@@ -14,9 +15,12 @@ use App\Http\Api\V1\Admin\ProductAdminController;
 use App\Http\Api\V1\Admin\ProductImageAdminController;
 use App\Http\Api\V1\Admin\ReconciliationAdminController;
 use App\Http\Api\V1\Admin\RefundAdminController;
+use App\Http\Api\V1\Admin\ReportController;
 use App\Http\Api\V1\Admin\ReturnAdminController;
 use App\Http\Api\V1\Admin\ShippingAdminController;
+use App\Http\Api\V1\Admin\TeaKnowledgeAdminController;
 use App\Http\Api\V1\Admin\VariantAdminController;
+use App\Http\Api\V1\Advisor\AdvisorController;
 use App\Http\Api\V1\Auth\EmailVerificationController;
 use App\Http\Api\V1\Auth\LoginController;
 use App\Http\Api\V1\Auth\PasswordResetController;
@@ -33,6 +37,7 @@ use App\Http\Api\V1\Order\OrderController;
 use App\Http\Api\V1\Order\ReturnRequestController;
 use App\Http\Api\V1\Payment\PaymentController;
 use App\Http\Api\V1\Shipping\ShippingQuoteController;
+use App\Http\Api\V1\TeaGuide\TeaGuideController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('health', fn () => response()->json([
@@ -95,6 +100,13 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
 // Catalog công khai (FR-02, FR-03, FR-04)
 Route::get('categories', [CategoryController::class, 'index']);
+Route::get('tea-guide', TeaGuideController::class);
+Route::post('advisor/messages', [AdvisorController::class, 'message'])->middleware('throttle:20,1,advisor');
+Route::middleware(['auth:sanctum', 'active'])->prefix('advisor/sessions')->group(function () {
+    Route::get('/', [AdvisorController::class, 'index']);
+    Route::get('{id}', [AdvisorController::class, 'show'])->whereNumber('id');
+    Route::delete('{id}', [AdvisorController::class, 'destroy'])->whereNumber('id');
+});
 Route::get('products', [ProductController::class, 'index']);
 Route::get('products/{slug}', [ProductController::class, 'show']);
 Route::get('products/{slug}/related', [ProductController::class, 'related']);
@@ -116,6 +128,11 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
     Route::post('orders/{code}/confirm-transfer', [OrderAdminController::class, 'confirmTransfer']);
     Route::post('orders/{code}/process', [OrderAdminController::class, 'process']);
     Route::post('orders/{code}/ship', [OrderAdminController::class, 'ship']);
+    Route::post('orders/{code}/shipment/simulate', [OrderAdminController::class, 'simulateShipment']);
+    Route::get('reports', [ReportController::class, 'show']);
+    Route::get('reports/export.csv', [ReportController::class, 'export']);
+    Route::get('advisor/sessions', [AdvisorAdminController::class, 'index']);
+    Route::get('advisor/sessions/{id}', [AdvisorAdminController::class, 'show'])->whereNumber('id');
     Route::post('orders/{code}/deliver', [OrderAdminController::class, 'deliver']);
     Route::post('orders/{code}/delivery-failed', [OrderAdminController::class, 'deliveryFailed']);
     Route::post('orders/{code}/redeliver', [OrderAdminController::class, 'redeliver']);
@@ -148,6 +165,12 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
 
     Route::get('contact-messages', [ContactMessageAdminController::class, 'index']);
     Route::post('contact-messages/{message}/handled', [ContactMessageAdminController::class, 'handled']);
+
+    // Kiến thức chè (AI-09)
+    Route::get('tea-knowledge', [TeaKnowledgeAdminController::class, 'index']);
+    Route::post('tea-knowledge', [TeaKnowledgeAdminController::class, 'store']);
+    Route::patch('tea-knowledge/{teaKnowledge}', [TeaKnowledgeAdminController::class, 'update']);
+    Route::delete('tea-knowledge/{teaKnowledge}', [TeaKnowledgeAdminController::class, 'destroy']);
 
     Route::get('categories', [CategoryAdminController::class, 'index']);
     Route::post('categories', [CategoryAdminController::class, 'store']);
