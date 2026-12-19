@@ -14,6 +14,7 @@ use App\Http\Api\V1\Admin\ProductAdminController;
 use App\Http\Api\V1\Admin\ProductImageAdminController;
 use App\Http\Api\V1\Admin\ReconciliationAdminController;
 use App\Http\Api\V1\Admin\RefundAdminController;
+use App\Http\Api\V1\Admin\ReturnAdminController;
 use App\Http\Api\V1\Admin\ShippingAdminController;
 use App\Http\Api\V1\Admin\VariantAdminController;
 use App\Http\Api\V1\Auth\EmailVerificationController;
@@ -29,6 +30,7 @@ use App\Http\Api\V1\Common\ProvinceController;
 use App\Http\Api\V1\Contact\ContactController;
 use App\Http\Api\V1\Order\CancellationController;
 use App\Http\Api\V1\Order\OrderController;
+use App\Http\Api\V1\Order\ReturnRequestController;
 use App\Http\Api\V1\Payment\PaymentController;
 use App\Http\Api\V1\Shipping\ShippingQuoteController;
 use Illuminate\Support\Facades\Route;
@@ -86,6 +88,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('orders', [OrderController::class, 'store'])->middleware(['verified.json', 'throttle:20,1']);
     Route::post('orders/{code}/payments', [PaymentController::class, 'start'])->middleware('throttle:20,1');
     Route::post('orders/{code}/cancel-request', [CancellationController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('orders/{code}/return-request', [ReturnRequestController::class, 'store'])->middleware('throttle:10,1');
     Route::post('orders/{code}/payment-method', [PaymentController::class, 'changeMethod'])->middleware('throttle:20,1');
 });
 
@@ -121,6 +124,10 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
     Route::get('cancellation-requests', [CancellationAdminController::class, 'index']);
     Route::post('cancellation-requests/{cancellationRequest}/approve', [CancellationAdminController::class, 'approve']);
     Route::post('cancellation-requests/{cancellationRequest}/reject', [CancellationAdminController::class, 'reject']);
+    Route::get('returns', [ReturnAdminController::class, 'index']);
+    Route::post('returns/{returnRequest}/approve', [ReturnAdminController::class, 'approve']);
+    Route::post('returns/{returnRequest}/reject', [ReturnAdminController::class, 'reject']);
+    Route::post('returns/{returnRequest}/receive', [ReturnAdminController::class, 'receive']);
     Route::get('refunds', [RefundAdminController::class, 'index']);
     Route::post('refunds/{refund}/complete', [RefundAdminController::class, 'complete']);
     Route::post('refunds/{refund}/fail', [RefundAdminController::class, 'fail']);

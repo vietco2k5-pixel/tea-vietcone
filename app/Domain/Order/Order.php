@@ -10,6 +10,7 @@ use App\Domain\Payment\Reconciliation;
 use App\Domain\Payment\Refund;
 use App\Domain\Payment\TransactionStatus;
 use App\Domain\Returns\DeliveryFailure;
+use App\Domain\Returns\ReturnRequest;
 use App\Models\User;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -122,7 +123,10 @@ class Order extends Model
                 && in_array($this->payment_status, [PaymentStatus::Unpaid, PaymentStatus::Pending], true)
                 && ! $this->paymentExpired() && ! $this->hasLivePayment(),
             'pay' => $s === OrderStatus::PendingPayment && $this->payment_method->isOnline() && ! $this->paymentExpired(),
-            'return_request' => $s === OrderStatus::Completed && $this->completed_at?->gt(now()->subDays(3)) === true,
+            'return_request' => $s === OrderStatus::Completed
+                && ! ReturnRequest::query()->where('order_id', $this->id)->whereIn('status', ['pending', 'approved'])->exists(),
+            'return_any_reason' => $s === OrderStatus::Completed
+                && ($this->delivery_completed_at ?? $this->completed_at)?->gt(now()->subHours(72)) === true,
             'invoice' => $s !== OrderStatus::PendingPayment,
         ];
     }
