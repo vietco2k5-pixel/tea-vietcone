@@ -93,3 +93,9 @@ export const api = {
 export function firstError(e: unknown, field: string): string | undefined {
   return e instanceof ValidationError ? e.errors[field]?.[0] : undefined;
 }
+
+/** Thông báo lỗi đầu tiên để hiển thị (lỗi kiểm tra dữ liệu lấy trường đầu tiên). */
+export function errorMessage(e: unknown): string {
+  if (e instanceof ValidationError) return Object.values(e.errors)[0]?.[0] ?? e.message;
+  return e instanceof Error ? e.message : 'Có lỗi xảy ra, thử lại sau.';
+}
