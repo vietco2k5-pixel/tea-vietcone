@@ -64,7 +64,7 @@ class ProductMatcher
             $reasons[] = 'Đúng loại '.mb_strtolower(TeaType::from($c->teaType)->label());
         }
         if ($c->maxBudget !== null) {
-            $reasons[] = 'Giá '.Money::vnd($v->price).', trong ngân sách '.Money::vnd($c->maxBudget);
+            $reasons[] = 'Trong ngân sách '.Money::vnd($c->maxBudget);
         }
         if ($c->minBudget !== null && $v->price >= $c->minBudget) {
             $score += 2;

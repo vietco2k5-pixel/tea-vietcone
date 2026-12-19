@@ -3,7 +3,6 @@ import ShopLayout from '@/layouts/ShopLayout.vue';
 import HomePage from '@/pages/HomePage.vue';
 import { useAuthStore } from '@/stores/auth';
 
-const soon = (title: string, text: string) => ({ component: () => import('@/pages/ComingSoonPage.vue'), props: { title, text } });
 
 export const routes: RouteRecordRaw[] = [
   {
@@ -59,7 +58,7 @@ export const routes: RouteRecordRaw[] = [
       { path: 'gio-hang', component: () => import('@/pages/CartPage.vue'), meta: { title: 'Giỏ hàng' } },
       { path: 'thanh-toan', component: () => import('@/pages/CheckoutPage.vue'), meta: { auth: true, title: 'Đặt hàng' } },
       { path: 'thanh-toan/:code', component: () => import('@/pages/PaymentPage.vue'), meta: { auth: true, title: 'Thanh toán' } },
-      { path: 'tu-van', ...soon('Tư vấn chọn chè', 'Trang tư vấn toàn màn hình đang được hoàn thiện. Bạn vẫn có thể trò chuyện với trợ lý qua nút ở góc màn hình.'), meta: { title: 'Tư vấn AI' } },
+      { path: 'tu-van', component: () => import('@/pages/AdvisorPage.vue'), meta: { title: 'Tư vấn AI' } },
       { path: 'cach-pha-che', component: () => import('@/pages/TeaGuidePage.vue'), meta: { title: 'Cách pha chè' } },
       { path: 've-chung-toi', component: () => import('@/pages/AboutPage.vue'), meta: { title: 'Về chúng tôi' } },
       { path: 'lien-he', component: () => import('@/pages/ContactPage.vue'), meta: { title: 'Liên hệ' } },

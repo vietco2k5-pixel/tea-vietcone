@@ -105,7 +105,7 @@ class AdvisorService
         $lines = ['Mình gợi ý '.count($matches).' lựa chọn còn hàng phù hợp với bạn:'];
         foreach ($matches as $m) {
             $v = $m->variant;
-            $lines[] = "• {$v->product->name} ({$v->label()}), ".Money::vnd($v->price).': '.implode(', ', $m->reasons).'.';
+            $lines[] = "• {$v->product->name}, ".mb_strtolower($v->label()).': '.Money::vnd($v->price);
         }
         if ($c->maxAstringency !== null) {
             $lines[] = 'Độ chát là nhãn tham khảo do cửa hàng đánh giá, cảm nhận thực tế còn tùy cách pha.';
