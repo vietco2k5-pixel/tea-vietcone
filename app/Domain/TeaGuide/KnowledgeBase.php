@@ -15,7 +15,7 @@ class KnowledgeBase
     public const TEA_TYPE_WORDS = [
         'moc_cau' => ['moc cau'],
         'non_tom' => ['non tom'],
-        'dinh' => ['che dinh', 'tra dinh', 'dinh'],
+        'dinh' => ['che dinh', 'tra dinh', 'tom dinh'],
         'dac_san' => ['dac san', 'che xanh'],
         'tuyen_chon' => ['tuyen chon'],
     ];
