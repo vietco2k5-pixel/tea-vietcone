@@ -17,6 +17,7 @@ use App\Http\Api\V1\Auth\LoginController;
 use App\Http\Api\V1\Auth\PasswordResetController;
 use App\Http\Api\V1\Auth\RegisterController;
 use App\Http\Api\V1\Auth\SessionController;
+use App\Http\Api\V1\Cart\CartController;
 use App\Http\Api\V1\Catalog\CategoryController;
 use App\Http\Api\V1\Catalog\ProductController;
 use App\Http\Api\V1\Common\ProvinceController;
@@ -58,6 +59,15 @@ Route::middleware(['auth:sanctum', 'active'])->prefix('account')->group(function
     Route::patch('addresses/{address}', [AddressController::class, 'update']);
     Route::delete('addresses/{address}', [AddressController::class, 'destroy']);
     Route::post('addresses/{address}/default', [AddressController::class, 'makeDefault']);
+});
+
+// Giỏ hàng (FR-05)
+Route::post('cart/preview', [CartController::class, 'preview'])->middleware('throttle:60,1');
+Route::middleware(['auth:sanctum', 'active'])->prefix('cart')->group(function () {
+    Route::get('/', [CartController::class, 'show']);
+    Route::put('items/{variant}', [CartController::class, 'update'])->whereNumber('variant');
+    Route::delete('items/{variant}', [CartController::class, 'destroy'])->whereNumber('variant');
+    Route::post('merge', [CartController::class, 'merge']);
 });
 
 // Catalog công khai (FR-02, FR-03, FR-04)

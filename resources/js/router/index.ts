@@ -47,7 +47,7 @@ export const routes: RouteRecordRaw[] = [
           { path: 'don-hang', ...soon('Đơn hàng của bạn', 'Lịch sử và trạng thái đơn hàng sẽ hiển thị tại đây khi chức năng đặt hàng mở.'), meta: { title: 'Đơn hàng' } },
         ],
       },
-      { path: 'gio-hang', ...soon('Giỏ hàng', 'Chức năng giỏ hàng và đặt hàng trực tuyến đang được hoàn thiện. Bạn có thể gọi 0379 386 955 để đặt ngay.'), meta: { title: 'Giỏ hàng' } },
+      { path: 'gio-hang', component: () => import('@/pages/CartPage.vue'), meta: { title: 'Giỏ hàng' } },
       { path: 'tu-van', ...soon('Tư vấn chọn chè', 'Trang tư vấn toàn màn hình đang được hoàn thiện. Bạn vẫn có thể trò chuyện với trợ lý qua nút ở góc màn hình.'), meta: { title: 'Tư vấn AI' } },
       { path: 'cach-pha-che', ...soon('Cách pha chè', 'Hướng dẫn pha và bảo quản cho từng loại chè đang được biên soạn.'), meta: { title: 'Cách pha chè' } },
       { path: 've-chung-toi', component: () => import('@/pages/AboutPage.vue'), meta: { title: 'Về chúng tôi' } },

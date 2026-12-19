@@ -10,7 +10,6 @@ export interface Toast {
 export const useUiStore = defineStore('ui', () => {
   const chatOpen = ref(false);
   const chatPrefill = ref('');
-  const cartCount = ref(0);
   const toasts = ref<Toast[]>([]);
   let seq = 0;
 
@@ -27,5 +26,5 @@ export const useUiStore = defineStore('ui', () => {
     setTimeout(() => (toasts.value = toasts.value.filter((t) => t.id !== id)), 4000);
   }
 
-  return { chatOpen, chatPrefill, cartCount, toasts, openChat, closeChat, toast };
+  return { chatOpen, chatPrefill, toasts, openChat, closeChat, toast };
 });
