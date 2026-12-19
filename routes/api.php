@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Api\V1\Account\AddressController;
+use App\Http\Api\V1\Account\ProfileController;
 use App\Http\Api\V1\Auth\EmailVerificationController;
 use App\Http\Api\V1\Auth\LoginController;
 use App\Http\Api\V1\Auth\PasswordResetController;
 use App\Http\Api\V1\Auth\RegisterController;
 use App\Http\Api\V1\Auth\SessionController;
+use App\Http\Api\V1\Common\ProvinceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('health', fn () => response()->json([
@@ -26,4 +29,17 @@ Route::prefix('auth')->group(function () {
         Route::post('logout', [SessionController::class, 'logout']);
         Route::post('email/resend', [EmailVerificationController::class, 'resend']);
     });
+});
+
+Route::get('provinces', ProvinceController::class);
+
+// Tài khoản khách hàng (UC-03)
+Route::middleware(['auth:sanctum', 'active'])->prefix('account')->group(function () {
+    Route::patch('profile', [ProfileController::class, 'update']);
+    Route::put('password', [ProfileController::class, 'changePassword']);
+    Route::get('addresses', [AddressController::class, 'index']);
+    Route::post('addresses', [AddressController::class, 'store']);
+    Route::patch('addresses/{address}', [AddressController::class, 'update']);
+    Route::delete('addresses/{address}', [AddressController::class, 'destroy']);
+    Route::post('addresses/{address}/default', [AddressController::class, 'makeDefault']);
 });
