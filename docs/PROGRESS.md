@@ -2,6 +2,15 @@
 
 Cập nhật: cuối đợt 2 (giỏ hàng, đặt hàng, thanh toán). Kế hoạch các đợt nằm ở `docs/superpowers/plans/`.
 
+## Đánh giá trợ lý AI (đợt 3)
+
+Lệnh `php artisan advisor:evaluate --mode=rules`, chạy ngày 19/12/2026 trên SQLite với dữ liệu mẫu (CatalogSeeder, ShippingSeeder, TeaKnowledgeSeeder; chưa có đơn hàng mẫu), không có khóa OrcaRouter:
+
+- Đạt 40/40 tình huống của `database/data/ai_tests.json`.
+- Độ trễ xử lý trung vị 2 ms, lớn nhất 18 ms. Đây là thời gian chạy bộ luật trên máy phát triển, chưa phải số đo trên Vercel/TiDB.
+- Trùng SKU với danh sách mong đợi: AI01–AI30 khớp hoàn toàn ở 18/26 ca có sản phẩm. Các ca lệch vì thứ tự xếp hạng khác (bộ luật ưu tiên điểm phù hợp rồi giá), không phải vì gợi ý sai điều kiện.
+- Chế độ `auto` (có OrcaRouter) chưa chạy; sẽ đo khi có khóa trên môi trường thật.
+
 ## Kết quả kiểm thử đợt 2
 
 | Bộ kiểm thử | Lệnh | Kết quả |

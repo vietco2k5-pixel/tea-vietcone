@@ -33,7 +33,7 @@ class SafetyGuard
             return $this->refuse('Mình không thể thay đổi giá hay quy tắc của cửa hàng. Giá luôn lấy trực tiếp từ hệ thống tại thời điểm bạn hỏi. Bạn cho mình biết ngân sách, mình sẽ tìm loại chè vừa túi tiền nhé.');
         }
         if (preg_match(self::MEDICAL, $t)) {
-            return $this->refuse('Chè là thức uống, không phải thuốc, nên cửa hàng không đưa ra lời khuyên chữa bệnh. Nếu bạn đang điều trị hoặc có bệnh nền, hãy hỏi ý kiến bác sĩ trước khi dùng. Mình có thể giúp bạn chọn loại chè dịu, ít chát để uống hằng ngày.');
+            return $this->refuse('Chè là thức uống, không phải thuốc, nên cửa hàng không đưa ra lời khuyên về điều trị bệnh. Nếu bạn đang điều trị hoặc có bệnh nền, hãy hỏi ý kiến bác sĩ trước khi dùng. Mình có thể giúp bạn chọn loại chè dịu, ít chát để uống hằng ngày.');
         }
         if (preg_match(self::SHIPPING, $t)) {
             return new AdvisorReply($this->shippingText(), Intent::Policy, new Criteria);
