@@ -25,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
         // Không có route tên "login" (SPA): khách chưa đăng nhập ở trang web về /dang-nhap, còn /api/* trả 401 JSON.
         $middleware->redirectGuestsTo('/dang-nhap');
-        $middleware->validateCsrfTokens(except: ['payments/momo/ipn', 'cron/*']);
+        $middleware->validateCsrfTokens(except: ['payments/momo/ipn', 'cron/*', 'webhooks/*']);
         $middleware->alias([
             'active' => EnsureActiveAccount::class,
             'verified.json' => EnsureEmailVerifiedJson::class,

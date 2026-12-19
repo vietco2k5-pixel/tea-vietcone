@@ -51,8 +51,8 @@ class OrderFulfillment
         });
     }
 
-    /** Giao thành công; COD: người giao đã thu tiền nên ghi nhận giao dịch COD thành công. */
-    public function deliver(Order $o, User $admin): Order
+    /** Giao thành công (admin bấm, hoặc webhook hãng vận chuyển với $admin = null); COD: người giao đã thu tiền nên ghi nhận giao dịch COD thành công. */
+    public function deliver(Order $o, ?User $admin): Order
     {
         return $this->locked($o, function (Order $order) use ($admin) {
             $this->workflow->transition($order, OrderStatus::Completed, $admin, 'Giao hàng thành công');
@@ -60,7 +60,7 @@ class OrderFulfillment
                 Payment::query()->create([
                     'order_id' => $order->id, 'method' => PaymentMethod::Cod, 'request_id' => $order->order_code.'-COD',
                     'transaction_code' => 'COD-'.$order->order_code, 'expected_amount' => $order->total_amount, 'received_amount' => $order->total_amount,
-                    'status' => TransactionStatus::Succeeded, 'paid_at' => now(), 'verified_at' => now(), 'verified_by' => $admin->id,
+                    'status' => TransactionStatus::Succeeded, 'paid_at' => now(), 'verified_at' => now(), 'verified_by' => $admin?->id,
                 ]);
                 $order->update(['payment_status' => PaymentStatus::Paid]);
             }
@@ -69,11 +69,11 @@ class OrderFulfillment
         });
     }
 
-    public function deliveryFailed(Order $o, User $admin, string $reason): Order
+    public function deliveryFailed(Order $o, ?User $admin, string $reason): Order
     {
         return $this->locked($o, function (Order $order) use ($admin, $reason) {
             $this->workflow->transition($order, OrderStatus::DeliveryFailed, $admin, 'Giao không thành công: '.$reason);
-            DeliveryFailure::query()->create(['order_id' => $order->id, 'reason' => $reason, 'actor_id' => $admin->id]);
+            DeliveryFailure::query()->create(['order_id' => $order->id, 'reason' => $reason, 'actor_id' => $admin?->id]);
 
             return $order;
         });

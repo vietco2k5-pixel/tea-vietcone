@@ -110,6 +110,21 @@ export interface OrderPayment {
   paid_at: string | null;
   created_at: string | null;
 }
+export interface ShipmentEvent {
+  status_code: string;
+  status_name: string | null;
+  note: string | null;
+  occurred_at: string | null;
+}
+export interface Shipment {
+  carrier: 'viettelpost' | 'simulated' | 'manual';
+  carrier_label: string;
+  simulated: boolean;
+  tracking_code: string;
+  status_code: string | null;
+  status_name: string | null;
+  events: ShipmentEvent[];
+}
 export interface Order {
   id: number;
   order_code: string;
@@ -127,6 +142,7 @@ export interface Order {
   shipping_address: string;
   note: string | null;
   tracking_code: string | null;
+  shipment?: Shipment | null;
   cancel_reason: string | null;
   payment_expires_at: string | null;
   created_at: string | null;
