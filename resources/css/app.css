@@ -1,9 +1,101 @@
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../js/**/*.vue';
+@source '../js/**/*.ts';
+@source '../views/**/*.blade.php';
 
+/*
+ * Hệ thống thiết kế "Chè Việt Tân Cương"
+ * Màu lấy từ đồi chè: xanh lá đậm của luống chè, xanh búp non, giấy mộc, đồng của hộp quà.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+  --color-tea-950: #142a1d;
+  --color-tea-900: #1f3d2b;
+  --color-tea-700: #2e5a3e;
+  --color-tea-500: #4f7f52;
+  --color-tea-300: #a9c29a;
+  --color-leaf-100: #e3eadb;
+  --color-leaf-50: #f0f4ea;
+  --color-paper: #f7f6ef;
+  --color-paper-200: #ecebe0;
+  --color-bronze-600: #8a6531;
+  --color-bronze-500: #a37b43;
+  --color-bronze-200: #e8d9bd;
+  --color-ink: #1c211d;
+  --color-ink-muted: #56605a;
+  --color-danger: #a23b2a;
+
+  --font-display: 'Lora', Georgia, serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+
+  --radius-card: 14px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper text-ink font-sans;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-tea-900;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-bronze-500);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-tea-900 text-paper hover:bg-tea-700;
+  }
+  .btn-secondary {
+    @apply btn border border-tea-900 text-tea-900 hover:bg-leaf-100;
+  }
+  .btn-bronze {
+    @apply btn bg-bronze-500 text-white hover:bg-bronze-600;
+  }
+  .btn-ghost {
+    @apply btn text-tea-900 hover:bg-leaf-100;
+  }
+  .field {
+    @apply block w-full rounded-xl border border-paper-200 bg-white px-4 py-2.5 text-ink placeholder:text-ink-muted/60 focus:border-tea-500 focus:ring-2 focus:ring-tea-500/20 focus:outline-none;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+  .field-error {
+    @apply mt-1 text-sm text-danger;
+  }
+  .card {
+    @apply rounded-[var(--radius-card)] bg-white;
+  }
+  /* Họa tiết luống chè: các vòng cung lặp như hàng chè trên đồi. */
+  .tea-rows {
+    background-image: radial-gradient(circle at 50% 100%, transparent 13px, var(--color-tea-300) 13px, var(--color-tea-300) 14.5px, transparent 15px);
+    background-size: 30px 16px;
+    opacity: 0.45;
+  }
 }

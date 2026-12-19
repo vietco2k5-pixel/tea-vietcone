@@ -1,0 +1,94 @@
+/** Lớp gọi REST API /api/v1 dùng chung cho toàn SPA (cookie phiên Sanctum + CSRF). */
+export class ApiError extends Error {
+  constructor(public status: number, message: string, public code?: string, public body?: unknown) {
+    super(message);
+  }
+}
+
+export class ValidationError extends ApiError {
+  constructor(message: string, public errors: Record<string, string[]>) {
+    super(422, message, 'validation');
+  }
+}
+
+type Params = Record<string, string | number | boolean | null | undefined | (string | number)[]>;
+type Handler = (e: ApiError) => void;
+
+const BASE = '/api/v1';
+let csrfReady: Promise<void> | null = null;
+const handlers: Handler[] = [];
+
+export function resetCsrf() {
+  csrfReady = null;
+}
+
+/** Đăng ký xử lý lỗi chung (401 → xóa phiên, 403 email_unverified → chuyển trang). */
+export function onApiError(h: Handler) {
+  handlers.push(h);
+}
+
+function readCookie(name: string): string | null {
+  const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+function ensureCsrf(): Promise<void> {
+  csrfReady ??= fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' }).then(() => undefined);
+  return csrfReady;
+}
+
+export function buildQuery(params?: Params): string {
+  if (!params) return '';
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v === undefined || v === null || v === '') continue;
+    qs.append(k, Array.isArray(v) ? v.join(',') : String(v));
+  }
+  const s = qs.toString();
+  return s ? `?${s}` : '';
+}
+
+async function request<T>(method: string, url: string, body?: unknown, params?: Params, retried = false): Promise<T> {
+  const write = method !== 'GET';
+  if (write) await ensureCsrf();
+  const headers: Record<string, string> = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+  const xsrf = readCookie('XSRF-TOKEN');
+  if (xsrf) headers['X-XSRF-TOKEN'] = xsrf;
+  let payload: BodyInit | undefined;
+  if (body instanceof FormData) payload = body;
+  else if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    payload = JSON.stringify(body);
+  }
+
+  const res = await fetch(BASE + url + buildQuery(params), { method, headers, body: payload, credentials: 'same-origin' });
+
+  if (res.status === 419 && !retried) {
+    resetCsrf();
+    return request<T>(method, url, body, params, true);
+  }
+  if (res.status === 204) return undefined as T;
+
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) return data as T;
+
+  const message = (data as { message?: string }).message || 'Đã có lỗi xảy ra, vui lòng thử lại.';
+  const err =
+    res.status === 422
+      ? new ValidationError(message, (data as { errors?: Record<string, string[]> }).errors ?? {})
+      : new ApiError(res.status, message, (data as { code?: string }).code, data);
+  handlers.forEach((h) => h(err));
+  throw err;
+}
+
+export const api = {
+  get: <T>(url: string, params?: Params) => request<T>('GET', url, undefined, params),
+  post: <T>(url: string, body?: unknown) => request<T>('POST', url, body ?? {}),
+  patch: <T>(url: string, body?: unknown) => request<T>('PATCH', url, body ?? {}),
+  put: <T>(url: string, body?: unknown) => request<T>('PUT', url, body ?? {}),
+  delete: <T>(url: string) => request<T>('DELETE', url),
+};
+
+export function firstError(e: unknown, field: string): string | undefined {
+  return e instanceof ValidationError ? e.errors[field]?.[0] : undefined;
+}
