@@ -68,7 +68,7 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
     Route::get('dashboard', DashboardController::class);
     Route::get('audit-logs', AuditLogController::class);
 
-    // Khách hàng (FR-16)
+    // Khách hàng (FR-15)
     Route::get('customers', [CustomerAdminController::class, 'index']);
     Route::post('customers/{user}/lock', [CustomerAdminController::class, 'lock']);
     Route::post('customers/{user}/unlock', [CustomerAdminController::class, 'unlock']);

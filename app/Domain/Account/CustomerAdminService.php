@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/** Khóa / mở tài khoản khách hàng (FR-16): khóa thì thu hồi mọi phiên và token, ghi nhật ký. */
+/** Khóa / mở tài khoản khách hàng (FR-15): khóa thì thu hồi mọi phiên và token, ghi nhật ký. */
 class CustomerAdminService
 {
     public function lock(User $customer, string $reason, User $actor): User

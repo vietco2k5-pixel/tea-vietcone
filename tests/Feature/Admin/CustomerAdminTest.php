@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-/** FR-16 (quản lý khách hàng: khóa/mở tài khoản), NFR truy vết. */
+/** FR-15 (quản lý khách hàng: khóa/mở tài khoản), NFR truy vết. */
 class CustomerAdminTest extends TestCase
 {
     use RefreshDatabase;
