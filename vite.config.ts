@@ -6,7 +6,8 @@ import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
     plugins: [
-        laravel({ input: ['resources/css/app.css', 'resources/js/main.ts'], refresh: true }),
+        // Plugin Laravel không cần (và báo lỗi trong CI) khi chạy Vitest.
+        ...(process.env.VITEST ? [] : [laravel({ input: ['resources/css/app.css', 'resources/js/main.ts'], refresh: true })]),
         vue({ template: { transformAssetUrls: { base: null, includeAbsolute: false } } }),
         tailwindcss(),
     ],
