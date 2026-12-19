@@ -11,6 +11,7 @@ const menu = [
   { label: 'Sản phẩm', to: '/quan-tri/san-pham', icon: 'box' },
   { label: 'Tồn kho', to: '/quan-tri/ton-kho', icon: 'list' },
   { label: 'Khách hàng', to: '/quan-tri/khach-hang', icon: 'users' },
+  { label: 'Tin nhắn liên hệ', to: '/quan-tri/lien-he', icon: 'mail' },
   { label: 'Nhật ký thao tác', to: '/quan-tri/nhat-ky', icon: 'shield' },
 ];
 </script>

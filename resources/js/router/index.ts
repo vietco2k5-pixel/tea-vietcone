@@ -7,6 +7,22 @@ const soon = (title: string, text: string) => ({ component: () => import('@/page
 
 export const routes: RouteRecordRaw[] = [
   {
+    path: '/quan-tri',
+    component: () => import('@/layouts/AdminLayout.vue'),
+    meta: { admin: true },
+    children: [
+      { path: '', component: () => import('@/pages/admin/DashboardPage.vue'), meta: { admin: true, title: 'Quản trị' } },
+      { path: 'danh-muc', component: () => import('@/pages/admin/CategoriesPage.vue'), meta: { admin: true, title: 'Danh mục' } },
+      { path: 'san-pham', component: () => import('@/pages/admin/ProductsPage.vue'), meta: { admin: true, title: 'Sản phẩm' } },
+      { path: 'san-pham/:id', component: () => import('@/pages/admin/ProductEditPage.vue'), meta: { admin: true, title: 'Sửa sản phẩm' } },
+      { path: 'ton-kho', component: () => import('@/pages/admin/InventoryPage.vue'), meta: { admin: true, title: 'Tồn kho' } },
+      { path: 'ton-kho/:variantId', component: () => import('@/pages/admin/InventoryMovementsPage.vue'), meta: { admin: true, title: 'Lịch sử kho' } },
+      { path: 'khach-hang', component: () => import('@/pages/admin/CustomersPage.vue'), meta: { admin: true, title: 'Khách hàng' } },
+      { path: 'lien-he', component: () => import('@/pages/admin/ContactMessagesPage.vue'), meta: { admin: true, title: 'Tin nhắn liên hệ' } },
+      { path: 'nhat-ky', component: () => import('@/pages/admin/AuditLogPage.vue'), meta: { admin: true, title: 'Nhật ký thao tác' } },
+    ],
+  },
+  {
     path: '/',
     component: ShopLayout,
     children: [
@@ -57,7 +73,7 @@ export const router = createRouter({
 router.beforeEach((to) => {
   const auth = useAuthStore();
   if (to.matched.some((r) => r.meta.auth) && !auth.user) return { path: '/dang-nhap', query: { redirect: to.fullPath } };
-  if (to.meta.admin && !auth.isAdmin) return auth.user ? '/' : { path: '/dang-nhap', query: { redirect: to.fullPath } };
+  if (to.matched.some((r) => r.meta.admin) && !auth.isAdmin) return auth.user ? '/' : { path: '/dang-nhap', query: { redirect: to.fullPath } };
   if (to.meta.guest && auth.user) return '/';
 });
 

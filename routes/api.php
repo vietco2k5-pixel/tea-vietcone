@@ -2,7 +2,11 @@
 
 use App\Http\Api\V1\Account\AddressController;
 use App\Http\Api\V1\Account\ProfileController;
+use App\Http\Api\V1\Admin\AuditLogController;
 use App\Http\Api\V1\Admin\CategoryAdminController;
+use App\Http\Api\V1\Admin\ContactMessageAdminController;
+use App\Http\Api\V1\Admin\CustomerAdminController;
+use App\Http\Api\V1\Admin\DashboardController;
 use App\Http\Api\V1\Admin\InventoryAdminController;
 use App\Http\Api\V1\Admin\ProductAdminController;
 use App\Http\Api\V1\Admin\ProductImageAdminController;
@@ -61,6 +65,17 @@ Route::get('products/{slug}/related', [ProductController::class, 'related']);
 
 // Quản trị (FR-13, FR-14, FR-15)
 Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(function () {
+    Route::get('dashboard', DashboardController::class);
+    Route::get('audit-logs', AuditLogController::class);
+
+    // Khách hàng (FR-16)
+    Route::get('customers', [CustomerAdminController::class, 'index']);
+    Route::post('customers/{user}/lock', [CustomerAdminController::class, 'lock']);
+    Route::post('customers/{user}/unlock', [CustomerAdminController::class, 'unlock']);
+
+    Route::get('contact-messages', [ContactMessageAdminController::class, 'index']);
+    Route::post('contact-messages/{message}/handled', [ContactMessageAdminController::class, 'handled']);
+
     Route::get('categories', [CategoryAdminController::class, 'index']);
     Route::post('categories', [CategoryAdminController::class, 'store']);
     Route::patch('categories/{category}', [CategoryAdminController::class, 'update']);

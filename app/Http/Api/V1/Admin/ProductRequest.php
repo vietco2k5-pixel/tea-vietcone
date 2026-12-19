@@ -11,6 +11,12 @@ use Illuminate\Validation\Rule;
 
 class ProductRequest extends FormRequest
 {
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        return ['name' => 'tên sản phẩm', 'tea_type' => 'loại chè', 'taste' => 'vị', 'status' => 'trạng thái', 'astringency' => 'độ chát'];
+    }
+
     public function rules(): array
     {
         $req = $this->isMethod('post') ? 'required' : 'sometimes';

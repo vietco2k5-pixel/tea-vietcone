@@ -19,14 +19,14 @@ class CategoryAdminController
 
     public function store(Request $request): JsonResponse
     {
-        $data = $request->validate($this->rules(true));
+        $data = $request->validate($this->rules(true), [], ['name' => 'tên danh mục']);
 
         return response()->json(['data' => $this->service->createCategory($data)], 201);
     }
 
     public function update(Request $request, Category $category): JsonResponse
     {
-        return response()->json(['data' => $this->service->updateCategory($category, $request->validate($this->rules(false)))]);
+        return response()->json(['data' => $this->service->updateCategory($category, $request->validate($this->rules(false), [], ['name' => 'tên danh mục']))]);
     }
 
     public function destroy(Category $category): Response

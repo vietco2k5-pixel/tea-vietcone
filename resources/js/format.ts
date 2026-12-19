@@ -13,3 +13,7 @@ export const TEA_TYPES: Record<string, string> = {
   dac_san: 'Chè xanh đặc sản',
   tuyen_chon: 'Trà tuyển chọn',
 };
+export const TASTE: Record<string, string> = { diu: 'Dịu', diu_nhe: 'Dịu nhẹ', dam_vua: 'Đậm vừa', dam: 'Đậm', chua_xac_dinh: 'Chưa xác định' };
+export const PRODUCT_STATUS: Record<string, string> = { draft: 'Bản nháp', active: 'Đang bán', inactive: 'Ngừng bán' };
+export const dateTime = (iso?: string | null) =>
+  iso ? new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }) : '';
