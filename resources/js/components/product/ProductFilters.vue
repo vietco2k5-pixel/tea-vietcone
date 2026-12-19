@@ -2,6 +2,7 @@
 import { computed, reactive, watch } from 'vue';
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router';
 import { useCatalogStore } from '@/stores/catalog';
+import { useAuthStore } from '@/stores/auth';
 import { PACKAGING, TEA_TYPES } from '@/format';
 
 /**
@@ -28,6 +29,9 @@ const SORTS = [
   { value: 'price_asc', label: 'Giá tăng dần' },
   { value: 'price_desc', label: 'Giá giảm dần' },
 ];
+const auth = useAuthStore();
+// "Phù hợp với bạn" dựa trên lịch sử xem và mua, nên chỉ hiện khi đã đăng nhập.
+const sorts = computed(() => (auth.user ? [...SORTS, { value: 'for_you', label: 'Phù hợp với bạn' }] : SORTS));
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const form = reactive({ category: '', tea_type: '', packaging: '', weight: '', price: '', in_stock: false, sort: 'newest' });
@@ -117,7 +121,7 @@ function clear() {
     <div v-if="!hideSort">
       <label class="label" for="f-sort">Sắp xếp</label>
       <select id="f-sort" v-model="form.sort" class="field" data-test="filter-sort">
-        <option v-for="s in SORTS" :key="s.value" :value="s.value">{{ s.label }}</option>
+        <option v-for="s in sorts" :key="s.value" :value="s.value">{{ s.label }}</option>
       </select>
     </div>
     <button v-if="active" type="button" class="btn-ghost -ml-3 text-sm" @click="clear">Xóa bộ lọc</button>

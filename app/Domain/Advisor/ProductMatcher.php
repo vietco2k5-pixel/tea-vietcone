@@ -2,6 +2,7 @@
 
 namespace App\Domain\Advisor;
 
+use App\Domain\Advisor\Personalization\TasteProfile;
 use App\Domain\Catalog\Enums\TeaType;
 use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductVariant;
@@ -43,14 +44,16 @@ class ProductMatcher
             return [];
         }
         $maxSold = max(1, (int) $variants->max(fn (ProductVariant $v) => $v->product->sold_count));
+        $liked = $u ? TasteProfile::for($u)['tea_types'] : [];
 
-        $scored = $variants->map(fn (ProductVariant $v) => $this->score($v, $c, $maxSold))
+        $scored = $variants->map(fn (ProductVariant $v) => $this->score($v, $c, $maxSold, $liked))
             ->sort(fn (ProductMatch $a, ProductMatch $b) => [$b->score, $a->variant->price, $a->variant->id] <=> [$a->score, $b->variant->price, $b->variant->id]);
 
         return $scored->unique(fn (ProductMatch $m) => $m->variant->product_id)->take($limit)->values()->all();
     }
 
-    private function score(ProductVariant $v, Criteria $c, int $maxSold): ProductMatch
+    /** @param array<string, float> $liked trọng số loại chè ưa thích của khách đăng nhập */
+    private function score(ProductVariant $v, Criteria $c, int $maxSold, array $liked = []): ProductMatch
     {
         /** @var Product $p */
         $p = $v->product;
@@ -89,6 +92,15 @@ class ProductMatcher
             $score += $sold;
             if ($sold === 2) {
                 $reasons[] = 'Được mua nhiều';
+            }
+        }
+        $type = $p->tea_type->value;
+        if ($liked !== [] && isset($liked[$type])) {
+            // Điểm cộng cá nhân tối đa +2, chỉ xếp hạng lại trong các biến thể đã qua lọc cứng.
+            $bonus = (int) round(2 * $liked[$type] / max($liked));
+            if ($bonus > 0) {
+                $score += $bonus;
+                $reasons[] = 'Hợp với loại chè bạn hay chọn';
             }
         }
         if ($reasons === []) {

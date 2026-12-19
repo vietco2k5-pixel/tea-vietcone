@@ -2,6 +2,7 @@
 
 namespace App\Http\Api\V1\Catalog;
 
+use App\Domain\Advisor\Personalization\ProductView;
 use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductQuery;
 use Illuminate\Http\Request;
@@ -23,17 +24,20 @@ class ProductController
             'min_price' => ['nullable', 'integer', 'min:0'],
             'max_price' => ['nullable', 'integer', 'min:0'],
             'in_stock' => ['nullable', 'boolean'],
-            'sort' => ['nullable', 'in:price_asc,price_desc,newest,popular,relevance'],
+            'sort' => ['nullable', 'in:price_asc,price_desc,newest,popular,relevance,for_you'],
             'per_page' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        return ProductCardResource::collection($this->query->search($filters));
+        return ProductCardResource::collection($this->query->search($filters, $request->user('sanctum')));
     }
 
-    public function show(string $slug): ProductDetailResource
+    public function show(Request $request, string $slug): ProductDetailResource
     {
         $product = $this->query->base()->where('products.slug', $slug)
             ->with(['images', 'activeVariants.stock'])->firstOrFail();
+        if ($user = $request->user('sanctum')) {
+            ProductView::record($user, $product->id);
+        }
 
         return new ProductDetailResource($product);
     }

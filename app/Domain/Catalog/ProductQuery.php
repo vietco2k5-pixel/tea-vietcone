@@ -2,6 +2,8 @@
 
 namespace App\Domain\Catalog;
 
+use App\Domain\Advisor\Personalization\TasteProfile;
+use App\Models\User;
 use App\Support\VietnameseText;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,7 +33,7 @@ class ProductQuery
     }
 
     /** @param array<string, mixed> $f */
-    public function search(array $f): LengthAwarePaginator
+    public function search(array $f, ?User $u = null): LengthAwarePaginator
     {
         $q = $this->base();
 
@@ -85,10 +87,22 @@ class ProductQuery
                 ->whereRaw(self::availableSql().' > 0'));
         }
 
-        match ($f['sort'] ?? 'newest') {
+        $sort = $f['sort'] ?? 'newest';
+        $liked = $sort === 'for_you' && $u ? TasteProfile::for($u)['tea_types'] : [];
+        if ($liked !== []) {
+            // Khách đăng nhập: xếp theo trọng số loại chè trong hồ sơ, rồi bán chạy.
+            $case = 'CASE products.tea_type '.implode(' ', array_fill(0, count($liked), 'WHEN ? THEN ?')).' ELSE 0 END';
+            $bindings = [];
+            foreach ($liked as $type => $w) {
+                array_push($bindings, $type, $w);
+            }
+            $q->orderByRaw("{$case} DESC", $bindings);
+        }
+
+        match ($sort) {
             'price_asc' => $q->orderBy('min_price')->orderBy('products.id'),
             'price_desc' => $q->orderByDesc('min_price')->orderBy('products.id'),
-            'popular', 'relevance' => $q->orderByDesc('products.sold_count')->orderByDesc('products.is_featured')->orderBy('products.id'),
+            'popular', 'relevance', 'for_you' => $q->orderByDesc('products.sold_count')->orderByDesc('products.is_featured')->orderBy('products.id'),
             default => $q->orderByDesc('products.created_at')->orderByDesc('products.id'),
         };
 
