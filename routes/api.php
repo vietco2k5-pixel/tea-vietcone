@@ -3,6 +3,7 @@
 use App\Http\Api\V1\Account\AddressController;
 use App\Http\Api\V1\Account\ProfileController;
 use App\Http\Api\V1\Admin\CategoryAdminController;
+use App\Http\Api\V1\Admin\InventoryAdminController;
 use App\Http\Api\V1\Admin\ProductAdminController;
 use App\Http\Api\V1\Admin\ProductImageAdminController;
 use App\Http\Api\V1\Admin\VariantAdminController;
@@ -72,4 +73,10 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
     Route::post('products/{product}/images', [ProductImageAdminController::class, 'store']);
     Route::post('images/{image}/primary', [ProductImageAdminController::class, 'primary']);
     Route::delete('images/{image}', [ProductImageAdminController::class, 'destroy']);
+
+    Route::get('inventory', [InventoryAdminController::class, 'index']);
+    Route::post('inventory/{variant}/receive', [InventoryAdminController::class, 'receive']);
+    Route::post('inventory/{variant}/issue', [InventoryAdminController::class, 'issue']);
+    Route::post('inventory/{variant}/adjust', [InventoryAdminController::class, 'adjust']);
+    Route::get('inventory/{variant}/movements', [InventoryAdminController::class, 'movements']);
 });
