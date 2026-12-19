@@ -10,6 +10,7 @@ use App\Domain\Payment\Payment;
 use App\Domain\Payment\Refund;
 use App\Domain\Payment\TransactionStatus;
 use App\Domain\Returns\DeliveryFailure;
+use App\Domain\Returns\ReturnRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -111,6 +112,10 @@ class OrderFulfillment
         return $this->locked($o, function (Order $order) use ($admin, $lines, $note, $refundAmount) {
             if ($order->status !== OrderStatus::Returning) {
                 throw new InvalidOrderTransition($order->status, OrderStatus::Returned);
+            }
+            if (ReturnRequest::query()->where('order_id', $order->id)->where('status', 'approved')->exists()) {
+                // Khách trả toàn bộ: nhận hàng ở trang Trả hàng để không nhập kho và hoàn tiền hai lần.
+                throw new OrderActionRefused('Đơn đang có yêu cầu trả hàng đã duyệt. Hãy nhận hàng ở trang Trả hàng.', 'use_return_request');
             }
             $ordered = $order->stockLines();
             $restock = [];

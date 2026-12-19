@@ -7,6 +7,7 @@ use App\Domain\Order\Order;
 use App\Domain\Payment\Reconciliation;
 use App\Domain\Payment\Refund;
 use App\Domain\Returns\DeliveryFailure;
+use App\Domain\Returns\ReturnRequest;
 use App\Http\Api\V1\Order\OrderResource;
 use Illuminate\Http\Request;
 
@@ -40,12 +41,13 @@ class AdminOrderResource extends OrderResource
         return match ($this->status->value) {
             'pending_payment' => $this->payment_method->value === 'vietqr' && $this->payments->contains(
                 fn ($p) => $p->method->value === 'vietqr' && $p->status->value === 'pending' && $p->invalidated_at === null) ? ['confirm-transfer'] : [],
+            'cancelled' => $this->payment_method->value === 'vietqr' && $this->payments->contains(fn ($p) => $p->method->value === 'vietqr' && $p->status->value !== 'succeeded') ? ['confirm-transfer'] : [],
             'pending_confirmation' => ['confirm'],
             'confirmed' => ['process'],
             'processing' => ['ship'],
             'shipping' => ['deliver', 'delivery-failed'],
             'delivery_failed' => ['redeliver', 'return-to-stock'],
-            'returning' => ['receive-return'],
+            'returning' => ReturnRequest::query()->where('order_id', $this->id)->where('status', 'approved')->exists() ? [] : ['receive-return'],
             default => [],
         };
     }

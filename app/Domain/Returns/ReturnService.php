@@ -36,7 +36,13 @@ class ReturnService
             if ($received && $received->lt(now()->subHours(self::WINDOW_HOURS)) && ! in_array($reason, ReturnRequest::STORE_FAULT, true)) {
                 throw new OrderActionRefused('Đã quá 3 ngày kể từ khi nhận hàng. Vui lòng liên hệ cửa hàng.', 'return_window_passed');
             }
-            $this->assertWithinOrder($order, $items, 'items', array_column($items, 'quantity', 'variant_id'));
+            // Chỉ trả phần chưa trả ở các lần trước.
+            $returned = $this->returnedQty($order);
+            $remaining = [];
+            foreach ($order->stockLines() as $vid => $q) {
+                $remaining[$vid] = $q - ($returned[$vid] ?? 0);
+            }
+            $this->assertWithinOrder($order, $items, 'items', $remaining);
 
             return ReturnRequest::query()->create(['order_id' => $order->id, 'user_id' => $user->id, 'reason' => $reason,
                 'items' => array_values($items), 'note' => $note, 'status' => 'pending']);
@@ -93,6 +99,7 @@ class ReturnService
             if ($order->status === OrderStatus::Returning) {
                 $this->workflow->transition($order, OrderStatus::Returned, $admin, trim('Đã nhận hàng khách trả. '.$note));
             }
+            $amount = min($amount, Refund::refundableFor($order));
             if ($amount > 0) {
                 Refund::query()->create(['order_id' => $order->id, 'payment_id' => $order->payments()->where('status', 'succeeded')->value('id'),
                     'amount' => $amount, 'status' => 'pending', 'reason' => 'Trả hàng: '.$req->reasonLabel()]);
@@ -123,12 +130,26 @@ class ReturnService
         }
     }
 
-    /** @param list<array{variant_id:int, quantity:int}> $items */
+    /** Số lượng đã nhận lại ở các yêu cầu trả hàng trước. @return array<int,int> */
+    private function returnedQty(Order $order): array
+    {
+        $sum = [];
+        foreach (ReturnRequest::query()->where('order_id', $order->id)->where('status', 'received')->get() as $r) {
+            foreach ($r->items as $i) {
+                $sum[(int) $i['variant_id']] = ($sum[(int) $i['variant_id']] ?? 0) + (int) $i['quantity'];
+            }
+        }
+
+        return $sum;
+    }
+
+    /** Lần trả này cộng các lần đã trả trước có phủ hết đơn không. @param list<array{variant_id:int, quantity:int}> $items */
     private function isFull(Order $order, array $items): bool
     {
         $req = array_column($items, 'quantity', 'variant_id');
+        $returned = $this->returnedQty($order);
         foreach ($order->stockLines() as $vid => $qty) {
-            if ((int) ($req[$vid] ?? 0) < $qty) {
+            if ((int) ($req[$vid] ?? 0) + ($returned[$vid] ?? 0) < $qty) {
                 return false;
             }
         }

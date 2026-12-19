@@ -58,6 +58,10 @@ class PaymentService
                 $this->workflow->transition($order, OrderStatus::PendingConfirmation, $verifiedBy,
                     "Đã nhận thanh toán {$payment->method->label()}, mã giao dịch {$transactionCode}");
             }
+            // Hồ sơ "hết hạn chưa rõ kết quả" đã có câu trả lời: đóng lại để không ai kết luận ngược.
+            Reconciliation::query()->where('order_id', $order->id)->where('status', 'pending')->where('reason', 'expired_unverified')
+                ->update(['status' => 'resolved', 'result' => 'paid', 'verified_amount' => $amount, 'reference_code' => $transactionCode,
+                    'note' => 'Tự đóng: đã nhận thanh toán đủ, mã giao dịch '.$transactionCode, 'processed_at' => now()]);
         });
     }
 
@@ -67,9 +71,13 @@ class PaymentService
      */
     public function confirmTransfer(Order $o, int $amount, string $reference, string $note, User $admin): Payment
     {
-        $payment = Payment::query()->where('order_id', $o->id)->where('method', PaymentMethod::VietQr->value)->whereNull('invalidated_at')
-            ->where('status', TransactionStatus::Pending->value)->latest('id')->first();
-        if ($o->status !== OrderStatus::PendingPayment || $o->payment_method !== PaymentMethod::VietQr || ! $payment) {
+        // Đơn đã hủy vẫn ghi nhận được tiền chuyển muộn (PAY-15): recordSuccess sẽ tạo đối soát "nhận tiền sau khi hủy".
+        $cancelled = $o->status === OrderStatus::Cancelled;
+        $payment = Payment::query()->where('order_id', $o->id)->where('method', PaymentMethod::VietQr->value)
+            ->where('status', '!=', TransactionStatus::Succeeded->value)
+            ->when(! $cancelled, fn ($q) => $q->whereNull('invalidated_at')->where('status', TransactionStatus::Pending->value))
+            ->latest('id')->first();
+        if (! in_array($o->status, [OrderStatus::PendingPayment, OrderStatus::Cancelled], true) || $o->payment_method !== PaymentMethod::VietQr || ! $payment) {
             throw new OrderActionRefused('Chỉ xác nhận được đơn VietQR đã phát mã và đang chờ thanh toán. Đơn đã hết hạn thì xử lý ở trang Đối soát.', 'transfer_not_confirmable');
         }
         $this->recordSuccess($payment, $amount, $reference, ['confirmed_by_admin' => true, 'note' => $note], $admin);
@@ -204,10 +212,15 @@ class PaymentService
             $order = Order::query()->lockForUpdate()->findOrFail($rec->order_id);
             $payment = $rec->payment_id ? Payment::query()->lockForUpdate()->find($rec->payment_id) : null;
 
+            $received = (int) $order->payments()->where('status', TransactionStatus::Succeeded->value)->sum('received_amount');
+            if ($result === 'unpaid' && $received > 0) {
+                throw PaymentNotAllowed::notAllowed('Đơn đã có tiền về. Hãy chọn đã nhận đủ tiền hoặc hoàn tiền cho khách.');
+            }
+
             match ($result) {
                 'paid' => $this->resolvePaid($order, $payment, $amount, $reference, $admin),
                 'unpaid' => $this->resolveUnpaid($order, $admin, $note),
-                'refund' => $this->resolveRefund($order, $payment, $amount, $note),
+                'refund' => $this->resolveRefund($order, $payment, $amount, $note, $admin),
             };
 
             $rec->fill(['status' => 'resolved', 'result' => $result, 'verified_amount' => $amount, 'reference_code' => $reference ?? $rec->reference_code,
@@ -247,9 +260,16 @@ class PaymentService
         }
     }
 
-    private function resolveRefund(Order $order, ?Payment $payment, ?int $amount, string $note): void
+    private function resolveRefund(Order $order, ?Payment $payment, ?int $amount, string $note, User $admin): void
     {
-        $value = $amount ?? $payment?->received_amount ?? $order->total_amount;
+        if ($order->status !== OrderStatus::Cancelled && $order->status->canMoveTo(OrderStatus::Cancelled)) {
+            // Hoàn tiền cho đơn còn mở nghĩa là không giao đơn này: hủy và trả hàng giữ về kho.
+            $this->workflow->transition($order, OrderStatus::Cancelled, $admin, 'Đối soát: hủy đơn và hoàn tiền. '.$note);
+            $this->inventory->release($order);
+            $this->alivePayments($order)->update(['status' => TransactionStatus::Cancelled->value, 'invalidated_at' => now()]);
+        }
+        $refundable = Refund::refundableFor($order);
+        $value = min($amount ?? $payment?->received_amount ?? $refundable, $refundable ?: PHP_INT_MAX);
         Refund::query()->create(['order_id' => $order->id, 'payment_id' => $payment?->id, 'amount' => $value, 'status' => 'pending', 'reason' => $note]);
         $order->update(['payment_status' => PaymentStatus::RefundPending]);
     }

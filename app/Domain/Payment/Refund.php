@@ -31,4 +31,13 @@ class Refund extends Model
     {
         return $this->belongsTo(User::class, 'processed_by');
     }
+
+    /** Số tiền còn hoàn được: đã nhận trừ các khoản hoàn chưa thất bại. Đơn COD chưa thu tiền thì 0. */
+    public static function refundableFor(Order $order): int
+    {
+        $paid = (int) $order->payments()->where('status', TransactionStatus::Succeeded->value)->sum('received_amount');
+        $refunded = (int) $order->refunds()->where('status', '!=', 'failed')->sum('amount');
+
+        return max(0, $paid - $refunded);
+    }
 }
