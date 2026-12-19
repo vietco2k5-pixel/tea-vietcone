@@ -10,6 +10,7 @@ use App\Http\Api\V1\Admin\DashboardController;
 use App\Http\Api\V1\Admin\InventoryAdminController;
 use App\Http\Api\V1\Admin\ProductAdminController;
 use App\Http\Api\V1\Admin\ProductImageAdminController;
+use App\Http\Api\V1\Admin\ShippingAdminController;
 use App\Http\Api\V1\Admin\VariantAdminController;
 use App\Http\Api\V1\Auth\EmailVerificationController;
 use App\Http\Api\V1\Auth\LoginController;
@@ -20,6 +21,7 @@ use App\Http\Api\V1\Catalog\CategoryController;
 use App\Http\Api\V1\Catalog\ProductController;
 use App\Http\Api\V1\Common\ProvinceController;
 use App\Http\Api\V1\Contact\ContactController;
+use App\Http\Api\V1\Shipping\ShippingQuoteController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('health', fn () => response()->json([
@@ -44,6 +46,7 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::get('provinces', ProvinceController::class);
+Route::get('shipping/quote', ShippingQuoteController::class);
 Route::post('contact', ContactController::class)->middleware('throttle:5,10');
 
 // Tài khoản khách hàng (UC-03)
@@ -72,6 +75,14 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
     Route::get('customers', [CustomerAdminController::class, 'index']);
     Route::post('customers/{user}/lock', [CustomerAdminController::class, 'lock']);
     Route::post('customers/{user}/unlock', [CustomerAdminController::class, 'unlock']);
+
+    // Vận chuyển (FR-25)
+    Route::get('shipping-zones', [ShippingAdminController::class, 'index']);
+    Route::post('shipping-zones', [ShippingAdminController::class, 'store']);
+    Route::patch('shipping-zones/{zone}', [ShippingAdminController::class, 'update']);
+    Route::delete('shipping-zones/{zone}', [ShippingAdminController::class, 'destroy']);
+    Route::get('shipping-settings', [ShippingAdminController::class, 'settings']);
+    Route::put('shipping-settings', [ShippingAdminController::class, 'updateSettings']);
 
     Route::get('contact-messages', [ContactMessageAdminController::class, 'index']);
     Route::post('contact-messages/{message}/handled', [ContactMessageAdminController::class, 'handled']);
