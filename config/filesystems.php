@@ -15,6 +15,9 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    // Nơi lưu ảnh sản phẩm do quản trị viên tải lên (public khi chạy máy, blob trên Vercel).
+    'product_images' => env('PRODUCT_IMAGE_DISK', 'public'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

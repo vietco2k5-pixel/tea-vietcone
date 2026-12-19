@@ -2,11 +2,17 @@
 
 use App\Http\Api\V1\Account\AddressController;
 use App\Http\Api\V1\Account\ProfileController;
+use App\Http\Api\V1\Admin\CategoryAdminController;
+use App\Http\Api\V1\Admin\ProductAdminController;
+use App\Http\Api\V1\Admin\ProductImageAdminController;
+use App\Http\Api\V1\Admin\VariantAdminController;
 use App\Http\Api\V1\Auth\EmailVerificationController;
 use App\Http\Api\V1\Auth\LoginController;
 use App\Http\Api\V1\Auth\PasswordResetController;
 use App\Http\Api\V1\Auth\RegisterController;
 use App\Http\Api\V1\Auth\SessionController;
+use App\Http\Api\V1\Catalog\CategoryController;
+use App\Http\Api\V1\Catalog\ProductController;
 use App\Http\Api\V1\Common\ProvinceController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,4 +48,28 @@ Route::middleware(['auth:sanctum', 'active'])->prefix('account')->group(function
     Route::patch('addresses/{address}', [AddressController::class, 'update']);
     Route::delete('addresses/{address}', [AddressController::class, 'destroy']);
     Route::post('addresses/{address}/default', [AddressController::class, 'makeDefault']);
+});
+
+// Catalog công khai (FR-02, FR-03, FR-04)
+Route::get('categories', [CategoryController::class, 'index']);
+Route::get('products', [ProductController::class, 'index']);
+Route::get('products/{slug}', [ProductController::class, 'show']);
+Route::get('products/{slug}/related', [ProductController::class, 'related']);
+
+// Quản trị (FR-13, FR-14, FR-15)
+Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(function () {
+    Route::get('categories', [CategoryAdminController::class, 'index']);
+    Route::post('categories', [CategoryAdminController::class, 'store']);
+    Route::patch('categories/{category}', [CategoryAdminController::class, 'update']);
+    Route::delete('categories/{category}', [CategoryAdminController::class, 'destroy']);
+
+    Route::get('products', [ProductAdminController::class, 'index']);
+    Route::post('products', [ProductAdminController::class, 'store']);
+    Route::get('products/{product}', [ProductAdminController::class, 'show']);
+    Route::patch('products/{product}', [ProductAdminController::class, 'update']);
+    Route::post('products/{product}/variants', [VariantAdminController::class, 'store']);
+    Route::patch('variants/{variant}', [VariantAdminController::class, 'update']);
+    Route::post('products/{product}/images', [ProductImageAdminController::class, 'store']);
+    Route::post('images/{image}/primary', [ProductImageAdminController::class, 'primary']);
+    Route::delete('images/{image}', [ProductImageAdminController::class, 'destroy']);
 });

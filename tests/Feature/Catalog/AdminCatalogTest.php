@@ -1,0 +1,133 @@
+<?php
+
+namespace Tests\Feature\Catalog;
+
+use App\Domain\Catalog\Category;
+use App\Domain\Catalog\Product;
+use App\Domain\Catalog\ProductVariant;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+/** FR-13; UC-15, UC-16 */
+class AdminCatalogTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function admin(): User
+    {
+        return User::factory()->admin()->create();
+    }
+
+    public function test_customer_cannot_access_admin_catalog(): void
+    {
+        $this->getJson('/api/v1/admin/products')->assertUnauthorized();
+        $this->actingAs(User::factory()->create())->getJson('/api/v1/admin/products')->assertForbidden();
+    }
+
+    public function test_admin_creates_category_with_generated_slug(): void
+    {
+        $this->actingAs($this->admin())->postJson('/api/v1/admin/categories', ['name' => 'Chè Nõn Tôm'])
+            ->assertCreated()->assertJsonPath('data.slug', 'che-non-tom');
+    }
+
+    public function test_admin_creates_product_with_generated_slug_and_audit_log(): void
+    {
+        $admin = $this->admin();
+        $cat = Category::factory()->create();
+
+        $res = $this->actingAs($admin)->postJson('/api/v1/admin/products', [
+            'category_id' => $cat->id,
+            'name' => 'Móc câu đặc biệt',
+            'tea_type' => 'moc_cau',
+            'taste' => 'dam',
+            'astringency' => 4,
+            'purposes' => ['uong_hang_ngay'],
+            'status' => 'active',
+        ])->assertCreated()->assertJsonPath('data.slug', 'moc-cau-dac-biet');
+
+        $this->assertDatabaseHas('audit_logs', [
+            'actor_id' => $admin->id, 'action' => 'product.created', 'subject_id' => $res->json('data.id'),
+        ]);
+    }
+
+    public function test_slug_is_kept_when_name_changes(): void
+    {
+        $p = Product::factory()->create(['name' => 'Cũ', 'slug' => 'cu']);
+        $this->actingAs($this->admin())->patchJson("/api/v1/admin/products/{$p->id}", ['name' => 'Tên mới'])
+            ->assertOk()->assertJsonPath('data.slug', 'cu');
+    }
+
+    public function test_duplicate_slug_gets_suffix(): void
+    {
+        $cat = Category::factory()->create();
+        Product::factory()->create(['slug' => 'moc-cau']);
+        $this->actingAs($this->admin())->postJson('/api/v1/admin/products', [
+            'category_id' => $cat->id, 'name' => 'Móc câu', 'tea_type' => 'moc_cau', 'taste' => 'dam', 'status' => 'draft',
+        ])->assertCreated()->assertJsonPath('data.slug', 'moc-cau-2');
+    }
+
+    public function test_admin_adds_variant_and_duplicate_sku_is_rejected(): void
+    {
+        $p = Product::factory()->create();
+        ProductVariant::factory()->create(['sku' => 'TC001']);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->postJson("/api/v1/admin/products/{$p->id}/variants", [
+            'sku' => 'TC001', 'weight_g' => 200, 'packaging' => 'goi', 'price' => 60000,
+        ])->assertUnprocessable()->assertJsonValidationErrors('sku');
+
+        $this->actingAs($admin)->postJson("/api/v1/admin/products/{$p->id}/variants", [
+            'sku' => 'TC050', 'weight_g' => 200, 'packaging' => 'goi', 'price' => 60000,
+        ])->assertCreated()->assertJsonPath('data.sku', 'TC050');
+    }
+
+    public function test_variant_price_must_be_positive_integer(): void
+    {
+        $p = Product::factory()->create();
+        $this->actingAs($this->admin())->postJson("/api/v1/admin/products/{$p->id}/variants", [
+            'sku' => 'TC051', 'weight_g' => 200, 'packaging' => 'goi', 'price' => 0,
+        ])->assertUnprocessable()->assertJsonValidationErrors('price');
+    }
+
+    public function test_category_with_products_cannot_be_deleted(): void
+    {
+        $cat = Category::factory()->create();
+        Product::factory()->for($cat)->create();
+        $this->actingAs($this->admin())->deleteJson("/api/v1/admin/categories/{$cat->id}")->assertUnprocessable();
+
+        $empty = Category::factory()->create();
+        $this->actingAs($this->admin())->deleteJson("/api/v1/admin/categories/{$empty->id}")->assertNoContent();
+    }
+
+    public function test_admin_uploads_image_and_first_becomes_primary(): void
+    {
+        Storage::fake('public');
+        config(['filesystems.product_images' => 'public']);
+        $p = Product::factory()->create();
+
+        $this->actingAs($this->admin())->post("/api/v1/admin/products/{$p->id}/images", [
+            'image' => UploadedFile::fake()->image('che.jpg', 800, 800),
+        ], ['Accept' => 'application/json'])->assertCreated()->assertJsonPath('data.is_primary', true);
+
+        $this->assertCount(1, Storage::disk('public')->allFiles('products'));
+    }
+
+    public function test_upload_rejects_non_image(): void
+    {
+        Storage::fake('public');
+        $p = Product::factory()->create();
+        $this->actingAs($this->admin())->post("/api/v1/admin/products/{$p->id}/images", [
+            'image' => UploadedFile::fake()->create('virus.php', 10, 'application/x-php'),
+        ], ['Accept' => 'application/json'])->assertUnprocessable();
+    }
+
+    public function test_admin_list_includes_inactive_products(): void
+    {
+        Product::factory()->create(['status' => 'inactive']);
+        Product::factory()->create(['status' => 'draft']);
+        $this->actingAs($this->admin())->getJson('/api/v1/admin/products')->assertOk()->assertJsonCount(2, 'data');
+    }
+}
