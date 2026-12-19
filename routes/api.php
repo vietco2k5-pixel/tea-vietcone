@@ -3,14 +3,17 @@
 use App\Http\Api\V1\Account\AddressController;
 use App\Http\Api\V1\Account\ProfileController;
 use App\Http\Api\V1\Admin\AuditLogController;
+use App\Http\Api\V1\Admin\CancellationAdminController;
 use App\Http\Api\V1\Admin\CategoryAdminController;
 use App\Http\Api\V1\Admin\ContactMessageAdminController;
 use App\Http\Api\V1\Admin\CustomerAdminController;
 use App\Http\Api\V1\Admin\DashboardController;
 use App\Http\Api\V1\Admin\InventoryAdminController;
+use App\Http\Api\V1\Admin\OrderAdminController;
 use App\Http\Api\V1\Admin\ProductAdminController;
 use App\Http\Api\V1\Admin\ProductImageAdminController;
 use App\Http\Api\V1\Admin\ReconciliationAdminController;
+use App\Http\Api\V1\Admin\RefundAdminController;
 use App\Http\Api\V1\Admin\ShippingAdminController;
 use App\Http\Api\V1\Admin\VariantAdminController;
 use App\Http\Api\V1\Auth\EmailVerificationController;
@@ -24,6 +27,7 @@ use App\Http\Api\V1\Catalog\ProductController;
 use App\Http\Api\V1\Checkout\CheckoutController;
 use App\Http\Api\V1\Common\ProvinceController;
 use App\Http\Api\V1\Contact\ContactController;
+use App\Http\Api\V1\Order\CancellationController;
 use App\Http\Api\V1\Order\OrderController;
 use App\Http\Api\V1\Payment\PaymentController;
 use App\Http\Api\V1\Shipping\ShippingQuoteController;
@@ -81,6 +85,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('orders/{code}', [OrderController::class, 'show']);
     Route::post('orders', [OrderController::class, 'store'])->middleware(['verified.json', 'throttle:20,1']);
     Route::post('orders/{code}/payments', [PaymentController::class, 'start'])->middleware('throttle:20,1');
+    Route::post('orders/{code}/cancel-request', [CancellationController::class, 'store'])->middleware('throttle:10,1');
     Route::post('orders/{code}/payment-method', [PaymentController::class, 'changeMethod'])->middleware('throttle:20,1');
 });
 
@@ -99,6 +104,26 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
     Route::get('customers', [CustomerAdminController::class, 'index']);
     Route::post('customers/{user}/lock', [CustomerAdminController::class, 'lock']);
     Route::post('customers/{user}/unlock', [CustomerAdminController::class, 'unlock']);
+
+    // Đơn hàng (FR-16, UC-22..UC-24)
+    Route::get('orders', [OrderAdminController::class, 'index']);
+    Route::get('orders/{code}', [OrderAdminController::class, 'show']);
+    Route::post('orders/{code}/confirm', [OrderAdminController::class, 'confirm']);
+    Route::post('orders/{code}/process', [OrderAdminController::class, 'process']);
+    Route::post('orders/{code}/ship', [OrderAdminController::class, 'ship']);
+    Route::post('orders/{code}/deliver', [OrderAdminController::class, 'deliver']);
+    Route::post('orders/{code}/delivery-failed', [OrderAdminController::class, 'deliveryFailed']);
+    Route::post('orders/{code}/redeliver', [OrderAdminController::class, 'redeliver']);
+    Route::post('orders/{code}/return-to-stock', [OrderAdminController::class, 'returnToStock']);
+    Route::post('orders/{code}/receive-return', [OrderAdminController::class, 'receiveReturn']);
+
+    // Yêu cầu hủy (UC-23) và hoàn tiền
+    Route::get('cancellation-requests', [CancellationAdminController::class, 'index']);
+    Route::post('cancellation-requests/{cancellationRequest}/approve', [CancellationAdminController::class, 'approve']);
+    Route::post('cancellation-requests/{cancellationRequest}/reject', [CancellationAdminController::class, 'reject']);
+    Route::get('refunds', [RefundAdminController::class, 'index']);
+    Route::post('refunds/{refund}/complete', [RefundAdminController::class, 'complete']);
+    Route::post('refunds/{refund}/fail', [RefundAdminController::class, 'fail']);
 
     // Đối soát thanh toán (UC-37)
     Route::get('reconciliations', [ReconciliationAdminController::class, 'index']);

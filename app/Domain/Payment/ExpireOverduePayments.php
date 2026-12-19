@@ -91,5 +91,9 @@ class ExpireOverduePayments
     }
 
     /** Móc cho bước yêu cầu hủy: đóng yêu cầu hủy đang chờ (CAN-10). */
-    protected function afterAutoCancel(Order $order): void {}
+    protected function afterAutoCancel(Order $order): void
+    {
+        $order->cancellationRequests()->where('status', 'pending')
+            ->update(['status' => 'closed', 'admin_note' => 'Đơn tự hủy do hết hạn thanh toán', 'processed_at' => now()]);
+    }
 }

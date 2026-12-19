@@ -258,6 +258,8 @@ class PaymentService
 
     protected function assertNoPendingCancellation(Order $order): void
     {
-        // Bổ sung ở bước yêu cầu hủy (CAN): có yêu cầu hủy đang chờ thì từ chối (EF-26-06).
+        if ($order->hasPendingCancellation()) { // EF-26-06
+            throw new PaymentNotAllowed('Đơn đang có yêu cầu hủy chờ xử lý.', 'cancel_request_pending');
+        }
     }
 }

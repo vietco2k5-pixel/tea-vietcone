@@ -6,7 +6,10 @@ use App\Domain\Order\Enums\OrderStatus;
 use App\Domain\Order\Enums\PaymentMethod;
 use App\Domain\Order\Enums\PaymentStatus;
 use App\Domain\Payment\Payment;
+use App\Domain\Payment\Reconciliation;
+use App\Domain\Payment\Refund;
 use App\Domain\Payment\TransactionStatus;
+use App\Domain\Returns\DeliveryFailure;
 use App\Models\User;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -61,6 +64,31 @@ class Order extends Model
         return $this->hasMany(Payment::class)->orderBy('id');
     }
 
+    public function cancellationRequests(): HasMany
+    {
+        return $this->hasMany(CancellationRequest::class)->orderBy('id');
+    }
+
+    public function hasPendingCancellation(): bool
+    {
+        return $this->cancellationRequests()->where('status', 'pending')->exists();
+    }
+
+    public function deliveryFailures(): HasMany
+    {
+        return $this->hasMany(DeliveryFailure::class)->orderBy('id');
+    }
+
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class)->orderBy('id');
+    }
+
+    public function reconciliations(): HasMany
+    {
+        return $this->hasMany(Reconciliation::class)->orderBy('id');
+    }
+
     /** Có giao dịch còn khả năng nhận tiền, hoặc đã phát mã VietQR (PAY-07, PAY-08). */
     public function hasLivePayment(): bool
     {
@@ -88,7 +116,8 @@ class Order extends Model
         $s = $this->status;
 
         return [
-            'cancel_request' => in_array($s, [OrderStatus::PendingPayment, OrderStatus::PendingVerification, OrderStatus::PendingConfirmation, OrderStatus::Confirmed], true),
+            'cancel_request' => in_array($s, [OrderStatus::PendingPayment, OrderStatus::PendingVerification, OrderStatus::PendingConfirmation], true)
+                && ! $this->hasPendingCancellation(),
             'change_method' => in_array($s, [OrderStatus::PendingPayment, OrderStatus::PendingConfirmation], true)
                 && in_array($this->payment_status, [PaymentStatus::Unpaid, PaymentStatus::Pending], true)
                 && ! $this->paymentExpired() && ! $this->hasLivePayment(),

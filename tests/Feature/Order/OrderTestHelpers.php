@@ -5,6 +5,10 @@ namespace Tests\Feature\Order;
 use App\Domain\Account\Address;
 use App\Domain\Catalog\ProductVariant;
 use App\Domain\Inventory\InventoryService;
+use App\Domain\Inventory\StockLevel;
+use App\Domain\Order\Order;
+use App\Domain\Payment\Payment;
+use App\Domain\Payment\PaymentService;
 use App\Models\User;
 use Database\Seeders\ShippingSeeder;
 use Illuminate\Testing\TestResponse;
@@ -57,5 +61,31 @@ trait OrderTestHelpers
         return $this->actingAs($u)->withHeader('Idempotency-Key', $key)->postJson('/api/v1/orders', [
             'address_id' => $address->id, 'payment_method' => $method, 'variant_ids' => $variantIds, 'expected_total' => $expectedTotal,
         ]);
+    }
+
+    /** Đặt một đơn thật qua API (giữ kho), tùy chọn ghi nhận đã thanh toán trực tuyến. */
+    protected function placedOrder(string $method = 'cod', int $stock = 5, int $qty = 2, bool $paid = false): Order
+    {
+        config(['services.vietqr' => ['bank_id' => '970436', 'account_no' => '0123456789', 'account_name' => 'CHE VIET']]);
+        $u = $this->customerWithAddress();
+        $v = $this->stockedVariant($stock);
+        $this->fillCart($u, [$v->id => $qty]);
+        $code = $this->placeOrder($u, [$v->id], $method, key: uniqid('k', true))->assertCreated()->json('data.order_code');
+        $order = Order::query()->where('order_code', $code)->firstOrFail();
+        if ($paid) {
+            $p = Payment::query()->create(['order_id' => $order->id, 'method' => $method, 'request_id' => $code.'-1',
+                'expected_amount' => $order->total_amount, 'status' => 'pending']);
+            app(PaymentService::class)->recordSuccess($p, $order->total_amount, 'TX'.$order->id, []);
+        }
+
+        return $order->fresh();
+    }
+
+    /** @return array{on_hand:int, reserved:int} */
+    protected function stockOf(Order $o): array
+    {
+        $s = StockLevel::query()->where('variant_id', $o->items()->first()->variant_id)->firstOrFail();
+
+        return ['on_hand' => $s->on_hand, 'reserved' => $s->reserved];
     }
 }
