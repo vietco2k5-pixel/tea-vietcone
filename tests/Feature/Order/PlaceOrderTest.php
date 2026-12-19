@@ -18,6 +18,7 @@ class PlaceOrderTest extends TestCase
     {
         parent::setUp();
         $this->seedShipping();
+        config(['services.vietqr' => ['bank_id' => '970436', 'account_no' => '0123456789', 'account_name' => 'CHE VIET']]);
     }
 
     public function test_inv03_placing_order_reserves_stock_and_clears_only_ordered_lines(): void
@@ -138,6 +139,17 @@ class PlaceOrderTest extends TestCase
 
         $this->actingAs(User::factory()->create())->getJson("/api/v1/orders/{$code}")->assertNotFound();
         $this->actingAs($u)->getJson('/api/v1/orders')->assertOk()->assertJsonPath('data.0.order_code', $code);
+    }
+
+    public function test_vietqr_hidden_when_bank_not_configured(): void
+    {
+        config(['services.vietqr' => ['bank_id' => null, 'account_no' => null, 'account_name' => null]]);
+        $u = $this->customerWithAddress();
+        $a = $this->stockedVariant(5);
+        $this->fillCart($u, [$a->id => 1]);
+        $this->actingAs($u)->postJson('/api/v1/checkout/preview', ['variant_ids' => [$a->id], 'address_id' => $u->addresses()->first()->id])
+            ->assertOk()->assertJsonPath('data.payment_methods', ['cod', 'momo']);
+        $this->placeOrder($u, [$a->id], 'vietqr', 115000)->assertUnprocessable()->assertJsonValidationErrors('payment_method');
     }
 
     public function test_unsupported_area_cannot_order(): void

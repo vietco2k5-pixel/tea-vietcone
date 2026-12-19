@@ -60,7 +60,9 @@ class PlaceOrder
         $subtotal = $this->checkout->subtotal($lines);
         $quote = $this->checkout->quote($address->province_code, $subtotal);
         if (! in_array($method->value, $this->checkout->methods($quote), true)) {
-            throw ValidationException::withMessages(['payment_method' => 'Khu vực của bạn chưa hỗ trợ thanh toán khi nhận hàng.']);
+            throw ValidationException::withMessages(['payment_method' => $method === PaymentMethod::Cod
+                ? 'Khu vực của bạn chưa hỗ trợ thanh toán khi nhận hàng.'
+                : 'Phương thức thanh toán này hiện chưa được cửa hàng mở.']);
         }
         $total = $subtotal + $quote->fee;
         if ($total !== (int) $input['expected_total']) {

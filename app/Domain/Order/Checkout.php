@@ -6,6 +6,7 @@ use App\Domain\Cart\CartItem;
 use App\Domain\Cart\CartService;
 use App\Domain\Catalog\ProductVariant;
 use App\Domain\Order\Enums\PaymentMethod;
+use App\Domain\Payment\Gateways\VietQr;
 use App\Domain\Shipping\ShippingCalculator;
 use App\Domain\Shipping\ShippingQuote;
 use App\Models\User;
@@ -15,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 /** Tính dòng hàng, tiền hàng, phí và phương thức thanh toán cho bước đặt hàng (BPM-07, BPM-20). */
 class Checkout
 {
-    public function __construct(private CartService $cart, private ShippingCalculator $shipping) {}
+    public function __construct(private CartService $cart, private ShippingCalculator $shipping, private VietQr $vietQr) {}
 
     /**
      * Dòng giỏ đã chọn, giá hiện hành. Ném 422 khi không còn dòng nào hoặc có sản phẩm ngừng bán.
@@ -59,9 +60,15 @@ class Checkout
     /** @return list<string> */
     public function methods(?ShippingQuote $quote): array
     {
-        $all = array_map(fn (PaymentMethod $m) => $m->value, PaymentMethod::cases());
+        $hidden = [];
+        if ($quote && ! $quote->codEnabled) {
+            $hidden[] = PaymentMethod::Cod->value;
+        }
+        if (! $this->vietQr->configured()) {
+            $hidden[] = PaymentMethod::VietQr->value; // chưa cấu hình ngân hàng thì không hiện VietQR
+        }
 
-        return $quote && ! $quote->codEnabled ? array_values(array_diff($all, [PaymentMethod::Cod->value])) : $all;
+        return array_values(array_diff(array_map(fn (PaymentMethod $m) => $m->value, PaymentMethod::cases()), $hidden));
     }
 
     /**
