@@ -27,7 +27,7 @@
 | `SANCTUM_STATEFUL_DOMAINS` | `<tên-dự-án>.vercel.app` |
 | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | Gmail SMTP: `smtp`, `smtp.gmail.com`, `587`, địa chỉ Gmail, mật khẩu ứng dụng, địa chỉ Gmail |
 
-Các biến cho MoMo, VietQR, Gemini và cron sẽ bổ sung ở các đợt sau (mục 5).
+Các biến cho MoMo, VietQR, trợ lý AI (OrcaRouter), Viettel Post và cron xem mục 5.
 
 4. Bấm **Deploy**. Mở `https://<tên-dự-án>.vercel.app/api/v1/health`, kết quả đúng là `{"status":"ok",...}`.
 
@@ -60,7 +60,7 @@ Mở http://localhost:8080. Compose dựng image giống hệt Vercel và một 
 - Thanh toán: `PAYMENT_TTL_MINUTES` (mặc định 30).
 - VietQR: `VIETQR_BANK_ID` (mã BIN ngân hàng, ví dụ 970436), `VIETQR_ACCOUNT_NO`, `VIETQR_ACCOUNT_NAME` (viết hoa không dấu). Thiếu một trong ba thì khách chọn VietQR sẽ nhận thông báo "chưa cấu hình", các phương thức khác vẫn chạy. VietQR không bao giờ tự xác nhận: quản trị viên đối chiếu sao kê rồi bấm xác nhận.
 - MoMo: `MOMO_ENDPOINT` = `https://payment.momo.vn` (production) hoặc `https://test-payment.momo.vn` (sandbox, mặc định), cùng `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY`. Sandbox để trống khóa thì dùng bộ khóa thử nghiệm công khai; production bắt buộc khóa thật từ tài khoản MoMo Business (M4B) đã xác minh, thiếu thì MoMo tự ẩn khỏi trang thanh toán. `APP_URL` phải là địa chỉ https thật của trang để MoMo gọi IPN `/payments/momo/ipn`.
-- Gemini: bổ sung khi chức năng này hoàn thành.
+- Trợ lý AI (OrcaRouter, chuẩn OpenAI): `ORCAROUTER_API_KEY` (khóa lấy trong tài khoản OrcaRouter), `ORCAROUTER_BASE_URL` (mặc định `https://api.orcarouter.ai/v1`), `ORCAROUTER_MODEL` (mặc định `orcarouter/free`), `ADVISOR_LLM_TIMEOUT` (giây, mặc định 8). Để trống khóa thì trợ lý vẫn chạy bằng bộ tư vấn theo luật; lỗi mạng, hết hạn mức hoặc quá thời gian chờ cũng tự chuyển sang luật. Số điện thoại, email và số thẻ trong câu hỏi được xóa trước khi gửi đi.
 
 ## Giới hạn cần biết
 
