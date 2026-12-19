@@ -1,0 +1,66 @@
+# Triển khai lên Vercel + TiDB Cloud
+
+Ứng dụng chạy trên **Vercel Container Runtime** (đang Beta, có trên mọi gói) bằng image `Dockerfile.vercel` (FrankenPHP, PHP 8.4). CSDL là **TiDB Cloud** (tương thích MySQL, bắt buộc SSL).
+
+## 1. Chuẩn bị TiDB
+
+1. Mở cluster TiDB đã có → **Connect** → chọn *General*, ghi lại `host`, `port` (4000), `user`, `password`.
+2. Tạo database: trong SQL Editor chạy `CREATE DATABASE IF NOT EXISTS tea_vietcone;`.
+
+## 2. Tạo dự án Vercel
+
+1. Vào https://vercel.com/new → **Import** repo `vietco2k5-pixel/tea-vietcone`.
+2. Vercel tự nhận `vercel.json` (dịch vụ `app` chạy container từ `Dockerfile.vercel`). Nếu Vercel nhận nhầm framework, vào *Settings → Build and Deployment → Framework Preset* chọn **Container**.
+3. Trước khi bấm Deploy, thêm biến môi trường (*Settings → Environment Variables*, môi trường *Production*):
+
+| Biến | Giá trị |
+| --- | --- |
+| `APP_KEY` | chạy `php artisan key:generate --show` trên máy, dán kết quả |
+| `APP_URL` | `https://<tên-dự-án>.vercel.app` (sửa lại sau lần deploy đầu nếu tên khác) |
+| `APP_ENV` | `production` |
+| `APP_DEBUG` | `false` |
+| `DB_CONNECTION` | `mysql` |
+| `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD` | lấy ở bước 1 |
+| `DB_DATABASE` | `tea_vietcone` |
+| `DB_SSL_CA` | `/etc/ssl/certs/ca-certificates.crt` |
+| `SESSION_SECURE_COOKIE` | `true` |
+| `SANCTUM_STATEFUL_DOMAINS` | `<tên-dự-án>.vercel.app` |
+| `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | Gmail SMTP: `smtp`, `smtp.gmail.com`, `587`, địa chỉ Gmail, mật khẩu ứng dụng, địa chỉ Gmail |
+
+Các biến cho MoMo, VietQR, Gemini và cron sẽ bổ sung ở các đợt sau (mục 5).
+
+4. Bấm **Deploy**. Mở `https://<tên-dự-án>.vercel.app/api/v1/health`, kết quả đúng là `{"status":"ok",...}`.
+
+## 3. Tạo bảng và dữ liệu mẫu trên TiDB
+
+Migration chạy như một bước riêng, không chạy lúc container khởi động. Trên máy đã có mã nguồn:
+
+1. Tạo file `.env.tidb` (không commit) chép từ `.env.example`, điền các biến `DB_*` như bảng trên. Trên Windows, `DB_SSL_CA` trỏ tới bộ CA của Git, ví dụ `C:\Program Files\Git\mingw64\etc\ssl\certs\ca-bundle.crt`.
+2. Chạy:
+
+```bash
+php artisan migrate --force --env=tidb
+php artisan db:seed --force --env=tidb
+```
+
+3. Tạo tài khoản quản trị: đăng ký trên website, xác minh email, rồi chạy `php artisan shop:grant-admin <email> --env=tidb`.
+
+## 4. Chạy thử bằng Docker trên máy
+
+```bash
+php artisan key:generate --show      # lấy APP_KEY
+APP_KEY=<khóa> docker compose up -d --build
+```
+
+Mở http://localhost:8080. Compose dựng image giống hệt Vercel và một MySQL 8.4 cục bộ. CI trên GitHub chạy đúng bước này cho mỗi lần push.
+
+## 5. Biến môi trường các đợt sau
+
+- Tác vụ định kỳ (hết hạn thanh toán): `CRON_TOKEN`; tạo job trên https://cron-job.org gọi `https://<tên-dự-án>.vercel.app/cron/payments/expire?token=<CRON_TOKEN>` mỗi 5 phút.
+- MoMo Sandbox, VietQR, Gemini: bổ sung khi các chức năng này hoàn thành.
+
+## Giới hạn cần biết
+
+- Hệ thống file của container không bền: ảnh tải lên từ trang quản trị lưu vào Vercel Blob khi có `BLOB_READ_WRITE_TOKEN`.
+- Không có worker hàng đợi (`QUEUE_CONNECTION=sync`); email gửi ngay trong request.
+- Container tắt sau 5 phút không có truy cập, lần truy cập kế tiếp chậm hơn vài giây.

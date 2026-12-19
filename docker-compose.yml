@@ -1,0 +1,41 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.vercel
+    ports:
+      - "8080:80"
+    environment:
+      APP_KEY: ${APP_KEY}
+      APP_URL: http://localhost:8080
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: tea_vietcone
+      DB_USERNAME: tea
+      DB_PASSWORD: tea_local_pw
+      SESSION_SECURE_COOKIE: "false"
+      MAIL_MAILER: log
+      RUN_MIGRATIONS: "true"
+    depends_on:
+      mysql:
+        condition: service_healthy
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: tea_vietcone
+      MYSQL_USER: tea
+      MYSQL_PASSWORD: tea_local_pw
+      MYSQL_ROOT_PASSWORD: root_local_pw
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot_local_pw"]
+      interval: 5s
+      retries: 30
+    volumes:
+      - mysql-data:/var/lib/mysql
+volumes:
+  mysql-data:
