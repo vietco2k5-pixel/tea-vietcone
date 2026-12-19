@@ -16,6 +16,7 @@ use App\Http\Api\V1\Admin\ReconciliationAdminController;
 use App\Http\Api\V1\Admin\RefundAdminController;
 use App\Http\Api\V1\Admin\ReturnAdminController;
 use App\Http\Api\V1\Admin\ShippingAdminController;
+use App\Http\Api\V1\Admin\TeaKnowledgeAdminController;
 use App\Http\Api\V1\Admin\VariantAdminController;
 use App\Http\Api\V1\Auth\EmailVerificationController;
 use App\Http\Api\V1\Auth\LoginController;
@@ -33,6 +34,7 @@ use App\Http\Api\V1\Order\OrderController;
 use App\Http\Api\V1\Order\ReturnRequestController;
 use App\Http\Api\V1\Payment\PaymentController;
 use App\Http\Api\V1\Shipping\ShippingQuoteController;
+use App\Http\Api\V1\TeaGuide\TeaGuideController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('health', fn () => response()->json([
@@ -95,6 +97,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
 // Catalog công khai (FR-02, FR-03, FR-04)
 Route::get('categories', [CategoryController::class, 'index']);
+Route::get('tea-guide', TeaGuideController::class);
 Route::get('products', [ProductController::class, 'index']);
 Route::get('products/{slug}', [ProductController::class, 'show']);
 Route::get('products/{slug}/related', [ProductController::class, 'related']);
@@ -148,6 +151,12 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
 
     Route::get('contact-messages', [ContactMessageAdminController::class, 'index']);
     Route::post('contact-messages/{message}/handled', [ContactMessageAdminController::class, 'handled']);
+
+    // Kiến thức chè (AI-09)
+    Route::get('tea-knowledge', [TeaKnowledgeAdminController::class, 'index']);
+    Route::post('tea-knowledge', [TeaKnowledgeAdminController::class, 'store']);
+    Route::patch('tea-knowledge/{teaKnowledge}', [TeaKnowledgeAdminController::class, 'update']);
+    Route::delete('tea-knowledge/{teaKnowledge}', [TeaKnowledgeAdminController::class, 'destroy']);
 
     Route::get('categories', [CategoryAdminController::class, 'index']);
     Route::post('categories', [CategoryAdminController::class, 'store']);
