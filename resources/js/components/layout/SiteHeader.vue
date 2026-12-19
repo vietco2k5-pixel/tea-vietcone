@@ -73,7 +73,7 @@ const nav = computed(() => [
 
     <!-- Tầng 2: logo, tìm kiếm, tài khoản, giỏ hàng -->
     <div class="border-b border-paper-200">
-      <div class="container-page flex h-[72px] items-center gap-4 lg:gap-8">
+      <div class="container-page flex h-[72px] items-center gap-2 sm:gap-4 lg:gap-8">
         <button class="btn-ghost -ml-2 px-2 lg:hidden" aria-label="Mở menu" @click="mobileOpen = true"><Icon name="menu" :size="24" /></button>
         <BrandLogo class="shrink-0" />
         <form class="relative hidden flex-1 md:block" role="search" data-test="search-form" @submit.prevent="search()">

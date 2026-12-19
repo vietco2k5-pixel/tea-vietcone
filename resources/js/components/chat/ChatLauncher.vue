@@ -40,7 +40,7 @@ function send(text = input.value) {
     <button
       v-show="!ui.chatOpen"
       class="fixed right-5 bottom-5 z-40 flex items-center gap-2 rounded-full bg-tea-900 py-3 pr-5 pl-4 text-paper shadow-[0_10px_30px_-8px_rgba(31,61,43,.6)] transition hover:bg-tea-700 sm:right-8 sm:bottom-8"
-      aria-label="Mở tư vấn chè"
+      aria-label="Hỏi trợ lý chè"
       @click="ui.openChat()"
     >
       <Icon name="leaf" :size="22" />

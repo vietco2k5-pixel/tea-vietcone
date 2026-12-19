@@ -38,6 +38,13 @@ jobs:
       - run: npm ci && npm run build
       - run: php artisan test
         env: { DB_CONNECTION: mysql, DB_HOST: 127.0.0.1, DB_PORT: '3306', DB_DATABASE: tea_test, DB_USERNAME: root, DB_PASSWORD: root }
+      - name: E2E (Playwright) trên dữ liệu đã seed
+        env: { DB_CONNECTION: mysql, DB_HOST: 127.0.0.1, DB_PORT: '3306', DB_DATABASE: tea_test, DB_USERNAME: root, DB_PASSWORD: root, E2E_BASE_URL: 'http://127.0.0.1:8000', APP_URL: 'http://127.0.0.1:8000' }
+        run: |
+          php artisan migrate:fresh --seed --force
+          (php artisan serve --host=127.0.0.1 --port=8000 > /tmp/serve.log 2>&1 &)
+          npx playwright install --with-deps chromium
+          npx playwright test --trace off
   node:
     runs-on: ubuntu-latest
     steps:
@@ -46,6 +53,7 @@ jobs:
         with: { node-version: '22', cache: npm }
       - run: npm ci
       - run: npx vitest run
+      - run: npm run typecheck
       - run: npm run build
   docker:
     runs-on: ubuntu-latest

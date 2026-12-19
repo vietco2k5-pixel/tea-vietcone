@@ -15,6 +15,7 @@ use App\Http\Api\V1\Auth\SessionController;
 use App\Http\Api\V1\Catalog\CategoryController;
 use App\Http\Api\V1\Catalog\ProductController;
 use App\Http\Api\V1\Common\ProvinceController;
+use App\Http\Api\V1\Contact\ContactController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('health', fn () => response()->json([
@@ -39,6 +40,7 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::get('provinces', ProvinceController::class);
+Route::post('contact', ContactController::class)->middleware('throttle:5,10');
 
 // Tài khoản khách hàng (UC-03)
 Route::middleware(['auth:sanctum', 'active'])->prefix('account')->group(function () {

@@ -1,16 +1,67 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import ShopLayout from '@/layouts/ShopLayout.vue';
+import HomePage from '@/pages/HomePage.vue';
+import { useAuthStore } from '@/stores/auth';
+
+const soon = (title: string, text: string) => ({ component: () => import('@/pages/ComingSoonPage.vue'), props: { title, text } });
 
 export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: ShopLayout,
-    children: [{ path: '', component: { template: '<div class="container-page py-20"><h1 class="text-4xl">Chè Việt Tân Cương</h1></div>' } }],
+    children: [
+      { path: '', component: HomePage, meta: { title: 'Chè Việt Tân Cương – Chè búp Thái Nguyên' } },
+      { path: 'san-pham', component: () => import('@/pages/ProductListPage.vue'), meta: { title: 'Sản phẩm' } },
+      { path: 'san-pham/:slug', component: () => import('@/pages/ProductDetailPage.vue') },
+      { path: 'qua-bieu', component: () => import('@/pages/ProductListPage.vue'), props: { gift: true }, meta: { title: 'Quà biếu' } },
+      { path: 'dang-nhap', component: () => import('@/pages/LoginPage.vue'), meta: { guest: true, title: 'Đăng nhập' } },
+      { path: 'dang-ky', component: () => import('@/pages/RegisterPage.vue'), meta: { guest: true, title: 'Đăng ký' } },
+      { path: 'xac-minh-email', component: () => import('@/pages/VerifyEmailPage.vue'), meta: { title: 'Xác minh email' } },
+      { path: 'quen-mat-khau', component: () => import('@/pages/ForgotPasswordPage.vue'), meta: { guest: true, title: 'Quên mật khẩu' } },
+      { path: 'dat-lai-mat-khau', component: () => import('@/pages/ResetPasswordPage.vue'), meta: { title: 'Đặt lại mật khẩu' } },
+      {
+        path: 'tai-khoan',
+        component: () => import('@/pages/account/AccountLayout.vue'),
+        meta: { auth: true },
+        children: [
+          { path: '', redirect: '/tai-khoan/ho-so' },
+          { path: 'ho-so', component: () => import('@/pages/account/ProfilePage.vue'), meta: { title: 'Hồ sơ' } },
+          { path: 'mat-khau', component: () => import('@/pages/account/PasswordPage.vue'), meta: { title: 'Đổi mật khẩu' } },
+          { path: 'dia-chi', component: () => import('@/pages/account/AddressesPage.vue'), meta: { title: 'Sổ địa chỉ' } },
+          { path: 'don-hang', ...soon('Đơn hàng của bạn', 'Lịch sử và trạng thái đơn hàng sẽ hiển thị tại đây khi chức năng đặt hàng mở.'), meta: { title: 'Đơn hàng' } },
+        ],
+      },
+      { path: 'gio-hang', ...soon('Giỏ hàng', 'Chức năng giỏ hàng và đặt hàng trực tuyến đang được hoàn thiện. Bạn có thể gọi 0379 386 955 để đặt ngay.'), meta: { title: 'Giỏ hàng' } },
+      { path: 'tu-van', ...soon('Tư vấn chọn chè', 'Trang tư vấn toàn màn hình đang được hoàn thiện. Bạn vẫn có thể trò chuyện với trợ lý qua nút ở góc màn hình.'), meta: { title: 'Tư vấn AI' } },
+      { path: 'cach-pha-che', ...soon('Cách pha chè', 'Hướng dẫn pha và bảo quản cho từng loại chè đang được biên soạn.'), meta: { title: 'Cách pha chè' } },
+      { path: 've-chung-toi', component: () => import('@/pages/AboutPage.vue'), meta: { title: 'Về chúng tôi' } },
+      { path: 'lien-he', component: () => import('@/pages/ContactPage.vue'), meta: { title: 'Liên hệ' } },
+      { path: 'chinh-sach/:slug', component: () => import('@/pages/PolicyPage.vue'), meta: { title: 'Chính sách' } },
+      { path: ':pathMatch(.*)*', component: () => import('@/pages/NotFoundPage.vue'), meta: { title: 'Không tìm thấy trang' } },
+    ],
   },
 ];
 
 export const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior: (to, _from, saved) => saved ?? (to.hash ? { el: to.hash } : { top: 0 }),
+  scrollBehavior: (to, from, saved) => {
+    if (saved) return saved;
+    if (to.hash) return { el: to.hash };
+    // Đổi bộ lọc trên cùng một trang danh sách thì giữ vị trí cuộn.
+    if (to.path === from.path) return false;
+    return { top: 0 };
+  },
+});
+
+router.beforeEach((to) => {
+  const auth = useAuthStore();
+  if (to.matched.some((r) => r.meta.auth) && !auth.user) return { path: '/dang-nhap', query: { redirect: to.fullPath } };
+  if (to.meta.admin && !auth.isAdmin) return auth.user ? '/' : { path: '/dang-nhap', query: { redirect: to.fullPath } };
+  if (to.meta.guest && auth.user) return '/';
+});
+
+router.afterEach((to) => {
+  const t = to.meta.title as string | undefined;
+  if (t) document.title = t.includes('Chè Việt') ? t : `${t} | Chè Việt Tân Cương`;
 });

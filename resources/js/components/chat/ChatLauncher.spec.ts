@@ -10,7 +10,7 @@ describe('ChatLauncher', () => {
   it('opens the chat panel on click and closes with Escape', async () => {
     const w = mount(ChatLauncher, { attachTo: document.body });
     const ui = useUiStore();
-    await w.find('button[aria-label="Mở tư vấn chè"]').trigger('click');
+    await w.find('button[aria-label="Hỏi trợ lý chè"]').trigger('click');
     expect(ui.chatOpen).toBe(true);
     expect(w.find('[data-test="chat-panel"]').exists()).toBe(true);
     await w.find('[data-test="chat-panel"]').trigger('keydown', { key: 'Escape' });

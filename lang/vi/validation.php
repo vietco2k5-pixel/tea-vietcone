@@ -68,6 +68,7 @@ return [
         'category_id' => 'danh mục',
         'quantity' => 'số lượng',
         'reason' => 'lý do',
+        'message' => 'nội dung',
         'slug' => 'đường dẫn',
         'image' => 'ảnh',
     ],

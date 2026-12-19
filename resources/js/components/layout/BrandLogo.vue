@@ -8,7 +8,7 @@
     </svg>
     <span class="leading-none">
       <span class="block font-display text-xl font-semibold">Chè Việt</span>
-      <span class="block text-[13px] font-medium tracking-wide text-bronze-600">Tân Cương, Thái Nguyên</span>
+      <span class="hidden text-[13px] font-medium tracking-wide text-bronze-600 min-[400px]:block">Tân Cương, Thái Nguyên</span>
     </span>
   </RouterLink>
 </template>
