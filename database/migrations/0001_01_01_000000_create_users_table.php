@@ -15,6 +15,11 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
+            $table->string('phone', 15)->nullable();
+            $table->string('role', 20)->default('customer')->index();
+            $table->string('status', 20)->default('active');
+            $table->timestamp('locked_at')->nullable();
+            $table->string('locked_reason')->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();

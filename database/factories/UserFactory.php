@@ -42,4 +42,14 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    public function locked(): static
+    {
+        return $this->state(fn () => ['status' => 'locked', 'locked_at' => now(), 'locked_reason' => 'Thử nghiệm']);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn () => ['role' => 'admin']);
+    }
 }
