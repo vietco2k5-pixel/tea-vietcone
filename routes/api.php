@@ -2,6 +2,7 @@
 
 use App\Http\Api\V1\Account\AddressController;
 use App\Http\Api\V1\Account\ProfileController;
+use App\Http\Api\V1\Admin\AdvisorAdminController;
 use App\Http\Api\V1\Admin\AuditLogController;
 use App\Http\Api\V1\Admin\CancellationAdminController;
 use App\Http\Api\V1\Admin\CategoryAdminController;
@@ -14,6 +15,7 @@ use App\Http\Api\V1\Admin\ProductAdminController;
 use App\Http\Api\V1\Admin\ProductImageAdminController;
 use App\Http\Api\V1\Admin\ReconciliationAdminController;
 use App\Http\Api\V1\Admin\RefundAdminController;
+use App\Http\Api\V1\Admin\ReportController;
 use App\Http\Api\V1\Admin\ReturnAdminController;
 use App\Http\Api\V1\Admin\ShippingAdminController;
 use App\Http\Api\V1\Admin\TeaKnowledgeAdminController;
@@ -127,6 +129,10 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
     Route::post('orders/{code}/process', [OrderAdminController::class, 'process']);
     Route::post('orders/{code}/ship', [OrderAdminController::class, 'ship']);
     Route::post('orders/{code}/shipment/simulate', [OrderAdminController::class, 'simulateShipment']);
+    Route::get('reports', [ReportController::class, 'show']);
+    Route::get('reports/export.csv', [ReportController::class, 'export']);
+    Route::get('advisor/sessions', [AdvisorAdminController::class, 'index']);
+    Route::get('advisor/sessions/{id}', [AdvisorAdminController::class, 'show'])->whereNumber('id');
     Route::post('orders/{code}/deliver', [OrderAdminController::class, 'deliver']);
     Route::post('orders/{code}/delivery-failed', [OrderAdminController::class, 'deliveryFailed']);
     Route::post('orders/{code}/redeliver', [OrderAdminController::class, 'redeliver']);
