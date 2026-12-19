@@ -25,6 +25,7 @@ class PlaceOrder
         private InventoryService $inventory,
         private CartService $cart,
         private OrderWorkflow $workflow,
+        private OrderNotifier $notifier,
     ) {}
 
     /** @param array{address_id:int, payment_method:string, variant_ids:array<int,int>, note?:?string, expected_total:int} $input */
@@ -114,6 +115,7 @@ class PlaceOrder
 
         $this->workflow->record($order, null, $status, $user, 'Khách đặt hàng');
         $this->cart->removeVariants($user, array_keys($stock));
+        $this->notifier->placed($order);
 
         return $order;
     }

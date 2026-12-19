@@ -85,6 +85,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('checkout/preview', [CheckoutController::class, 'preview']);
     Route::get('orders', [OrderController::class, 'index']);
     Route::get('orders/{code}', [OrderController::class, 'show']);
+    Route::get('orders/{code}/invoice.pdf', [OrderController::class, 'invoice'])->middleware('throttle:20,1');
     Route::post('orders', [OrderController::class, 'store'])->middleware(['verified.json', 'throttle:20,1']);
     Route::post('orders/{code}/payments', [PaymentController::class, 'start'])->middleware('throttle:20,1');
     Route::post('orders/{code}/cancel-request', [CancellationController::class, 'store'])->middleware('throttle:10,1');

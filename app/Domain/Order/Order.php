@@ -2,6 +2,7 @@
 
 namespace App\Domain\Order;
 
+use App\Domain\Invoice\InvoicePdf;
 use App\Domain\Order\Enums\OrderStatus;
 use App\Domain\Order\Enums\PaymentMethod;
 use App\Domain\Order\Enums\PaymentStatus;
@@ -127,7 +128,7 @@ class Order extends Model
                 && ! ReturnRequest::query()->where('order_id', $this->id)->whereIn('status', ['pending', 'approved'])->exists(),
             'return_any_reason' => $s === OrderStatus::Completed
                 && ($this->delivery_completed_at ?? $this->completed_at)?->gt(now()->subHours(72)) === true,
-            'invoice' => $s !== OrderStatus::PendingPayment,
+            'invoice' => InvoicePdf::available($this),
         ];
     }
 }

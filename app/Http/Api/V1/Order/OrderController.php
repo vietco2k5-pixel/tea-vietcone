@@ -2,6 +2,7 @@
 
 namespace App\Http\Api\V1\Order;
 
+use App\Domain\Invoice\InvoicePdf;
 use App\Domain\Order\Enums\OrderStatus;
 use App\Domain\Order\Order;
 use App\Domain\Order\PlaceOrder;
@@ -9,6 +10,7 @@ use App\Domain\Payment\ExpireOverduePayments;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -53,6 +55,12 @@ class OrderController
 
         return (new OrderResource($order->load(['items', 'histories', 'payments'])))
             ->response()->setStatusCode($order->wasRecentlyCreated ? 201 : 200);
+    }
+
+    /** Phiếu bán hàng PDF (UC-25). */
+    public function invoice(Request $request, string $code, InvoicePdf $pdf): Response
+    {
+        return $pdf->download($this->own($request, $code));
     }
 
     /** Chỉ chủ đơn mới thấy đơn; khác chủ trả 404 để không lộ mã đơn tồn tại. */

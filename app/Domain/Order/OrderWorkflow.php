@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 /** Điểm duy nhất đổi trạng thái đơn: kiểm tra bảng chuyển hợp lệ, khóa đơn, ghi lịch sử. */
 class OrderWorkflow
 {
+    public function __construct(private OrderNotifier $notifier) {}
+
     public function transition(Order $o, OrderStatus $to, ?User $actor, ?string $note = null): Order
     {
         return DB::transaction(function () use ($o, $to, $actor, $note) {
@@ -28,6 +30,7 @@ class OrderWorkflow
             };
             $locked->save();
             $this->record($locked, $from, $to, $actor, $note);
+            $this->notifier->statusChanged($locked, $to, $note);
 
             $o->setRawAttributes($locked->getAttributes(), true);
 
