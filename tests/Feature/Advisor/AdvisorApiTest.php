@@ -120,6 +120,17 @@ class AdvisorApiTest extends TestCase
         $this->ask('xin chào')->assertStatus(429);
     }
 
+    public function test_chatting_does_not_use_up_other_guest_limits(): void
+    {
+        for ($i = 0; $i < 12; $i++) {
+            $this->ask('xin chào')->assertOk();
+        }
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Khách Mới', 'email' => 'moi@example.com', 'phone' => '0912345678',
+            'password' => 'matkhau123', 'password_confirmation' => 'matkhau123',
+        ])->assertCreated();
+    }
+
     public function test_brewing_question_answers_from_knowledge_and_is_saved(): void
     {
         $k = TeaKnowledge::query()->create(['topic' => 'brewing', 'tea_type' => 'moc_cau', 'title' => 'Cách pha Chè móc câu', 'content' => 'Tráng ấm, dùng nước khoảng 85 độ, hãm 2 phút.', 'keywords' => 'pha', 'is_active' => true]);

@@ -101,7 +101,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 // Catalog công khai (FR-02, FR-03, FR-04)
 Route::get('categories', [CategoryController::class, 'index']);
 Route::get('tea-guide', TeaGuideController::class);
-Route::post('advisor/messages', [AdvisorController::class, 'message'])->middleware('throttle:20,1');
+Route::post('advisor/messages', [AdvisorController::class, 'message'])->middleware('throttle:20,1,advisor');
 Route::middleware(['auth:sanctum', 'active'])->prefix('advisor/sessions')->group(function () {
     Route::get('/', [AdvisorController::class, 'index']);
     Route::get('{id}', [AdvisorController::class, 'show'])->whereNumber('id');

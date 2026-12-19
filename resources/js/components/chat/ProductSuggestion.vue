@@ -30,7 +30,7 @@ async function add() {
     <div v-else class="grid size-16 shrink-0 place-items-center rounded-xl bg-leaf-100 text-tea-700"><Icon name="leaf" /></div>
     <div class="min-w-0 flex-1">
       <h3 class="truncate text-sm font-semibold text-ink">{{ card.name }}</h3>
-      <p class="text-xs text-ink-muted">{{ card.variant_label }} · <span class="font-semibold text-tea-900">{{ money(card.price) }}</span></p>
+      <p class="text-xs text-ink-muted">{{ card.variant_label }} · <span class="font-semibold text-tea-900" data-test="suggestion-price">{{ money(card.price) }}</span></p>
       <ul v-if="card.reasons.length" class="mt-1 space-y-0.5 text-xs text-ink-muted">
         <li v-for="r in card.reasons.slice(0, 3)" :key="r" class="flex gap-1"><Icon name="check" :size="14" class="mt-px shrink-0 text-tea-700" />{{ r }}</li>
       </ul>

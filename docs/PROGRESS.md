@@ -1,6 +1,19 @@
 # Tiến độ triển khai
 
-Cập nhật: cuối đợt 2 (giỏ hàng, đặt hàng, thanh toán). Kế hoạch các đợt nằm ở `docs/superpowers/plans/`.
+Cập nhật: cuối đợt 3 (trợ lý AI, kiến thức pha chè, cá nhân hóa, thống kê, Viettel Post). Kế hoạch các đợt nằm ở `docs/superpowers/plans/`.
+
+## Kết quả kiểm thử đợt 3
+
+| Bộ kiểm thử | Lệnh | Kết quả |
+|---|---|---|
+| PHPUnit | `php artisan test` | 324 test đạt |
+| Vitest (component và store Vue) | `npx vitest run` | 33 test đạt |
+| Kiểm tra kiểu TypeScript | `npm run typecheck` | không lỗi |
+| Playwright e2e (máy tính và điện thoại) | `npx playwright test` | 19 test đạt, 3 bỏ qua có chủ đích (đặt hàng đầy đủ và lịch sử hội thoại chỉ chạy trên máy tính) |
+| pytest (công cụ chuyển Excel) | `python3 -m pytest -q tools` | 5 test đạt |
+| Định dạng mã PHP | `vendor/bin/pint --test` | đạt |
+
+Playwright đợt 3 chạy trên máy phát triển với SQLite (MySQL cục bộ không chạy lúc đó), trợ lý ở chế độ theo luật.
 
 ## Đánh giá trợ lý AI (đợt 3)
 
@@ -66,7 +79,12 @@ Mã FR theo tài liệu cập nhật yêu cầu v2.0. Các mã FR-02 đến FR-0
 | FR-29 | Lưu và hiển thị lịch sử xử lý đơn, thanh toán, hủy, hoàn tiền, giao thất bại | Xong | `AdminOrderFlowTest`, `RefundTest`, `OrderTimeline.spec.ts` |
 | FR-33 | Xử lý đối soát | Xong | `ReconciliationTest` |
 | FR-34 | Giao thất bại, giao lại, nhận hàng hoàn, cập nhật tồn kho; trả hàng trong 3 ngày | Xong | `AdminOrderFlowTest`, `ReturnRequestTest` |
-| FR-11, 12, 32 | Trợ lý AI chọn chè, tư vấn cách pha, lịch sử hội thoại | Đợt 3 (31/12–06/01). Đợt 1 đã có khung chat nổi trên mọi trang | `ChatLauncher.spec.ts` |
+| FR-11 | Trợ lý AI chọn chè: hiểu nhu cầu tiếng Việt (gõ hoặc nói), gợi ý tối đa 3 sản phẩm còn hàng trong ngân sách, OrcaRouter có dự phòng theo luật, chặn câu hỏi riêng tư/chữa bệnh/đổi giá | Xong | `RuleExtractorTest`, `ProductMatcherTest`, `SafetyGuardTest`, `LlmLayerTest`, `AdvisorApiTest`, `EvaluatorTest`, `advisor.spec.ts`, `VoiceButton.spec.ts`, e2e `advisor` |
+| FR-12 | Tư vấn cách pha, bảo quản từ kho kiến thức do quản trị viên quản lý; trang Cách pha chè | Xong | `TeaKnowledgeTest`, `AdvisorApiTest::test_brewing_question_answers_from_knowledge_and_is_saved`, e2e `advisor` |
+| FR-32 | Lưu, xem lại, tiếp tục, xóa hội thoại của khách đăng nhập; thẻ sản phẩm cũ hiện giá và tồn hiện tại | Xong | `AdvisorApiTest`, e2e `advisor` |
+| FR-17 (thống kê) | Thống kê theo khoảng ngày (doanh thu, danh mục, phương thức, tỷ lệ hủy, trợ lý AI), xuất CSV; quản trị xem hội thoại AI | Xong | `ReportTest`, `AdvisorAdminTest` |
+| Cá nhân hóa | Sắp xếp "Phù hợp với bạn" và điểm cộng gợi ý theo lịch sử xem, mua 90 ngày | Xong | `PersonalizationTest` |
+| Vận chuyển | Bàn giao tạo vận đơn Viettel Post (Dev/Test), webhook trạng thái, mô phỏng khi chưa có tài khoản, hành trình trên trang đơn | Xong (chưa thử với tài khoản Dev/Test thật; bảng mã trạng thái cần đối chiếu tài liệu chính thức) | `ShipmentTest` |
 
 ## Ngoài danh sách FR
 
