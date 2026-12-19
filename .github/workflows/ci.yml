@@ -39,7 +39,7 @@ jobs:
       - run: php artisan test
         env: { DB_CONNECTION: mysql, DB_HOST: 127.0.0.1, DB_PORT: '3306', DB_DATABASE: tea_test, DB_USERNAME: root, DB_PASSWORD: root }
       - name: E2E (Playwright) trên dữ liệu đã seed
-        env: { DB_CONNECTION: mysql, DB_HOST: 127.0.0.1, DB_PORT: '3306', DB_DATABASE: tea_test, DB_USERNAME: root, DB_PASSWORD: root, E2E_BASE_URL: 'http://127.0.0.1:8000', APP_URL: 'http://127.0.0.1:8000', SEED_ADMIN_EMAIL: ci-admin@example.com, SEED_ADMIN_PASSWORD: ciAdmin12345, E2E_ADMIN_EMAIL: ci-admin@example.com, E2E_ADMIN_PASSWORD: ciAdmin12345 }
+        env: { DB_CONNECTION: mysql, DB_HOST: 127.0.0.1, DB_PORT: '3306', DB_DATABASE: tea_test, DB_USERNAME: root, DB_PASSWORD: root, E2E_BASE_URL: 'http://127.0.0.1:8000', APP_URL: 'http://127.0.0.1:8000', SEED_ADMIN_EMAIL: ci-admin@example.com, SEED_ADMIN_PASSWORD: ciAdmin12345, E2E_ADMIN_EMAIL: ci-admin@example.com, E2E_ADMIN_PASSWORD: ciAdmin12345, SEED_E2E_CUSTOMER_EMAIL: ci-khach@example.com, SEED_E2E_CUSTOMER_PASSWORD: ciKhach12345, E2E_CUSTOMER_EMAIL: ci-khach@example.com, E2E_CUSTOMER_PASSWORD: ciKhach12345, VIETQR_BANK_ID: '970436', VIETQR_ACCOUNT_NO: '0000000000', VIETQR_ACCOUNT_NAME: 'CHE VIET CI' }
         run: |
           php artisan migrate:fresh --seed --force
           (php artisan serve --host=127.0.0.1 --port=8000 > /tmp/serve.log 2>&1 &)

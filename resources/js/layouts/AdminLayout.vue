@@ -7,6 +7,12 @@ import ToastStack from '@/components/ui/ToastStack.vue';
 const auth = useAuthStore();
 const menu = [
   { label: 'Tổng quan', to: '/quan-tri', icon: 'dashboard', exact: true },
+  { label: 'Đơn hàng', to: '/quan-tri/don-hang', icon: 'bag' },
+  { label: 'Yêu cầu hủy', to: '/quan-tri/yeu-cau-huy', icon: 'ban' },
+  { label: 'Đối soát', to: '/quan-tri/doi-soat', icon: 'scale' },
+  { label: 'Hoàn tiền', to: '/quan-tri/hoan-tien', icon: 'refund' },
+  { label: 'Trả hàng', to: '/quan-tri/tra-hang', icon: 'return' },
+  { label: 'Vận chuyển', to: '/quan-tri/van-chuyen', icon: 'truck' },
   { label: 'Danh mục', to: '/quan-tri/danh-muc', icon: 'tag' },
   { label: 'Sản phẩm', to: '/quan-tri/san-pham', icon: 'box' },
   { label: 'Tồn kho', to: '/quan-tri/ton-kho', icon: 'list' },

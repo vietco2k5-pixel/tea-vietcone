@@ -3,23 +3,36 @@
 use App\Http\Api\V1\Account\AddressController;
 use App\Http\Api\V1\Account\ProfileController;
 use App\Http\Api\V1\Admin\AuditLogController;
+use App\Http\Api\V1\Admin\CancellationAdminController;
 use App\Http\Api\V1\Admin\CategoryAdminController;
 use App\Http\Api\V1\Admin\ContactMessageAdminController;
 use App\Http\Api\V1\Admin\CustomerAdminController;
 use App\Http\Api\V1\Admin\DashboardController;
 use App\Http\Api\V1\Admin\InventoryAdminController;
+use App\Http\Api\V1\Admin\OrderAdminController;
 use App\Http\Api\V1\Admin\ProductAdminController;
 use App\Http\Api\V1\Admin\ProductImageAdminController;
+use App\Http\Api\V1\Admin\ReconciliationAdminController;
+use App\Http\Api\V1\Admin\RefundAdminController;
+use App\Http\Api\V1\Admin\ReturnAdminController;
+use App\Http\Api\V1\Admin\ShippingAdminController;
 use App\Http\Api\V1\Admin\VariantAdminController;
 use App\Http\Api\V1\Auth\EmailVerificationController;
 use App\Http\Api\V1\Auth\LoginController;
 use App\Http\Api\V1\Auth\PasswordResetController;
 use App\Http\Api\V1\Auth\RegisterController;
 use App\Http\Api\V1\Auth\SessionController;
+use App\Http\Api\V1\Cart\CartController;
 use App\Http\Api\V1\Catalog\CategoryController;
 use App\Http\Api\V1\Catalog\ProductController;
+use App\Http\Api\V1\Checkout\CheckoutController;
 use App\Http\Api\V1\Common\ProvinceController;
 use App\Http\Api\V1\Contact\ContactController;
+use App\Http\Api\V1\Order\CancellationController;
+use App\Http\Api\V1\Order\OrderController;
+use App\Http\Api\V1\Order\ReturnRequestController;
+use App\Http\Api\V1\Payment\PaymentController;
+use App\Http\Api\V1\Shipping\ShippingQuoteController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('health', fn () => response()->json([
@@ -44,6 +57,7 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::get('provinces', ProvinceController::class);
+Route::get('shipping/quote', ShippingQuoteController::class);
 Route::post('contact', ContactController::class)->middleware('throttle:5,10');
 
 // Tài khoản khách hàng (UC-03)
@@ -55,6 +69,28 @@ Route::middleware(['auth:sanctum', 'active'])->prefix('account')->group(function
     Route::patch('addresses/{address}', [AddressController::class, 'update']);
     Route::delete('addresses/{address}', [AddressController::class, 'destroy']);
     Route::post('addresses/{address}/default', [AddressController::class, 'makeDefault']);
+});
+
+// Giỏ hàng (FR-05)
+Route::post('cart/preview', [CartController::class, 'preview'])->middleware('throttle:60,1');
+Route::middleware(['auth:sanctum', 'active'])->prefix('cart')->group(function () {
+    Route::get('/', [CartController::class, 'show']);
+    Route::put('items/{variant}', [CartController::class, 'update'])->whereNumber('variant');
+    Route::delete('items/{variant}', [CartController::class, 'destroy'])->whereNumber('variant');
+    Route::post('merge', [CartController::class, 'merge']);
+});
+
+// Đặt hàng và đơn của khách (FR-06, FR-08)
+Route::middleware(['auth:sanctum', 'active'])->group(function () {
+    Route::post('checkout/preview', [CheckoutController::class, 'preview']);
+    Route::get('orders', [OrderController::class, 'index']);
+    Route::get('orders/{code}', [OrderController::class, 'show']);
+    Route::get('orders/{code}/invoice.pdf', [OrderController::class, 'invoice'])->middleware('throttle:20,1');
+    Route::post('orders', [OrderController::class, 'store'])->middleware(['verified.json', 'throttle:20,1']);
+    Route::post('orders/{code}/payments', [PaymentController::class, 'start'])->middleware('throttle:20,1');
+    Route::post('orders/{code}/cancel-request', [CancellationController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('orders/{code}/return-request', [ReturnRequestController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('orders/{code}/payment-method', [PaymentController::class, 'changeMethod'])->middleware('throttle:20,1');
 });
 
 // Catalog công khai (FR-02, FR-03, FR-04)
@@ -72,6 +108,43 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
     Route::get('customers', [CustomerAdminController::class, 'index']);
     Route::post('customers/{user}/lock', [CustomerAdminController::class, 'lock']);
     Route::post('customers/{user}/unlock', [CustomerAdminController::class, 'unlock']);
+
+    // Đơn hàng (FR-16, UC-22..UC-24)
+    Route::get('orders', [OrderAdminController::class, 'index']);
+    Route::get('orders/{code}', [OrderAdminController::class, 'show']);
+    Route::post('orders/{code}/confirm', [OrderAdminController::class, 'confirm']);
+    Route::post('orders/{code}/confirm-transfer', [OrderAdminController::class, 'confirmTransfer']);
+    Route::post('orders/{code}/process', [OrderAdminController::class, 'process']);
+    Route::post('orders/{code}/ship', [OrderAdminController::class, 'ship']);
+    Route::post('orders/{code}/deliver', [OrderAdminController::class, 'deliver']);
+    Route::post('orders/{code}/delivery-failed', [OrderAdminController::class, 'deliveryFailed']);
+    Route::post('orders/{code}/redeliver', [OrderAdminController::class, 'redeliver']);
+    Route::post('orders/{code}/return-to-stock', [OrderAdminController::class, 'returnToStock']);
+    Route::post('orders/{code}/receive-return', [OrderAdminController::class, 'receiveReturn']);
+
+    // Yêu cầu hủy (UC-23) và hoàn tiền
+    Route::get('cancellation-requests', [CancellationAdminController::class, 'index']);
+    Route::post('cancellation-requests/{cancellationRequest}/approve', [CancellationAdminController::class, 'approve']);
+    Route::post('cancellation-requests/{cancellationRequest}/reject', [CancellationAdminController::class, 'reject']);
+    Route::get('returns', [ReturnAdminController::class, 'index']);
+    Route::post('returns/{returnRequest}/approve', [ReturnAdminController::class, 'approve']);
+    Route::post('returns/{returnRequest}/reject', [ReturnAdminController::class, 'reject']);
+    Route::post('returns/{returnRequest}/receive', [ReturnAdminController::class, 'receive']);
+    Route::get('refunds', [RefundAdminController::class, 'index']);
+    Route::post('refunds/{refund}/complete', [RefundAdminController::class, 'complete']);
+    Route::post('refunds/{refund}/fail', [RefundAdminController::class, 'fail']);
+
+    // Đối soát thanh toán (UC-37)
+    Route::get('reconciliations', [ReconciliationAdminController::class, 'index']);
+    Route::post('reconciliations/{reconciliation}/resolve', [ReconciliationAdminController::class, 'resolve']);
+
+    // Vận chuyển (FR-25)
+    Route::get('shipping-zones', [ShippingAdminController::class, 'index']);
+    Route::post('shipping-zones', [ShippingAdminController::class, 'store']);
+    Route::patch('shipping-zones/{zone}', [ShippingAdminController::class, 'update']);
+    Route::delete('shipping-zones/{zone}', [ShippingAdminController::class, 'destroy']);
+    Route::get('shipping-settings', [ShippingAdminController::class, 'settings']);
+    Route::put('shipping-settings', [ShippingAdminController::class, 'updateSettings']);
 
     Route::get('contact-messages', [ContactMessageAdminController::class, 'index']);
     Route::post('contact-messages/{message}/handled', [ContactMessageAdminController::class, 'handled']);

@@ -76,3 +76,73 @@ export interface Address {
   full_address: string;
   is_default: boolean;
 }
+
+export type OrderStatus =
+  | 'pending_payment' | 'pending_verification' | 'pending_confirmation' | 'confirmed' | 'processing'
+  | 'shipping' | 'completed' | 'cancelled' | 'delivery_failed' | 'returning' | 'returned';
+export type PaymentMethod = 'cod' | 'momo' | 'vietqr';
+
+export interface OrderHistory {
+  from_status: string | null;
+  to_status: string;
+  to_label: string;
+  note: string | null;
+  created_at: string | null;
+}
+export interface OrderItem {
+  variant_id: number | null;
+  sku: string;
+  product_name: string;
+  variant_label: string;
+  unit_price: number;
+  quantity: number;
+  line_total: number;
+}
+export interface OrderPayment {
+  id: number;
+  method: PaymentMethod;
+  status: string;
+  status_label: string;
+  expected_amount: number;
+  received_amount: number | null;
+  pay_url: string | null;
+  qr_url: string | null;
+  paid_at: string | null;
+  created_at: string | null;
+}
+export interface Order {
+  id: number;
+  order_code: string;
+  status: OrderStatus;
+  status_label: string;
+  payment_method: PaymentMethod;
+  payment_method_label: string;
+  payment_status: string;
+  payment_status_label: string;
+  subtotal: number;
+  shipping_fee: number;
+  total_amount: number;
+  recipient_name: string;
+  recipient_phone: string;
+  shipping_address: string;
+  note: string | null;
+  tracking_code: string | null;
+  cancel_reason: string | null;
+  payment_expires_at: string | null;
+  created_at: string | null;
+  completed_at: string | null;
+  item_count?: number;
+  items?: OrderItem[];
+  history?: OrderHistory[];
+  payments?: OrderPayment[];
+  can: { cancel_request: boolean; change_method: boolean; pay: boolean; return_request: boolean; return_any_reason?: boolean; invoice: boolean };
+}
+export interface ShippingQuote {
+  zone_id: number;
+  zone_name: string;
+  base_fee: number;
+  fee: number;
+  cod_enabled: boolean;
+  free_shipping: boolean;
+  free_shipping_remaining: number | null;
+}

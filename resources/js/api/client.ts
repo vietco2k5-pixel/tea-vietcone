@@ -48,10 +48,10 @@ export function buildQuery(params?: Params): string {
   return s ? `?${s}` : '';
 }
 
-async function request<T>(method: string, url: string, body?: unknown, params?: Params, retried = false): Promise<T> {
+async function request<T>(method: string, url: string, body?: unknown, params?: Params, retried = false, extra: Record<string, string> = {}): Promise<T> {
   const write = method !== 'GET';
   if (write) await ensureCsrf();
-  const headers: Record<string, string> = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+  const headers: Record<string, string> = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', ...extra };
   const xsrf = readCookie('XSRF-TOKEN');
   if (xsrf) headers['X-XSRF-TOKEN'] = xsrf;
   let payload: BodyInit | undefined;
@@ -65,7 +65,7 @@ async function request<T>(method: string, url: string, body?: unknown, params?: 
 
   if (res.status === 419 && !retried) {
     resetCsrf();
-    return request<T>(method, url, body, params, true);
+    return request<T>(method, url, body, params, true, extra);
   }
   if (res.status === 204) return undefined as T;
 
@@ -84,6 +84,7 @@ async function request<T>(method: string, url: string, body?: unknown, params?: 
 export const api = {
   get: <T>(url: string, params?: Params) => request<T>('GET', url, undefined, params),
   post: <T>(url: string, body?: unknown) => request<T>('POST', url, body ?? {}),
+  postWithHeaders: <T>(url: string, body: unknown, headers: Record<string, string>) => request<T>('POST', url, body, undefined, false, headers),
   patch: <T>(url: string, body?: unknown) => request<T>('PATCH', url, body ?? {}),
   put: <T>(url: string, body?: unknown) => request<T>('PUT', url, body ?? {}),
   delete: <T>(url: string) => request<T>('DELETE', url),
@@ -91,4 +92,10 @@ export const api = {
 
 export function firstError(e: unknown, field: string): string | undefined {
   return e instanceof ValidationError ? e.errors[field]?.[0] : undefined;
+}
+
+/** Thông báo lỗi đầu tiên để hiển thị (lỗi kiểm tra dữ liệu lấy trường đầu tiên). */
+export function errorMessage(e: unknown): string {
+  if (e instanceof ValidationError) return Object.values(e.errors)[0]?.[0] ?? e.message;
+  return e instanceof Error ? e.message : 'Có lỗi xảy ra, thử lại sau.';
 }

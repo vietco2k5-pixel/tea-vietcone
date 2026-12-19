@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { api, ApiError } from '@/api/client';
+import { api, ApiError, firstError } from '@/api/client';
 import type { ProductCard as Card, ProductDetail } from '@/types';
 import { useUiStore } from '@/stores/ui';
+import { useCartStore } from '@/stores/cart';
 import ImageGallery from '@/components/product/ImageGallery.vue';
 import VariantPicker from '@/components/product/VariantPicker.vue';
 import TasteMeter from '@/components/product/TasteMeter.vue';
@@ -14,6 +15,7 @@ import Icon from '@/components/ui/Icon.vue';
 /** Chi tiết sản phẩm (FR-04). */
 const route = useRoute();
 const ui = useUiStore();
+const cart = useCartStore();
 const product = ref<ProductDetail | null>(null);
 const related = ref<Card[]>([]);
 const notFound = ref(false);
@@ -42,8 +44,13 @@ const tabs = computed(() =>
 );
 const currentTab = computed(() => tabs.value.find((t) => t.key === tab.value) ?? tabs.value[0]);
 
-function onAdd() {
-  ui.toast('Giỏ hàng trực tuyến sẽ mở trong bản cập nhật tới. Bạn có thể gọi 0379 386 955 để đặt ngay.', 'info');
+async function onAdd(e: { variantId: number; quantity: number }) {
+  try {
+    await cart.add(e.variantId, e.quantity);
+    ui.toast(`Đã thêm ${e.quantity} sản phẩm vào giỏ.`);
+  } catch (err) {
+    ui.toast(firstError(err, 'quantity') ?? (err as Error).message, 'error');
+  }
 }
 </script>
 

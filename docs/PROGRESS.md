@@ -1,6 +1,19 @@
 # Tiến độ triển khai
 
-Cập nhật: 20/12/2026, cuối đợt 1 (nền tảng). Kế hoạch các đợt nằm ở `docs/superpowers/plans/`.
+Cập nhật: cuối đợt 2 (giỏ hàng, đặt hàng, thanh toán). Kế hoạch các đợt nằm ở `docs/superpowers/plans/`.
+
+## Kết quả kiểm thử đợt 2
+
+| Bộ kiểm thử | Lệnh | Kết quả |
+|---|---|---|
+| PHPUnit | `php artisan test` | 220 test đạt |
+| Vitest (component và store Vue) | `npx vitest run` | 26 test đạt |
+| Kiểm tra kiểu TypeScript | `npm run typecheck` | không lỗi |
+| Playwright e2e (máy tính và điện thoại) | `npx playwright test` | 14 test đạt, 2 bỏ qua có chủ đích (luồng quản trị và đặt hàng đầy đủ chỉ chạy trên máy tính) |
+| pytest (công cụ chuyển Excel) | `python3 -m pytest -q tools` | 5 test đạt |
+| Định dạng mã PHP | `vendor/bin/pint --test` | đạt |
+
+E2E đặt hàng cần thêm `E2E_CUSTOMER_EMAIL/PASSWORD` (seed qua `SEED_E2E_CUSTOMER_*`) và `VIETQR_*`; CI đặt sẵn giá trị kiểm thử.
 
 ## Kết quả kiểm thử đợt 1
 
@@ -29,13 +42,27 @@ Mã FR theo tài liệu cập nhật yêu cầu v2.0. Các mã FR-02 đến FR-0
 | FR-04 | Chi tiết sản phẩm, đổi biến thể thì giá và tồn đổi theo | Xong | `PublicCatalogTest`, `VariantPicker.spec.ts`, e2e `fr04` |
 | FR-13 | Quản trị danh mục, sản phẩm, biến thể, ảnh | Xong | `AdminCatalogTest`, e2e `admin-catalog` |
 | FR-14 | Tồn thực tế, tồn đang giữ, tồn khả dụng, lịch sử nhập, xuất, điều chỉnh | Xong | `InventoryServiceTest`, `AdminInventoryTest` |
-| FR-15 | Quản lý khách hàng (khóa, mở, thu hồi phiên) | Phần khách hàng xong; xử lý đơn ở đợt 2 | `CustomerAdminTest` |
-| FR-17 | Trang tổng quan quản trị | Số liệu catalog, kho, khách xong; đơn và doanh thu ở đợt 2 | `DashboardTest` |
-| FR-06, 08, 09, 10, 16, 18, 21, 23, 25, 26, 29, 33, 34 | Đặt hàng, thanh toán, đối soát, hủy, giao lại, hoàn hàng, PDF, cấu hình vận chuyển | Đợt 2 (24–30/12) | |
+| FR-15 | Quản lý khách hàng (khóa, mở, thu hồi phiên) | Xong | `CustomerAdminTest` |
+| FR-17 | Trang tổng quan quản trị: doanh thu 30 ngày, biểu đồ 14 ngày, đơn theo trạng thái, bán chạy, việc cần xử lý | Xong | `DashboardTest`, `RevenueBars.spec.ts` |
+| FR-06 | Đặt hàng, tính phí vận chuyển và miễn phí theo cấu hình | Xong | `PlaceOrderTest`, `ShippingTest`, `CartTest`, `cart.spec.ts`, e2e `checkout` |
+| FR-08 | Xác minh kết quả thanh toán, chống ghi nhận trùng, chuyển chờ đối soát | Xong (MoMo sandbox, VietQR, COD) | `PaymentCoreTest`, `MomoTest`, `VietQrTest` |
+| FR-09 | Khách theo dõi trạng thái đơn, thanh toán, đối soát, giao lại, hoàn hàng | Xong | `PlaceOrderTest`, `OrderTimeline.spec.ts`, e2e `checkout` |
+| FR-10 | Khách gửi yêu cầu hủy trước khi đơn được xác nhận | Xong | `CancellationTest` |
+| FR-16 | Admin xử lý yêu cầu hủy; không xác nhận đơn khi còn yêu cầu hủy | Xong | `CancellationTest`, `AdminOrderFlowTest` |
+| FR-18 | Admin đối soát VietQR (xác nhận chuyển khoản trước hạn hoặc qua hồ sơ đối soát) | Xong | `ConfirmTransferTest`, `ReconciliationTest`, e2e `checkout` |
+| FR-21 | Phiếu bán hàng PDF chỉ khi đơn hoàn thành và đã thanh toán | Xong | `InvoicePdfTest`, e2e `checkout` |
+| FR-23 | Đổi phương thức thanh toán, không gia hạn hạn thanh toán | Xong | `ChangeMethodTest` |
+| FR-25 | Cấu hình khu vực giao hàng, phí, COD, ngưỡng miễn phí | Xong | `ShippingTest` |
+| FR-26 | Tự kiểm tra đơn trực tuyến hết hạn: hủy hoặc chuyển chờ đối soát | Xong (kiểm tra khi xem đơn và endpoint cron có token) | `ExpiryTest` |
+| FR-29 | Lưu và hiển thị lịch sử xử lý đơn, thanh toán, hủy, hoàn tiền, giao thất bại | Xong | `AdminOrderFlowTest`, `RefundTest`, `OrderTimeline.spec.ts` |
+| FR-33 | Xử lý đối soát | Xong | `ReconciliationTest` |
+| FR-34 | Giao thất bại, giao lại, nhận hàng hoàn, cập nhật tồn kho; trả hàng trong 3 ngày | Xong | `AdminOrderFlowTest`, `ReturnRequestTest` |
 | FR-11, 12, 32 | Trợ lý AI chọn chè, tư vấn cách pha, lịch sử hội thoại | Đợt 3 (31/12–06/01). Đợt 1 đã có khung chat nổi trên mọi trang | `ChatLauncher.spec.ts` |
 
 ## Ngoài danh sách FR
 
 - Trang liên hệ có form gửi tin nhắn (`POST /api/v1/contact`, giới hạn 5 lần mỗi 10 phút) và trang quản trị tin nhắn: `ContactMessageTest`, `DashboardTest`.
 - Nhật ký thao tác quản trị (`GET /api/v1/admin/audit-logs`): `CustomerAdminTest::test_admin_reads_audit_log_filtered_by_action`.
-- Giỏ hàng, đơn hàng của tôi, trang tư vấn toàn màn hình và trang cách pha chè đang là trang giữ chỗ, hoàn thiện ở đợt 2 và 3.
+- Email thông báo đặt hàng và đổi trạng thái (gửi sau khi giao dịch CSDL hoàn tất, lỗi email không làm hỏng đơn): `OrderMailTest`.
+- Dữ liệu mẫu 100 đơn đủ 11 trạng thái, tạo qua đúng các dịch vụ nghiệp vụ (ngày đặt 12–26/11/2026 theo dữ liệu gốc): `OrderSeederTest`.
+- Trang tư vấn toàn màn hình và trang cách pha chè vẫn là trang giữ chỗ, hoàn thiện ở đợt 3.

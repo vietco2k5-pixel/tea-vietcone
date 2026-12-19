@@ -8,9 +8,9 @@ const POLICIES: Record<string, { title: string; sections: { h: string; p: string
   'doi-tra': {
     title: 'Chính sách đổi trả và hoàn tiền',
     sections: [
-      { h: 'Thời hạn', p: 'Bạn có thể yêu cầu trả hàng trong vòng 3 ngày kể từ khi nhận hàng, ngay trong trang chi tiết đơn hàng.' },
-      { h: 'Điều kiện', p: 'Sản phẩm lỗi, hư hỏng khi vận chuyển, giao sai loại hoặc sai khối lượng. Gói chè chưa mở hoặc kèm ảnh chụp tình trạng khi nhận.' },
-      { h: 'Hoàn tiền', p: 'Đơn đã thanh toán MoMo hoặc VietQR được hoàn về đúng phương thức sau khi cửa hàng nhận lại hàng. Đơn COD được hoàn qua chuyển khoản.' },
+      { h: 'Thời hạn', p: 'Bạn gửi yêu cầu trả hàng trong vòng 3 ngày kể từ khi nhận hàng, ngay trong trang chi tiết đơn hàng. Hàng lỗi, hỏng hoặc không đúng mô tả do cửa hàng vẫn được nhận sau thời hạn này.' },
+      { h: 'Điều kiện', p: 'Trong 3 ngày, bạn trả được cả khi đổi ý hoặc không còn nhu cầu, miễn gói chè chưa mở. Với hàng lỗi, hư hỏng khi vận chuyển, sai loại hoặc sai khối lượng, hãy kèm ảnh chụp tình trạng khi nhận. Bạn có thể trả một phần đơn.' },
+      { h: 'Hoàn tiền', p: 'Sau khi cửa hàng nhận và kiểm lại hàng trả, hoặc khi đơn đã thanh toán được hủy, cửa hàng chuyển khoản hoàn tiền cho bạn và ghi mã giao dịch vào đơn để bạn đối chiếu.' },
     ],
   },
   'van-chuyen': {
@@ -18,7 +18,7 @@ const POLICIES: Record<string, { title: string; sections: { h: string; p: string
     sections: [
       { h: 'Phạm vi', p: 'Giao hàng toàn quốc qua đơn vị vận chuyển đối tác.' },
       { h: 'Phí giao hàng', p: 'Miễn phí cho đơn từ 500.000 đ. Đơn dưới mức này tính phí theo khu vực, hiển thị rõ ở bước thanh toán.' },
-      { h: 'Giao không thành công', p: 'Nếu không liên lạc được người nhận, đơn được giao lại; sau lần thứ hai không thành công, đơn được hoàn về cửa hàng.' },
+      { h: 'Giao không thành công', p: 'Nếu không giao được, cửa hàng liên hệ để hẹn giao lại. Khi vẫn không nhận được hàng, đơn được hoàn về cửa hàng và bạn nhận lại tiền nếu đã thanh toán trước.' },
     ],
   },
   'thanh-toan': {

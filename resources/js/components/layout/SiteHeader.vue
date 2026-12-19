@@ -4,12 +4,14 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useCatalogStore } from '@/stores/catalog';
+import { useCartStore } from '@/stores/cart';
 import BrandLogo from './BrandLogo.vue';
 import Icon from '@/components/ui/Icon.vue';
 
 const auth = useAuthStore();
 const ui = useUiStore();
 const catalog = useCatalogStore();
+const cart = useCartStore();
 const router = useRouter();
 const route = useRoute();
 
@@ -116,9 +118,9 @@ const nav = computed(() => [
               <button class="block w-full rounded-lg px-3 py-2 text-left text-sm text-danger hover:bg-leaf-50" role="menuitem" @click="logout">Đăng xuất</button>
             </div>
           </div>
-          <RouterLink to="/gio-hang" class="btn-ghost relative px-2.5" :aria-label="`Giỏ hàng, ${ui.cartCount} sản phẩm`">
+          <RouterLink to="/gio-hang" class="btn-ghost relative px-2.5" :aria-label="`Giỏ hàng, ${cart.count} sản phẩm`">
             <Icon name="cart" :size="22" />
-            <span v-if="ui.cartCount" class="absolute top-0.5 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-bronze-500 px-1 text-[11px] font-bold text-white">{{ ui.cartCount }}</span>
+            <span v-if="cart.count" class="absolute top-0.5 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-bronze-500 px-1 text-[11px] font-bold text-white">{{ cart.count }}</span>
           </RouterLink>
         </div>
       </div>
