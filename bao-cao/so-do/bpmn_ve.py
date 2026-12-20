@@ -16,7 +16,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle  # noqa: E402
 
-plt.rcParams['font.family'] = 'Arial'
+plt.rcParams['font.family'] = ['Arial', 'Liberation Sans', 'DejaVu Sans']
 
 COL_W = 2.3
 LANE_H = 1.7
@@ -135,6 +135,9 @@ class Diagram:
 
     # ---------------------------------------------------------------- luồng
     def _route(self, a, b, via):
+        if isinstance(via, tuple):  # ('pts', cạnh ra, [(x, y), ...], cạnh vào): đường gấp khúc tự chọn
+            _, sa, mid, sb = via
+            return [a.port(sa), *mid, b.port(sb)]
         if abs(a.y - b.y) < 1e-6:
             if b.x >= a.x:
                 return [a.port('r'), b.port('l')]
@@ -144,7 +147,7 @@ class Diagram:
             return [p1, (p1[0], a.y + off), (p2[0], a.y + off), p2]
         if via == 'hv':
             start = a.port('r') if b.x > a.x else a.port('l')
-            end = b.port('b') if b.y < a.y else b.port('t')
+            end = b.port('t') if b.y < a.y else b.port('b')
             return [start, (end[0], start[1]), end]
         if via == 'vh':
             start = a.port('b') if b.y < a.y else a.port('t')
@@ -160,7 +163,7 @@ class Diagram:
         return [start, (xm, start[1]), (xm, end[1]), end]
 
     def flow(self, a, b, label='', via=None, message=False, label_pos=0.5):
-        via = via or ('vh' if a.kind == 'gateway' and abs(a.y - b.y) > 1e-6 and not message else None)
+        via = via if via is not None else ('vh' if a.kind == 'gateway' and abs(a.y - b.y) > 1e-6 and not message else None)
         if message:
             start = a.port('b') if b.y < a.y else a.port('t')
             end = b.port('t') if b.y < a.y else b.port('b')
@@ -186,6 +189,10 @@ class Diagram:
             ly = seg[0][1] + (seg[1][1] - seg[0][1]) * label_pos
             self.ax.text(lx + 0.05, ly + 0.05, label, fontsize=7, ha='left', va='bottom', zorder=5,
                          bbox=dict(fc='white', ec='none', pad=0.5, alpha=0.85))
+
+    def at(self, col, lane, dy=0.0):
+        """Tọa độ tuyệt đối của cột và lane, dùng làm điểm gấp cho flow(via=('pts', ...))."""
+        return self._x(col), self.lanes[lane] + dy
 
     def note(self, col, lane, text, dy=0.0):
         x, y = self._x(col), self.lanes[lane] + dy

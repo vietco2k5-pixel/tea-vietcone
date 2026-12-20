@@ -7,7 +7,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import Ellipse, FancyArrowPatch, Rectangle  # noqa: E402
 
-plt.rcParams['font.family'] = 'Arial'
+plt.rcParams['font.family'] = ['Arial', 'Liberation Sans', 'DejaVu Sans']
 EW, EH = 2.6, 0.78
 
 

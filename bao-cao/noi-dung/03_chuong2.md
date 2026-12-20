@@ -49,142 +49,100 @@ Bảng: Các tác nhân của hệ thống {#bang:tac-nhan widths=4,12}
 
 | Tác nhân | Mô tả |
 |---|---|
-| Khách vãng lai | Người truy cập chưa đăng nhập; được xem, tìm kiếm sản phẩm, hỏi chatbot tư vấn, đăng ký và đăng nhập |
-| Khách hàng | Người đã đăng ký và xác minh email; được quản lý giỏ hàng, đặt hàng, thanh toán, theo dõi và hủy đơn, xem lịch sử tư vấn |
-| Quản trị viên | Nhân viên cửa hàng; quản lý danh mục, sản phẩm, tồn kho, phí giao hàng, khách hàng, xử lý đơn hàng, đối soát thanh toán, quản lý kiến thức pha chè, xem thống kê |
+| Khách vãng lai | Người truy cập chưa đăng nhập; được xem, tìm kiếm sản phẩm, hỏi trợ lý tư vấn (gõ hoặc nói), đọc hướng dẫn pha chè, đăng ký và đăng nhập |
+| Khách hàng | Người đã đăng ký và xác minh email; được quản lý giỏ hàng, đặt hàng, thanh toán, đổi phương thức thanh toán, theo dõi, hủy và trả đơn, tải phiếu bán hàng, xem lịch sử tư vấn |
+| Quản trị viên | Nhân viên cửa hàng; quản lý danh mục, sản phẩm, tồn kho, khu vực giao hàng, khách hàng, xử lý đơn và vận chuyển, đối soát và hoàn tiền, quản lý kiến thức pha chè, xem thống kê và nhật ký thao tác |
 | MoMo Sandbox | Hệ thống thanh toán bên ngoài; xử lý giao dịch ví và gửi thông báo kết quả (IPN) |
-| Google Gemini | Dịch vụ mô hình ngôn ngữ lớn; trích xuất tiêu chí từ câu hỏi và viết lời tư vấn |
-| Dịch vụ thời gian (cron) | Tác nhân hệ thống định kỳ kích hoạt việc đánh dấu các giao dịch quá hạn cần đối soát |
+| OrcaRouter | Dịch vụ mô hình ngôn ngữ lớn; trích xuất tiêu chí từ câu hỏi và viết lời tư vấn |
+| Viettel Post | Đơn vị vận chuyển (môi trường Dev/Test); tạo vận đơn và gửi trạng thái giao hàng qua webhook |
+| Hệ thống hẹn giờ (cron) | Tác nhân hệ thống định kỳ xử lý các đơn quá hạn thanh toán |
 
-### Quy trình kinh doanh tổng thể
+### Quy trình đặt hàng và thanh toán
 
-Quy trình tổng thể ([@hinh:bpmn-tong-the]) mô tả vòng đời một lần mua hàng: khách tìm hiểu sản phẩm (có thể nhờ chatbot tư vấn), đặt hàng và thanh toán; hệ thống tạo đơn và giữ tồn kho; quản trị viên xác nhận, xuất kho và giao hàng; cuối cùng hệ thống ghi nhận doanh thu hoặc chuyển sang xử lý giao thất bại.
+Quy trình đặt hàng và thanh toán ([@hinh:bpmn-dat-hang]) gồm ba nhánh theo phương thức khách chọn. Đơn COD chuyển thẳng sang chờ quản trị viên xác nhận. Đơn MoMo chỉ được coi là đã thanh toán khi hệ thống nhận IPN có chữ ký hợp lệ hoặc truy vấn MoMo thấy giao dịch thành công. Đơn VietQR được xác nhận khi quản trị viên đối chiếu sao kê theo mã đơn ghi trong nội dung chuyển khoản. Các bước chính được mô tả trong [@bang:qt-dat-hang].
 
-![Quy trình kinh doanh tổng thể](../so_do/png/bpmn_tong_the.png){#hinh:bpmn-tong-the width=15.5}
+![Quy trình đặt hàng và thanh toán](../hinh/so-do/bpmn_dat_hang.png){#hinh:bpmn-dat-hang width=15.5}
+
+Bảng: Mô tả các bước quy trình đặt hàng và thanh toán {#bang:qt-dat-hang widths=1,3.5,11.5}
+
+| Bước | Thực hiện | Mô tả |
+|---|---|---|
+| 1 | Khách hàng | Chọn biến thể (khối lượng, quy cách), số lượng (tối đa 99 mỗi dòng và không vượt tồn khả dụng) và thêm vào giỏ hàng |
+| 2 | Khách hàng | Ở trang đặt hàng, chọn các mục muốn mua, địa chỉ nhận hàng và phương thức thanh toán; hệ thống hiển thị tạm tính, phí giao theo khu vực của tỉnh/thành (miễn phí nếu bật ngưỡng và đạt ngưỡng), tổng tiền |
+| 3 | Hệ thống | Trong một giao dịch CSDL: đọc lại giá hiện tại, tính lại phí; nếu tổng tiền khác số khách đã xem thì từ chối và báo khách xem lại. Khóa dòng tồn kho, kiểm tra tồn khả dụng, tăng tồn đang giữ, tạo đơn và chi tiết đơn (lưu ảnh chụp tên, giá, địa chỉ), xóa các mục khỏi giỏ |
+| 4 | Hệ thống | Đơn COD: trạng thái "chờ xác nhận". Đơn MoMo/VietQR: trạng thái "chờ thanh toán" với hạn thanh toán mặc định 30 phút |
+| 5 | Khách hàng, MoMo | MoMo: khách được chuyển sang trang MoMo; MoMo gửi IPN về hệ thống. VietQR: hệ thống hiển thị mã QR có sẵn số tiền và nội dung là mã đơn |
+| 6 | Hệ thống, Quản trị viên | IPN hợp lệ hoặc quản trị viên xác nhận chuyển khoản (mã giao dịch ngân hàng không được dùng trùng): thanh toán "đã thanh toán", đơn sang "chờ xác nhận" |
+| 7 | Hệ thống hẹn giờ | Quá hạn: hỏi lại MoMo trước; chắc chắn chưa thanh toán thì tự hủy đơn và nhả tồn đang giữ; chưa xác định được (MoMo đang xử lý hoặc đơn đã phát mã VietQR) thì chuyển "chờ xác minh thanh toán" và tạo hồ sơ đối soát, vẫn giữ hàng |
+| 8 | Quản trị viên | Xác nhận đơn (bị chặn nếu đơn còn yêu cầu hủy đang chờ), chuẩn bị hàng và bàn giao vận chuyển |
+
+Khi đơn còn ở "chờ thanh toán" hoặc "chờ xác nhận", khách có thể đổi phương thức thanh toán; việc đổi không gia hạn thời hạn thanh toán ban đầu để tránh giữ hàng quá lâu. Khách chỉ gửi được yêu cầu hủy khi đơn chưa được xác nhận; trong lúc yêu cầu chờ xử lý, thao tác xác nhận đơn bị chặn. Nếu đơn đã thanh toán trực tuyến, việc duyệt hủy sinh một yêu cầu hoàn tiền cho quản trị viên xử lý.
 
 ### Quy trình tư vấn sản phẩm bằng AI
 
 Quy trình tư vấn ([@hinh:bpmn-tu-van]) thể hiện mô hình lai giữa quy tắc và LLM đã trình bày ở Chương 1. Các bước được mô tả trong [@bang:qt-tu-van].
 
-![Quy trình tư vấn sản phẩm bằng AI](../so_do/png/bpmn_tu_van.png){#hinh:bpmn-tu-van width=15.5}
+![Quy trình tư vấn sản phẩm bằng AI](../hinh/so-do/bpmn_tu_van.png){#hinh:bpmn-tu-van width=15.5}
 
 Bảng: Mô tả các bước quy trình tư vấn sản phẩm {#bang:qt-tu-van widths=1,3.5,11.5}
 
 | Bước | Thực hiện | Mô tả |
 |---|---|---|
-| 1 | Khách hàng | Nhập câu hỏi tự nhiên (tối đa 500 ký tự), có thể điền thêm bộ lọc: giá tối đa, khối lượng, hương vị, quy cách |
-| 2 | Hệ thống | Kiểm tra dữ liệu; chỉ gửi nội dung câu hỏi tới Gemini, không gửi tên, email, địa chỉ của khách |
-| 3 | Gemini | Trả về tiêu chí dạng JSON: ý định (gợi ý / pha chè / bảo quản / khác), ngân sách, loại chè, khối lượng, hương vị, quy cách, mục đích |
-| 4 | Module tư vấn | Với ý định gợi ý: lọc sản phẩm đang bán, còn hàng, thỏa ngân sách và loại chè, chấm điểm theo mức độ phù hợp, lấy tối đa 4 sản phẩm. Với ý định pha / bảo quản: tìm bài hướng dẫn phù hợp trong kho kiến thức |
-| 5 | Gemini | Viết lời tư vấn chỉ dựa trên danh sách sản phẩm hoặc bài hướng dẫn được cung cấp |
-| 6 | Module tư vấn | Kiểm tra đầu ra: mọi mã SKU và mức giá được nhắc phải nằm trong danh sách; nếu vi phạm, thay bằng lời giới thiệu dựng sẵn từ danh sách. Nếu Gemini lỗi, quá thời gian hoặc trả JSON sai, chuyển sang tư vấn theo quy tắc |
-| 7 | Hệ thống | Lưu lượt hỏi vào lịch sử (khách đã đăng nhập), hiển thị câu trả lời kèm thẻ sản phẩm có giá, tồn kho và liên kết mua |
+| 1 | Khách | Nhập câu hỏi tự nhiên (tối đa 500 ký tự) trên trang tư vấn hoặc khung chat nổi, hoặc bấm micro để nói |
+| 2 | Trợ lý tư vấn | Chặn câu hỏi ngoài phạm vi (thông tin cá nhân, công dụng chữa bệnh, đổi giá) bằng lời từ chối lịch sự; che số điện thoại, email trước khi gửi ra ngoài |
+| 3 | OrcaRouter | Trả về ý định (mua, pha chè, bảo quản, so sánh, khác) và tiêu chí dạng JSON: ngân sách, loại chè, hương vị, độ chát, mục đích, khối lượng, quy cách |
+| 4 | Trợ lý tư vấn | Nếu OrcaRouter lỗi, quá thời gian hoặc JSON không hợp lệ: trích tiêu chí bằng luật. Gộp với tiêu chí đã nói ở các lượt trước trong cùng hội thoại |
+| 5 | Trợ lý tư vấn | Ý định mua: lọc biến thể đang bán, còn hàng, trong ngân sách; chấm điểm theo mức phù hợp và hồ sơ khẩu vị; lấy tối đa 3 sản phẩm khác nhau. Thiếu thông tin quan trọng thì hỏi lại. Ý định pha/bảo quản: tìm bài trong kho kiến thức |
+| 6 | OrcaRouter | Viết lại lời tư vấn chỉ dựa trên danh sách sản phẩm hoặc bài kiến thức được cung cấp |
+| 7 | Trợ lý tư vấn | Kiểm tra đầu ra: mã SKU, số tiền phải nằm trong danh sách; vi phạm thì dùng lời dựng sẵn. Lưu lượt hỏi (khách đăng nhập), trả lời kèm thẻ sản phẩm có giá, tồn kho hiện tại và nút thêm vào giỏ |
 
-### Quy trình đặt hàng
+### Quy trình giao hàng, giao thất bại và hoàn hàng
 
-Quy trình đặt hàng ([@hinh:bpmn-dat-hang], [@bang:qt-dat-hang]) có hai lần kiểm tra: khi khách xem lại đơn và ngay trước khi tạo đơn trong giao dịch có khóa bản ghi, để phát hiện thay đổi giá, phí giao hoặc tồn kho xảy ra giữa hai lần.
+Quy trình [@hinh:bpmn-giao-hang] bắt đầu khi quản trị viên bàn giao đơn đã xác nhận cho đơn vị vận chuyển. Hệ thống tạo vận đơn trên Viettel Post (môi trường Dev/Test, hoặc bộ mô phỏng khi chưa cấu hình tài khoản) và nhận mã vận đơn. Mỗi thay đổi trạng thái được Viettel Post gửi về qua webhook và hiển thị thành hành trình trên trang đơn của khách. Có hai nhánh ngoại lệ:
 
-![Quy trình đặt hàng](../so_do/png/bpmn_dat_hang.png){#hinh:bpmn-dat-hang width=15.5}
+- **Giao thất bại**: quản trị viên ghi lý do, chọn giao lại hoặc nhận hàng hoàn. Khi hàng hoàn về, hệ thống nhập lại kho theo số lượng thực tế từng dòng; nếu đơn đã thanh toán, hệ thống tạo yêu cầu hoàn tiền.
+- **Trả hàng**: trong 3 ngày kể từ khi nhận, khách gửi yêu cầu trả hàng kèm lý do; quản trị viên duyệt hoặc từ chối, khi nhận được hàng trả thì nhập lại kho và hoàn tiền.
 
-Bảng: Mô tả các bước quy trình đặt hàng {#bang:qt-dat-hang widths=1,3.5,11.5}
-
-| Bước | Thực hiện | Mô tả |
-|---|---|---|
-| 1 | Khách hàng | Chọn biến thể (khối lượng, quy cách), số lượng và thêm vào giỏ hàng (tối đa 100 dòng, mỗi dòng tối đa 9.999) |
-| 2 | Khách hàng | Chọn các mục muốn mua, địa chỉ nhận hàng trong sổ địa chỉ và phương thức thanh toán |
-| 3 | Hệ thống | Hiển thị trang xem lại: tạm tính, phí giao theo tỉnh/thành (miễn phí nếu đạt ngưỡng), tổng tiền |
-| 4 | Khách hàng | Xác nhận đặt hàng |
-| 5 | Hệ thống | Trong một giao dịch CSDL: khóa các dòng giỏ hàng, địa chỉ, biến thể, tồn kho; kiểm tra lại tồn khả dụng, giá, phí giao; với MoMo kiểm tra tổng tiền trong khoảng 1.000 – 10.000.000 đồng |
-| 6 | Hệ thống | Nếu có thay đổi: hủy giao dịch, báo khách xem lại. Nếu hợp lệ: tạo đơn trạng thái "chờ xác nhận", lưu ảnh chụp thông tin sản phẩm và địa chỉ, tăng tồn đang giữ, xóa các mục khỏi giỏ, ghi sự kiện "đặt hàng" |
-| 7 | Hệ thống | Với thanh toán trực tuyến: tạo bản ghi thanh toán "chờ thanh toán" với mã nội dung chuyển khoản riêng, hạn 30 phút |
-
-### Quy trình thanh toán COD
-
-Với đơn COD ([@hinh:bpmn-cod]), tiền chỉ được thu khi giao hàng thành công. Quản trị viên ghi phiếu thu COD với số tiền thực nhận phải bằng tổng đơn và một mã đối soát không trùng lặp; trường hợp chênh lệch phải đối soát trước khi ghi nhận.
-
-![Quy trình thanh toán COD](../so_do/png/bpmn_cod.png){#hinh:bpmn-cod width=15.5}
-
-### Quy trình thanh toán MoMo
-
-Quy trình thanh toán MoMo ([@hinh:bpmn-momo]) dựa trên IPN có chữ ký. Hệ thống chỉ ghi nhận "đã thanh toán" khi IPN hợp lệ (chữ ký đúng, mã đơn và số tiền khớp, mã kết quả thành công). Nếu sau 30 phút chưa xác định được kết quả, lịch định kỳ đánh dấu giao dịch "cần đối soát" để quản trị viên truy vấn trạng thái trên MoMo và quyết định.
-
-![Quy trình thanh toán MoMo](../so_do/png/bpmn_momo.png){#hinh:bpmn-momo width=15.5}
-
-### Quy trình chuyển khoản VietQR và đối soát
-
-Với chuyển khoản ([@hinh:bpmn-vietqr], [@bang:qt-vietqr]), hệ thống không kết nối trực tiếp với ngân hàng nên việc xác nhận tiền đến do quản trị viên thực hiện dựa trên sao kê, theo mã nội dung chuyển khoản của từng đơn.
-
-![Quy trình chuyển khoản VietQR và đối soát](../so_do/png/bpmn_vietqr.png){#hinh:bpmn-vietqr width=15.5}
-
-Bảng: Mô tả các bước quy trình chuyển khoản và đối soát {#bang:qt-vietqr widths=1,3.5,11.5}
-
-| Bước | Thực hiện | Mô tả |
-|---|---|---|
-| 1 | Hệ thống | Hiển thị ngân hàng, số tài khoản, chủ tài khoản, số tiền, mã nội dung chuyển khoản dạng `TEA…` và nút mở mã VietQR |
-| 2 | Khách hàng | Quét mã bằng ứng dụng ngân hàng hoặc nhập tay, chuyển đúng số tiền và nội dung |
-| 3 | Hệ thống | Hết hạn 30 phút: lệnh định kỳ đánh dấu thanh toán "cần đối soát", không tự hủy đơn |
-| 4 | Quản trị viên | Tra sao kê theo mã nội dung; nếu có giao dịch đúng số tiền thì ghi "đã thanh toán" kèm mã giao dịch ngân hàng (không được dùng trùng) |
-| 5 | Quản trị viên | Nếu không có giao dịch sau hạn: đóng thanh toán "chưa thanh toán", hủy đơn và nhả tồn đang giữ |
-| 6 | Quản trị viên | Nếu tiền đến sau khi đơn đã đóng: ghi nhận "thanh toán muộn", sau đó hoàn tiền cho khách và ghi mã giao dịch hoàn |
-
-### Quy trình xử lý giao hàng thất bại và hoàn hàng
-
-Quy trình [@hinh:bpmn-giao-that-bai] gồm hai nhánh. Nhánh thứ nhất xảy ra khi giao không thành công: quản trị viên ghi lý do, có thể giao lại hoặc nhận hàng hoàn và nhập lại kho theo số lượng thực tế từng dòng. Nhánh thứ hai là khách gửi yêu cầu trả hàng sau khi đã nhận; quản trị viên duyệt hoặc từ chối, khi nhận được hàng trả thì nhập lại kho.
-
-![Quy trình xử lý giao hàng thất bại và hoàn hàng](../so_do/png/bpmn_giao_that_bai.png){#hinh:bpmn-giao-that-bai width=15.5}
-
-### Quy trình hủy đơn
-
-Khách chỉ được gửi yêu cầu hủy khi đơn đang chờ xác nhận ([@hinh:bpmn-huy-don]). Trong thời gian yêu cầu chờ xử lý, hệ thống chặn thao tác xác nhận đơn để tránh xuất kho một đơn mà khách muốn hủy. Nếu đơn đã thanh toán trực tuyến, việc hủy đi kèm ghi nhận hoàn tiền.
-
-![Quy trình hủy đơn](../so_do/png/bpmn_huy_don.png){#hinh:bpmn-huy-don width=15.5}
+![Quy trình giao hàng, giao thất bại và hoàn hàng](../hinh/so-do/bpmn_giao_hang.png){#hinh:bpmn-giao-hang width=15.5}
 
 ## Xác định yêu cầu hệ thống
 
 ### Yêu cầu chức năng
 
-Danh sách 34 yêu cầu chức năng được xây dựng từ tài liệu đặc tả và cập nhật nghiệp vụ v2.0, đối chiếu với mã nguồn để ghi trạng thái thực tế ([@bang:fr]). Mức ưu tiên gồm: **B** – bắt buộc, **N** – nên có, **M** – mở rộng.
+Danh sách yêu cầu chức năng được xây dựng từ tài liệu đặc tả và tài liệu cập nhật nghiệp vụ v2.0, giữ nguyên mã FR của tài liệu v2.0 để truy vết. Một số mã (FR-02 đến FR-05, FR-13, FR-17) không có mô tả trong bản v2.0; nghĩa ghi trong [@bang:fr] là cách đồ án dùng các mã này. Các chức năng mà bản đặc tả cũ tách thành mã riêng được gộp vào mã gần nhất: giỏ hàng thuộc FR-06; các phương thức thanh toán thuộc FR-08; nhập câu hỏi bằng giọng nói thuộc FR-11; quản lý kiến thức pha chè thuộc FR-12; thống kê thuộc FR-17; hoàn tiền thuộc FR-29; kết nối Viettel Post thuộc FR-34. Cột "Số ca kiểm thử" lấy từ bảng test case sinh tự động (Chương 4).
 
-Bảng: Danh mục yêu cầu chức năng {#bang:fr widths=1.6,8.4,2.6,1,2.4}
+Bảng: Danh mục yêu cầu chức năng {#bang:fr widths=1.6,9.6,2.4,2.4}
 
-| Mã | Yêu cầu | Tác nhân | Ưu tiên | Trạng thái |
-|---|---|---|---|---|
-| FR-01 | Đăng ký, đăng nhập, đăng xuất; tài khoản phải xác minh email trước khi mua hàng | Khách | B | Đã triển khai |
-| FR-02 | Quản lý thông tin cá nhân, đổi mật khẩu, bật/tắt cá nhân hóa | Khách hàng | B | Đã triển khai |
-| FR-03 | Xem, tìm kiếm theo tên, lọc theo danh mục, sắp xếp sản phẩm | Khách | B | Đã triển khai |
-| FR-04 | Xem chi tiết sản phẩm, chọn biến thể theo khối lượng, quy cách; hiển thị giá và tình trạng còn hàng | Khách | B | Đã triển khai |
-| FR-05 | Quản lý giỏ hàng: thêm, sửa số lượng, xóa; kiểm tra tồn khả dụng | Khách hàng | B | Đã triển khai |
-| FR-06 | Đặt hàng, tự động tính phí giao theo tỉnh/thành và miễn phí theo ngưỡng | Khách hàng | B | Đã triển khai |
-| FR-07 | Thanh toán COD, MoMo (sandbox), chuyển khoản kèm mã VietQR | Khách hàng | B | Đã triển khai |
-| FR-08 | Xác minh kết quả thanh toán, chống xử lý trùng, chuyển "cần đối soát" khi chưa rõ kết quả | Hệ thống | B | Đã triển khai |
-| FR-09 | Theo dõi trạng thái đơn, thanh toán, giao hàng, hoàn hàng và lịch sử sự kiện | Khách hàng | B | Đã triển khai |
-| FR-10 | Gửi yêu cầu hủy khi đơn chờ xác nhận; tạm chặn xác nhận đơn | Khách hàng | B | Đã triển khai |
-| FR-11 | AI tư vấn, gợi ý sản phẩm theo nhu cầu, ngân sách, khẩu vị, khối lượng, bao bì | Khách | B | Đã triển khai |
-| FR-12 | AI hướng dẫn cách pha và bảo quản chè dựa trên kho kiến thức | Khách | B | Đã triển khai |
-| FR-13 | Quản lý danh mục, sản phẩm, biến thể, ảnh sản phẩm | Quản trị viên | B | Đã triển khai |
-| FR-14 | Quản lý tồn thực tế, tồn đang giữ, tồn khả dụng; lịch sử nhập, xuất theo biến thể | Quản trị viên | B | Đã triển khai |
-| FR-15 | Quản lý khách hàng: tra cứu, khóa, mở khóa tài khoản | Quản trị viên | B | Đã triển khai |
-| FR-16 | Xử lý yêu cầu hủy; không xác nhận đơn khi còn yêu cầu hủy chờ | Quản trị viên | B | Đã triển khai |
-| FR-17 | Xác nhận đơn, bắt đầu giao, ghi giao thành công, giao thất bại | Quản trị viên | B | Đã triển khai |
-| FR-18 | Đối soát chuyển khoản theo sao kê; truy vấn giao dịch MoMo | Quản trị viên | B | Đã triển khai |
-| FR-19 | Ghi phiếu thu COD khi đơn giao thành công | Quản trị viên | B | Đã triển khai |
-| FR-20 | Quản lý kiến thức pha chè: thêm, sửa, ẩn/hiện bài hướng dẫn | Quản trị viên | B | Đã triển khai |
-| FR-21 | Xuất phiếu bán hàng PDF khi đơn hoàn thành và đã thanh toán | Khách hàng | M | Chưa triển khai |
-| FR-22 | Thống kê giá trị đơn đã giao, dòng tiền đã xác minh, việc cần xử lý | Quản trị viên | N | Đã triển khai |
-| FR-23 | Đổi phương thức thanh toán khi đủ điều kiện | Khách hàng | B | Chưa triển khai |
-| FR-24 | Nhập yêu cầu tư vấn bằng giọng nói | Khách | M | Chưa triển khai |
-| FR-25 | Cấu hình phí giao hàng theo tỉnh/thành và ngưỡng miễn phí | Quản trị viên | B | Đã triển khai |
-| FR-26 | Tự động phát hiện giao dịch trực tuyến hết hạn, chuyển "cần đối soát" | Hệ thống | B | Đã triển khai |
-| FR-27 | Ghi nhận hoàn tiền đã thực hiện (MoMo, chuyển khoản) | Quản trị viên | B | Một phần (ghi nhận thủ công) |
-| FR-28 | Kết nối đơn vị vận chuyển Viettel Post | Quản trị viên | M | Chưa triển khai |
-| FR-29 | Lưu, hiển thị lịch sử xử lý đơn, thanh toán, hủy, hoàn tiền, giao thất bại | Hệ thống | B | Đã triển khai |
-| FR-30 | Gửi liên kết xác minh email, kích hoạt quyền mua hàng sau khi xác minh | Hệ thống | B | Đã triển khai |
-| FR-31 | Gửi lại email xác minh | Khách hàng | B | Đã triển khai |
-| FR-32 | Xem và xóa lịch sử hội thoại tư vấn của chính mình | Khách hàng | B | Đã triển khai |
-| FR-33 | Xử lý các đơn có kết quả thanh toán chưa xác định | Quản trị viên | B | Đã triển khai |
-| FR-34 | Ghi nhận giao thất bại, giao lại, nhận hàng hoàn, yêu cầu trả hàng và nhập lại kho | Quản trị viên | B | Đã triển khai |
+| Mã | Yêu cầu | Tác nhân | Số ca kiểm thử |
+|---|---|---|---|
+| FR-01 | Đăng ký, đăng nhập, đăng xuất, hồ sơ, sổ địa chỉ, đổi và đặt lại mật khẩu | Khách | 26 |
+| FR-02 | Tìm kiếm sản phẩm theo tên, có dấu và không dấu | Khách | 13 |
+| FR-03 | Lọc theo danh mục, loại chè, giá, khối lượng, bao bì, còn hàng; sắp xếp, kể cả "Phù hợp với bạn" | Khách | 11 |
+| FR-04 | Xem chi tiết sản phẩm; đổi biến thể thì giá và tồn đổi theo | Khách | 11 |
+| FR-06 | Giỏ hàng; đặt hàng, tính phí vận chuyển theo khu vực và miễn phí theo ngưỡng | Khách hàng | 29 |
+| FR-08 | Thanh toán COD, MoMo (sandbox), VietQR; xác minh kết quả thanh toán, chống ghi nhận trùng, chuyển chờ đối soát khi chưa rõ | Khách hàng, hệ thống | 19 |
+| FR-09 | Theo dõi trạng thái đơn, thanh toán, đối soát, giao hàng, hoàn hàng | Khách hàng | 33 |
+| FR-10 | Gửi yêu cầu hủy trước khi đơn được xác nhận | Khách hàng | 9 |
+| FR-11 | Trợ lý AI chọn chè: hiểu nhu cầu tiếng Việt (gõ hoặc nói), gợi ý tối đa 3 sản phẩm còn hàng trong ngân sách, có dự phòng theo luật, chặn câu hỏi ngoài phạm vi | Khách | 44 |
+| FR-12 | Tư vấn cách pha, bảo quản từ kho kiến thức do quản trị viên quản lý; trang Cách pha chè | Khách, quản trị viên | 4 |
+| FR-13 | Quản lý danh mục, sản phẩm, biến thể, ảnh sản phẩm | Quản trị viên | 11 |
+| FR-14 | Quản lý tồn thực tế, tồn đang giữ, tồn khả dụng; lịch sử nhập, xuất, điều chỉnh | Quản trị viên | 17 |
+| FR-15 | Quản lý khách hàng (khóa, mở, thu hồi phiên); xử lý đơn hàng | Quản trị viên | 29 |
+| FR-16 | Xử lý yêu cầu hủy; không xác nhận đơn khi còn yêu cầu hủy chờ | Quản trị viên | 19 |
+| FR-17 | Trang tổng quan và thống kê theo khoảng ngày (doanh thu, danh mục, phương thức, tỷ lệ hủy, trợ lý AI), xuất CSV; xem hội thoại AI | Quản trị viên | 8 |
+| FR-18 | Đối soát VietQR: xác nhận chuyển khoản trước hạn hoặc qua hồ sơ đối soát | Quản trị viên | 15 |
+| FR-21 | Phiếu bán hàng PDF, chỉ khi đơn hoàn thành và đã thanh toán | Khách hàng | 6 |
+| FR-23 | Đổi phương thức thanh toán, không gia hạn hạn thanh toán | Khách hàng | 5 |
+| FR-25 | Cấu hình khu vực giao hàng, phí, cho phép COD, ngưỡng miễn phí | Quản trị viên | 9 |
+| FR-26 | Tự kiểm tra đơn trực tuyến hết hạn: hủy hoặc chuyển chờ đối soát | Hệ thống | 9 |
+| FR-29 | Lưu, hiển thị lịch sử xử lý đơn, thanh toán, hủy, hoàn tiền, giao thất bại; nhật ký thao tác quản trị | Hệ thống, quản trị viên | 12 |
+| FR-30 | Xác minh email bằng liên kết có chữ ký, có hạn | Hệ thống | 7 |
+| FR-31 | Gửi lại email xác minh, có giới hạn tần suất | Khách hàng | 7 |
+| FR-32 | Lưu, xem lại, tiếp tục, xóa hội thoại tư vấn của chính mình | Khách hàng | 10 |
+| FR-33 | Xử lý các đơn có kết quả thanh toán chưa xác định | Quản trị viên | 8 |
+| FR-34 | Bàn giao vận chuyển (Viettel Post), giao thất bại, giao lại, nhận hàng hoàn, trả hàng trong 3 ngày, nhập lại kho | Quản trị viên | 19 |
 
-Tổng hợp: 29/34 yêu cầu đã triển khai, 1 yêu cầu triển khai một phần, 4 yêu cầu chưa triển khai (trong đó 3 yêu cầu thuộc nhóm mở rộng).
+Tổng hợp: 26/26 yêu cầu đã triển khai và đều có ca kiểm thử tự động. Ngoài danh sách FR, hệ thống có thêm form liên hệ và trang quản lý tin nhắn liên hệ, email thông báo đặt hàng và đổi trạng thái đơn.
 
 ### Yêu cầu phi chức năng
 
@@ -194,18 +152,18 @@ Bảng: Yêu cầu phi chức năng và tiêu chí đo {#bang:nfr widths=1.8,2.6
 
 | Mã | Nhóm | Yêu cầu | Tiêu chí đo |
 |---|---|---|---|
-| NFR-01 | Hiệu năng | Trang danh sách, chi tiết sản phẩm phản hồi nhanh | Thời gian phản hồi p95 dưới 2 giây với 10 người dùng đồng thời |
-| NFR-02 | Hiệu năng | Chatbot trả lời trong thời gian chấp nhận được | Độ trễ trung vị dưới 8 giây, p95 dưới 15 giây; quá 12 giây chuyển dự phòng |
+| NFR-01 | Hiệu năng | Trang danh sách, chi tiết sản phẩm phản hồi nhanh | Thời gian phản hồi API dưới 2 giây ở phân vị cao với 10 người dùng đồng thời, không có lỗi |
+| NFR-02 | Hiệu năng | Trợ lý tư vấn trả lời trong thời gian chấp nhận được | Tổng thời gian chờ LLM tối đa 8 giây (cấu hình được); quá hạn chuyển sang luật |
 | NFR-03 | Bảo mật | Mật khẩu được băm, không lưu dạng rõ | Dùng bcrypt; kiểm tra trong CSDL |
-| NFR-04 | Bảo mật | Chống CSRF, XSS, SQL Injection | Yêu cầu thiếu mã CSRF bị từ chối (419); dữ liệu in ra được mã hóa |
-| NFR-05 | Bảo mật | Phân quyền theo vai trò và chủ sở hữu bản ghi | Khách không xem được đơn của người khác (404), không vào trang quản trị (403) |
-| NFR-06 | Bảo mật | Xác thực thông báo thanh toán | IPN sai chữ ký bị từ chối, không đổi trạng thái đơn |
-| NFR-07 | Quyền riêng tư | Không gửi dữ liệu cá nhân cho dịch vụ AI | Nội dung gửi Gemini không chứa email, họ tên, địa chỉ |
-| NFR-08 | Tính đúng đắn | Không bán vượt tồn kho khi nhiều khách đặt cùng lúc | Giao dịch có khóa bản ghi; tồn đang giữ không vượt tồn thực tế |
-| NFR-09 | Độ tin cậy | Chatbot luôn trả lời kể cả khi dịch vụ AI lỗi | Có chế độ tư vấn theo quy tắc; câu trả lời ghi rõ chế độ |
-| NFR-10 | Khả năng sử dụng | Giao diện tiếng Việt, hiển thị tốt trên máy tính và điện thoại | Thông báo lỗi tiếng Việt; bố cục co giãn theo màn hình |
-| NFR-11 | Bảo trì | Mã nguồn có kiểm thử tự động | Trên 100 ca kiểm thử tự động, chạy thành công toàn bộ |
-| NFR-12 | Triển khai | Chạy được trên cloud ngoài môi trường phát triển | Truy cập được qua HTTPS trên Internet |
+| NFR-04 | Bảo mật | Chống CSRF, XSS, SQL Injection | Yêu cầu thiếu mã CSRF bị từ chối (419); dữ liệu hiển thị được mã hóa; truy vấn tham số hóa |
+| NFR-05 | Bảo mật | Phân quyền theo vai trò và chủ sở hữu bản ghi | Khách không đọc được đơn, phiếu, địa chỉ, hội thoại của người khác (403/404), không gọi được API quản trị (403) |
+| NFR-06 | Bảo mật | Xác thực thông báo từ bên ngoài | IPN sai chữ ký, webhook sai mã bí mật hoặc có trường không hợp lệ bị từ chối bằng mã 4xx, không đổi trạng thái đơn |
+| NFR-07 | Quyền riêng tư | Không gửi dữ liệu cá nhân cho dịch vụ AI | Nội dung gửi OrcaRouter không chứa email, họ tên, địa chỉ, số điện thoại |
+| NFR-08 | Tính đúng đắn | Không bán vượt tồn kho khi nhiều khách đặt cùng lúc; không tạo trùng đơn | Giao dịch có khóa bản ghi; khóa bất biến khi đặt hàng |
+| NFR-09 | Độ tin cậy | Trợ lý luôn trả lời kể cả khi dịch vụ AI lỗi | Có chế độ theo luật; mỗi câu trả lời ghi chế độ (llm hoặc rules) |
+| NFR-10 | Khả năng sử dụng | Giao diện tiếng Việt, hiển thị tốt trên máy tính và điện thoại | Thông báo lỗi tiếng Việt; kiểm thử đầu–cuối trên cả hai kích thước màn hình |
+| NFR-11 | Bảo trì | Mã nguồn có kiểm thử tự động | Kiểm thử máy chủ, giao diện, đầu–cuối chạy tự động trên CI với SQLite và MySQL |
+| NFR-12 | Triển khai | Chạy được trên cloud ngoài môi trường phát triển | Ảnh container chạy trên Vercel, truy cập qua HTTPS |
 
 ### Quy tắc nghiệp vụ
 
@@ -215,93 +173,99 @@ Bảng: Quy tắc nghiệp vụ chính {#bang:quy-tac widths=1.8,9.7,4.5}
 
 | Mã | Quy tắc | Vị trí xử lý |
 |---|---|---|
-| ACC-01 | Tài khoản chưa xác minh email không được dùng giỏ hàng, đặt hàng | Middleware `verified` |
-| ACC-02 | Tài khoản bị khóa bị thu hồi mọi phiên đăng nhập | `CustomerStatusService` |
-| INV-01 | Tồn khả dụng = tồn thực tế − tồn đang giữ; không cho đặt vượt tồn khả dụng | `CartService`, `PlaceOrder` |
-| INV-02 | Đặt hàng tăng tồn đang giữ; xác nhận đơn trừ đồng thời tồn thực tế và tồn đang giữ; hủy đơn nhả tồn đang giữ | `PlaceOrder`, `ProcessOrder` |
-| INV-03 | Mọi thay đổi tồn kho có mã thao tác duy nhất, không ghi trùng | `RecordStockMovement` |
-| SHP-01 | Phí giao theo tỉnh/thành của địa chỉ; miễn phí khi tạm tính đạt ngưỡng cấu hình | `ShippingRate` |
-| SHP-02 | Địa chỉ thuộc tỉnh chưa cấu hình phí thì không đặt được hàng | `PlaceOrder` |
-| PAY-01 | Thanh toán trực tuyến có hạn 30 phút; quá hạn chuyển "cần đối soát", không tự hủy | `payments:queue-reconciliation` |
-| PAY-02 | Đơn trực tuyến chỉ được xác nhận khi thanh toán ở trạng thái "đã thanh toán" | `ProcessOrder` |
-| PAY-03 | Tiền MoMo chỉ được ghi nhận qua IPN hoặc truy vấn MoMo, không ghi tay | `ReconcilePayment` |
-| PAY-04 | Mã giao dịch ngân hàng, mã phiếu thu COD không được dùng hai lần | Ràng buộc duy nhất trong CSDL |
-| PAY-05 | Tổng đơn MoMo nằm trong khoảng 1.000 – 10.000.000 đồng | `PlaceOrder` |
-| CAN-01 | Chỉ đơn "chờ xác nhận" mới được yêu cầu hủy; từ chối hủy phải có lý do | `ProcessOrder` |
-| RET-01 | Chỉ đơn đã giao mới được yêu cầu trả hàng; số lượng nhập lại không vượt số đã xuất | `ManageOrderReturns`, `ProcessDelivery` |
-| AI-01 | Chỉ gợi ý sản phẩm đang bán, còn hàng; giá lấy từ CSDL tại thời điểm hỏi | `CatalogMatcher` |
-| AI-02 | Câu trả lời chứa SKU hoặc giá không có trong danh sách bị loại, thay bằng lời giới thiệu dựng sẵn | `AiTeaAdvisor` |
-| AI-03 | Không đưa ra khẳng định chữa bệnh; câu trả lời có ghi chú mang tính tham khảo | Lời nhắc hệ thống, giao diện |
+| ACC-01 | Tài khoản chưa xác minh email không được dùng giỏ hàng, đặt hàng | `EnsureEmailVerifiedJson` |
+| ACC-02 | Tài khoản bị khóa bị thu hồi mọi phiên đăng nhập và không gọi được API | `CustomerAdminService`, `EnsureActiveAccount` |
+| INV-01 | Tồn khả dụng = tồn thực tế − tồn đang giữ; không cho đặt vượt tồn khả dụng | `InventoryService`, `CartService` |
+| INV-02 | Đặt hàng tăng tồn đang giữ; xác nhận đơn trừ đồng thời tồn thực tế và tồn đang giữ; hủy đơn nhả tồn đang giữ | `InventoryService` (reserve, commit, release) |
+| INV-03 | Mỗi chứng từ chỉ sinh một biến động tồn cho mỗi biến thể, gọi lại không ghi trùng | Ràng buộc duy nhất trên `stock_movements` |
+| SHP-01 | Phí giao theo khu vực chứa tỉnh/thành của địa chỉ; miễn phí khi bật ngưỡng và tạm tính đạt ngưỡng | `ShippingCalculator` |
+| SHP-02 | Địa chỉ thuộc tỉnh chưa thuộc khu vực nào thì không đặt được hàng; khu vực tắt COD thì không chọn được COD | `ShippingCalculator`, `PlaceOrder` |
+| ORD-01 | Tổng tiền khi tạo đơn phải bằng tổng khách đã xem; khác thì từ chối để khách xem lại | `PlaceOrder` |
+| ORD-02 | Chuyển trạng thái đơn chỉ theo các cạnh cho phép của mô hình trạng thái; mọi lần chuyển ghi lịch sử | `OrderStatus`, `OrderWorkflow` |
+| PAY-01 | Thanh toán trực tuyến có hạn (mặc định 30 phút); quá hạn chắc chắn chưa trả thì hủy, chưa xác định thì chờ đối soát | `ExpireOverduePayments` |
+| PAY-02 | Đơn trực tuyến chỉ được xác nhận khi thanh toán ở trạng thái "đã thanh toán" | `OrderFulfillment` |
+| PAY-03 | Tiền MoMo chỉ được ghi nhận qua IPN có chữ ký hoặc truy vấn MoMo | `MomoGateway`, `PaymentService` |
+| PAY-04 | Mã giao dịch, mã tham chiếu chuyển khoản không được dùng cho hai giao dịch | Ràng buộc duy nhất, `PaymentService` |
+| PAY-05 | Đổi phương thức thanh toán không gia hạn thời hạn thanh toán | `PaymentService::changeMethod` |
+| CAN-01 | Chỉ đơn chưa xác nhận mới được yêu cầu hủy; từ chối hủy phải có lý do; đơn đã trả tiền khi hủy sinh yêu cầu hoàn tiền | `CancellationService`, `RefundService` |
+| RET-01 | Chỉ đơn hoàn thành, trong 3 ngày kể từ khi nhận, mới được yêu cầu trả hàng | `ReturnService` |
+| DLV-01 | Mỗi sự kiện vận chuyển chỉ ghi một lần; sự kiện đến muộn không làm lùi trạng thái | `ShipmentService` |
+| AI-01 | Chỉ gợi ý sản phẩm đang bán, còn hàng, trong ngân sách; giá lấy từ CSDL tại thời điểm hỏi | `ProductMatcher` |
+| AI-02 | Lời của LLM chứa SKU hoặc giá không có trong danh sách bị loại, thay bằng lời dựng sẵn | `OutputGuard` |
+| AI-03 | Không trả lời câu hỏi chữa bệnh, thông tin cá nhân, yêu cầu đổi giá; che dữ liệu cá nhân trước khi gọi LLM | `SafetyGuard`, `PiiScrubber` |
+| AI-04 | Trợ lý chỉ đọc dữ liệu, không gọi nghiệp vụ đơn hàng, thanh toán hay tồn kho | `AdvisorService` |
 
 ## Phân tích Use Case
 
 ### Sơ đồ Use Case tổng quát
 
-Sơ đồ Use Case tổng quát ([@hinh:uc-tong-quat]) thể hiện các nhóm chức năng chính theo yêu cầu PI 1.3: quản lý sản phẩm và danh mục, quản lý khách hàng, giỏ hàng và đặt hàng, quản lý đơn hàng, thanh toán đa phương thức, tư vấn và gợi ý sản phẩm bằng AI. Khách hàng kế thừa toàn bộ chức năng của khách vãng lai.
+Sơ đồ Use Case tổng quát ([@hinh:uc-tong-quat]) thể hiện các nhóm chức năng chính theo yêu cầu PI 1.3: xem và tìm sản phẩm, tài khoản, tư vấn AI, giỏ hàng và đặt hàng, thanh toán đa phương thức, theo dõi đơn, quản lý sản phẩm và tồn kho, xử lý đơn và giao hàng, đối soát và thống kê. Khách hàng kế thừa toàn bộ chức năng của khách vãng lai. Các tác nhân bên ngoài là OrcaRouter, MoMo và Viettel Post.
 
-![Sơ đồ Use Case tổng quát](../so_do/png/uc_tong_quat.png){#hinh:uc-tong-quat width=15.5}
+![Sơ đồ Use Case tổng quát](../hinh/so-do/uc_tong_quat.png){#hinh:uc-tong-quat width=15.5}
 
 ### Sơ đồ Use Case theo phân hệ
 
-Các Use Case được phân rã theo bốn phân hệ: khách hàng ([@hinh:uc-khach-hang]), đặt hàng và thanh toán ([@hinh:uc-thanh-toan]), tư vấn AI ([@hinh:uc-tu-van-ai]) và quản trị ([@hinh:uc-quan-tri]).
+Các Use Case được phân rã theo năm phân hệ: khách hàng ([@hinh:uc-khach-hang]), đặt hàng và thanh toán ([@hinh:uc-dat-hang]), tư vấn AI ([@hinh:uc-tu-van]), quản trị cửa hàng ([@hinh:uc-qt-cua-hang]) và quản trị đơn hàng ([@hinh:uc-qt-don-hang]).
 
-![Sơ đồ Use Case phân hệ khách hàng](../so_do/png/uc_khach_hang.png){#hinh:uc-khach-hang width=14}
+![Sơ đồ Use Case phân hệ khách hàng](../hinh/so-do/uc_khach_hang.png){#hinh:uc-khach-hang width=11}
 
-![Sơ đồ Use Case phân hệ đặt hàng và thanh toán](../so_do/png/uc_thanh_toan.png){#hinh:uc-thanh-toan width=15}
+![Sơ đồ Use Case phân hệ đặt hàng và thanh toán](../hinh/so-do/uc_dat_hang.png){#hinh:uc-dat-hang width=12}
 
-![Sơ đồ Use Case phân hệ tư vấn AI](../so_do/png/uc_tu_van_ai.png){#hinh:uc-tu-van-ai width=15}
+![Sơ đồ Use Case phân hệ tư vấn AI](../hinh/so-do/uc_tu_van.png){#hinh:uc-tu-van width=12}
 
-![Sơ đồ Use Case phân hệ quản trị](../so_do/png/uc_quan_tri.png){#hinh:uc-quan-tri width=14}
+![Sơ đồ Use Case phân hệ quản trị cửa hàng](../hinh/so-do/uc_quan_tri_cua_hang.png){#hinh:uc-qt-cua-hang width=10}
+
+![Sơ đồ Use Case phân hệ quản trị đơn hàng](../hinh/so-do/uc_quan_tri_don_hang.png){#hinh:uc-qt-don-hang width=13}
 
 ### Danh mục Use Case
 
-Danh mục 37 Use Case và trạng thái triển khai được trình bày trong [@bang:ds-uc].
+Danh mục 37 Use Case, yêu cầu chức năng tương ứng và trạng thái triển khai được trình bày trong [@bang:ds-uc]. Bảng được dựng từ tệp `bao-cao/so-lieu/uc.csv`, cũng là nguồn của bảng truy vết ở Chương 3.
 
-Bảng: Danh mục Use Case và trạng thái triển khai {#bang:ds-uc widths=1.8,7.2,3.4,3.6}
+Bảng: Danh mục Use Case và trạng thái triển khai {#bang:ds-uc widths=1.7,6.3,3.4,2,2.6}
 
-| Mã | Tên Use Case | Tác nhân chính | Trạng thái |
-|---|---|---|---|
-| UC-01 | Đăng ký tài khoản | Khách vãng lai | Đã triển khai |
-| UC-02 | Đăng nhập | Khách vãng lai | Đã triển khai |
-| UC-03 | Quản lý thông tin cá nhân | Khách hàng | Đã triển khai |
-| UC-04 | Xem, tìm kiếm và lọc sản phẩm | Khách vãng lai | Đã triển khai |
-| UC-05 | Xem chi tiết và chọn biến thể | Khách vãng lai | Đã triển khai |
-| UC-06 | Quản lý giỏ hàng | Khách hàng | Đã triển khai |
-| UC-07 | Đặt hàng | Khách hàng | Đã triển khai |
-| UC-08 | Thanh toán COD | Khách hàng | Đã triển khai |
-| UC-09 | Thanh toán MoMo | Khách hàng, MoMo | Đã triển khai (sandbox) |
-| UC-10 | Thanh toán VietQR | Khách hàng | Đã triển khai |
-| UC-11 | Xem lịch sử và theo dõi đơn hàng | Khách hàng | Đã triển khai |
-| UC-12 | Gửi yêu cầu hủy đơn | Khách hàng | Đã triển khai |
-| UC-13 | AI tư vấn và gợi ý sản phẩm | Khách vãng lai, Gemini | Đã triển khai |
-| UC-14 | AI tư vấn cách pha và bảo quản | Khách vãng lai, Gemini | Đã triển khai |
-| UC-15 | Quản lý danh mục, sản phẩm và biến thể | Quản trị viên | Đã triển khai |
-| UC-16 | Quản lý giá bán và tồn kho | Quản trị viên | Đã triển khai |
-| UC-17 | Quản lý khách hàng | Quản trị viên | Đã triển khai |
-| UC-18 | Xác nhận và xử lý đơn hàng | Quản trị viên | Đã triển khai |
-| UC-19 | Xử lý yêu cầu hủy đơn | Quản trị viên | Đã triển khai |
-| UC-20 | Kiểm tra và xác nhận thanh toán | Quản trị viên | Đã triển khai |
-| UC-21 | Quản lý dữ liệu kiến thức AI | Quản trị viên | Đã triển khai |
-| UC-22 | Thống kê bán hàng | Quản trị viên | Đã triển khai |
-| UC-23 | Nhập yêu cầu bằng giọng nói | Khách | Mở rộng, chưa triển khai |
-| UC-24 | Xuất phiếu bán hàng PDF | Khách hàng | Mở rộng, chưa triển khai |
-| UC-25 | Quản lý vận chuyển Viettel Post | Quản trị viên | Mở rộng, chưa triển khai |
-| UC-26 | Thay đổi phương thức thanh toán | Khách hàng | Chưa triển khai |
-| UC-27 | Xử lý hoàn tiền | Quản trị viên | Một phần (ghi nhận thủ công) |
-| UC-28 | Đăng xuất | Khách hàng | Đã triển khai |
-| UC-29 | Quên và đặt lại mật khẩu | Khách vãng lai | Đã triển khai |
-| UC-30 | Quản lý địa chỉ nhận hàng | Khách hàng | Đã triển khai |
-| UC-31 | Quản lý chính sách vận chuyển | Quản trị viên | Đã triển khai |
-| UC-32 | Xử lý đơn hết hạn thanh toán | Hệ thống, Quản trị viên | Đã triển khai |
-| UC-33 | Xử lý giao hàng thất bại và hoàn hàng | Quản trị viên | Đã triển khai |
-| UC-34 | Xác minh địa chỉ email | Khách hàng | Đã triển khai |
-| UC-35 | Gửi lại email xác minh | Khách hàng | Đã triển khai |
-| UC-36 | Xem và quản lý lịch sử hội thoại AI | Khách hàng | Đã triển khai |
-| UC-37 | Xử lý đơn hàng chờ đối soát thanh toán | Quản trị viên | Đã triển khai |
+| Mã | Tên Use Case | Tác nhân chính | FR | Trạng thái |
+|---|---|---|---|---|
+| UC-01 | Đăng ký tài khoản | Khách vãng lai | FR-01 | Đã triển khai |
+| UC-02 | Đăng nhập | Khách vãng lai | FR-01 | Đã triển khai |
+| UC-03 | Quản lý thông tin cá nhân | Khách hàng | FR-01 | Đã triển khai |
+| UC-04 | Xem, tìm kiếm và lọc sản phẩm | Khách vãng lai | FR-02, FR-03 | Đã triển khai |
+| UC-05 | Xem chi tiết và chọn biến thể | Khách vãng lai | FR-04 | Đã triển khai |
+| UC-06 | Quản lý giỏ hàng | Khách hàng | FR-06 | Đã triển khai |
+| UC-07 | Đặt hàng | Khách hàng | FR-06 | Đã triển khai |
+| UC-08 | Thanh toán COD | Khách hàng | FR-08 | Đã triển khai |
+| UC-09 | Thanh toán MoMo | Khách hàng, MoMo | FR-08 | Đã triển khai (sandbox) |
+| UC-10 | Thanh toán VietQR | Khách hàng | FR-08, FR-18 | Đã triển khai |
+| UC-11 | Xem lịch sử và theo dõi đơn hàng | Khách hàng | FR-09, FR-29 | Đã triển khai |
+| UC-12 | Gửi yêu cầu hủy đơn | Khách hàng | FR-10 | Đã triển khai |
+| UC-13 | AI tư vấn và gợi ý sản phẩm | Khách vãng lai, OrcaRouter | FR-11 | Đã triển khai |
+| UC-14 | AI tư vấn cách pha và bảo quản | Khách vãng lai, OrcaRouter | FR-12 | Đã triển khai |
+| UC-15 | Quản lý danh mục, sản phẩm và biến thể | Quản trị viên | FR-13 | Đã triển khai |
+| UC-16 | Quản lý giá bán và tồn kho | Quản trị viên | FR-14 | Đã triển khai |
+| UC-17 | Quản lý khách hàng | Quản trị viên | FR-15 | Đã triển khai |
+| UC-18 | Xác nhận và xử lý đơn hàng | Quản trị viên | FR-15, FR-34 | Đã triển khai |
+| UC-19 | Xử lý yêu cầu hủy đơn | Quản trị viên | FR-16 | Đã triển khai |
+| UC-20 | Kiểm tra và xác nhận thanh toán | Quản trị viên | FR-18 | Đã triển khai |
+| UC-21 | Quản lý dữ liệu kiến thức AI | Quản trị viên | FR-12 | Đã triển khai |
+| UC-22 | Thống kê bán hàng | Quản trị viên | FR-17 | Đã triển khai |
+| UC-23 | Nhập yêu cầu bằng giọng nói | Khách vãng lai | FR-11 | Đã triển khai |
+| UC-24 | Xuất phiếu bán hàng PDF | Khách hàng | FR-21 | Đã triển khai |
+| UC-25 | Quản lý vận chuyển Viettel Post | Quản trị viên, Viettel Post | FR-34 | Đã triển khai (Dev/Test hoặc mô phỏng) |
+| UC-26 | Thay đổi phương thức thanh toán | Khách hàng | FR-23 | Đã triển khai |
+| UC-27 | Xử lý hoàn tiền | Quản trị viên | FR-29 | Đã triển khai |
+| UC-28 | Đăng xuất | Khách hàng | FR-01 | Đã triển khai |
+| UC-29 | Quên và đặt lại mật khẩu | Khách vãng lai | FR-01 | Đã triển khai |
+| UC-30 | Quản lý địa chỉ nhận hàng | Khách hàng | FR-01 | Đã triển khai |
+| UC-31 | Quản lý chính sách vận chuyển | Quản trị viên | FR-25 | Đã triển khai |
+| UC-32 | Xử lý đơn hết hạn thanh toán | Hệ thống, Quản trị viên | FR-26 | Đã triển khai |
+| UC-33 | Xử lý giao hàng thất bại và hoàn hàng | Quản trị viên | FR-34 | Đã triển khai |
+| UC-34 | Xác minh địa chỉ email | Khách hàng | FR-30 | Đã triển khai |
+| UC-35 | Gửi lại email xác minh | Khách hàng | FR-31 | Đã triển khai |
+| UC-36 | Xem và quản lý lịch sử hội thoại AI | Khách hàng | FR-32 | Đã triển khai |
+| UC-37 | Xử lý đơn hàng chờ đối soát thanh toán | Quản trị viên | FR-33 | Đã triển khai |
 
 ### Đặc tả các Use Case trọng tâm
 
-Phần này đặc tả chi tiết 11 Use Case trọng tâm. Luồng sự kiện được viết theo hành vi thực tế của mã nguồn.
+Phần này đặc tả chi tiết 10 Use Case trọng tâm. Luồng sự kiện được viết theo hành vi thực tế của mã nguồn và được kiểm chứng bằng các ca kiểm thử ghi ở cột FR tương ứng.
 
 Bảng: Đặc tả UC-01 và UC-34 – Đăng ký và xác minh email {#bang:uc01 widths=3.5,12.5}
 
@@ -310,9 +274,9 @@ Bảng: Đặc tả UC-01 và UC-34 – Đăng ký và xác minh email {#bang:uc
 | Tác nhân | Khách vãng lai |
 | Mục đích | Tạo tài khoản khách hàng và xác minh quyền sở hữu email |
 | Tiền điều kiện | Chưa đăng nhập |
-| Luồng chính | 1. Khách mở trang Đăng ký, nhập họ tên, email, số điện thoại, mật khẩu và xác nhận mật khẩu.<br>2. Hệ thống kiểm tra dữ liệu (email đúng định dạng, chưa tồn tại; mật khẩu đủ độ dài và khớp xác nhận).<br>3. Hệ thống tạo tài khoản vai trò khách hàng, băm mật khẩu, đăng nhập và gửi email chứa liên kết xác minh có chữ ký.<br>4. Khách bấm liên kết trong email; hệ thống kiểm tra chữ ký, đánh dấu email đã xác minh. |
-| Luồng thay thế | 2a. Dữ liệu không hợp lệ: hiển thị lỗi tiếng Việt tại từng trường, giữ lại dữ liệu đã nhập.<br>4a. Chưa nhận email: khách bấm "Gửi lại email xác minh" (UC-35), có giới hạn tần suất. |
-| Ngoại lệ | Liên kết hết hạn hoặc sai chữ ký: từ chối và đề nghị gửi lại. |
+| Luồng chính | 1. Khách mở trang Đăng ký, nhập họ tên, email, số điện thoại, mật khẩu và xác nhận mật khẩu.<br>2. Hệ thống kiểm tra dữ liệu: email đúng định dạng và chưa tồn tại (không phân biệt hoa thường), số điện thoại Việt Nam hợp lệ, mật khẩu tối thiểu 8 ký tự có cả chữ và số, khớp xác nhận.<br>3. Hệ thống tạo tài khoản vai trò khách hàng, băm mật khẩu, đăng nhập và gửi email chứa liên kết xác minh có chữ ký, có hạn.<br>4. Khách bấm liên kết; hệ thống kiểm tra chữ ký và mã người dùng, đánh dấu email đã xác minh. |
+| Luồng thay thế | 2a. Dữ liệu không hợp lệ: hiển thị lỗi tiếng Việt tại từng trường.<br>4a. Chưa nhận email: khách bấm "Gửi lại email xác minh" (UC-35), có giới hạn tần suất. |
+| Ngoại lệ | Liên kết hết hạn, sai chữ ký hoặc bị sửa mã người dùng: từ chối và đề nghị gửi lại. Gửi đăng ký quá nhiều lần: trả 429. |
 | Hậu điều kiện | Tài khoản được kích hoạt quyền dùng giỏ hàng và đặt hàng. |
 
 Bảng: Đặc tả UC-07 – Đặt hàng {#bang:uc07 widths=3.5,12.5}
@@ -320,12 +284,12 @@ Bảng: Đặc tả UC-07 – Đặt hàng {#bang:uc07 widths=3.5,12.5}
 | Mục | Nội dung |
 |---|---|
 | Tác nhân | Khách hàng |
-| Mục đích | Tạo đơn hàng từ các mục trong giỏ |
-| Tiền điều kiện | Đã đăng nhập, email đã xác minh, tài khoản hoạt động, giỏ hàng có ít nhất một mục, sổ địa chỉ có ít nhất một địa chỉ |
-| Luồng chính | 1. Khách chọn các mục trong giỏ, bấm "Xem lại đơn".<br>2. Hệ thống hiển thị danh sách sản phẩm, địa chỉ, phương thức thanh toán đang bật, tạm tính, phí giao, tổng tiền.<br>3. Khách chọn địa chỉ, phương thức thanh toán và xác nhận.<br>4. Hệ thống khóa bản ghi, kiểm tra lại tồn, giá, phí giao; tạo đơn "chờ xác nhận", giữ tồn, xóa mục khỏi giỏ.<br>5. Với COD: hiển thị chi tiết đơn. Với MoMo hoặc chuyển khoản: chuyển tới bước thanh toán. |
-| Luồng thay thế | 4a. Giá, phí giao hoặc tồn đã thay đổi: báo "Giá hoặc phí giao hàng đã thay đổi. Vui lòng xem lại trước khi đặt đơn".<br>4b. Tỉnh/thành chưa có phí giao: yêu cầu chọn địa chỉ khác. |
-| Ngoại lệ | Gửi trùng (bấm hai lần): mã phiên đặt hàng duy nhất ngăn tạo hai đơn. Lỗi xung đột giao dịch: tự thử lại tối đa 3 lần. |
-| Hậu điều kiện | Đơn được tạo, tồn đang giữ tăng tương ứng, có sự kiện "đặt hàng" trong lịch sử đơn. |
+| Mục đích | Tạo đơn hàng từ các mục đã chọn trong giỏ |
+| Tiền điều kiện | Đã đăng nhập, email đã xác minh, tài khoản hoạt động, giỏ có ít nhất một mục, có ít nhất một địa chỉ |
+| Luồng chính | 1. Khách chọn các mục trong giỏ, bấm "Đặt hàng".<br>2. SPA gọi `/api/v1/checkout/preview`; hệ thống trả tạm tính, phí giao theo khu vực, tổng tiền và các phương thức thanh toán dùng được.<br>3. Khách chọn địa chỉ, phương thức, ghi chú và xác nhận.<br>4. SPA gửi `POST /api/v1/orders` kèm tổng tiền đã xem và khóa `Idempotency-Key`.<br>5. Hệ thống tính lại trong giao dịch có khóa tồn kho, tạo đơn, giữ tồn, xóa mục khỏi giỏ.<br>6. Đơn COD: chuyển tới chi tiết đơn. Đơn MoMo/VietQR: chuyển tới trang thanh toán. |
+| Luồng thay thế | 5a. Giá hoặc phí đã đổi (tổng khác số đã xem): từ chối, SPA hiển thị tổng mới để khách xác nhận lại.<br>5b. Tỉnh/thành chưa thuộc khu vực giao hàng hoặc khu vực tắt COD: yêu cầu chọn địa chỉ hoặc phương thức khác. |
+| Ngoại lệ | Không đủ tồn khả dụng: trả 422, giỏ giữ nguyên. Bấm đặt hai lần hoặc mạng gửi lại: cùng khóa bất biến trả về đơn đã tạo, không tạo đơn thứ hai. |
+| Hậu điều kiện | Đơn được tạo, tồn đang giữ tăng tương ứng, có dòng "đặt hàng" trong lịch sử đơn, email xác nhận được gửi. |
 
 Bảng: Đặc tả UC-09 – Thanh toán MoMo {#bang:uc09 widths=3.5,12.5}
 
@@ -333,58 +297,58 @@ Bảng: Đặc tả UC-09 – Thanh toán MoMo {#bang:uc09 widths=3.5,12.5}
 |---|---|
 | Tác nhân | Khách hàng, MoMo Sandbox |
 | Mục đích | Thanh toán đơn hàng bằng ví MoMo |
-| Tiền điều kiện | Đơn MoMo ở trạng thái chờ xác nhận, thanh toán "chờ thanh toán", chưa hết hạn; MoMo Sandbox được bật |
-| Luồng chính | 1. Khách bấm "Thanh toán MoMo" tại trang đơn.<br>2. Hệ thống gửi yêu cầu tạo giao dịch có chữ ký HMAC-SHA256 tới MoMo, nhận `payUrl` và chuyển khách tới đó.<br>3. Khách xác nhận thanh toán trên MoMo.<br>4. MoMo gửi IPN; hệ thống kiểm tra chữ ký, mã đối tác, mã đơn, số tiền, mã kết quả; ghi "đã thanh toán", ghi sự kiện và trả mã 204.<br>5. Khách được chuyển về trang đơn, thấy trạng thái thanh toán. |
-| Luồng thay thế | 4a. Kết quả thất bại hoặc bị hủy: giữ "chờ thanh toán" đến hạn.<br>4b. Quá hạn chưa có kết quả: lịch định kỳ chuyển "cần đối soát" (UC-37), quản trị viên dùng chức năng truy vấn MoMo. |
-| Ngoại lệ | IPN sai chữ ký (403) hoặc sai số tiền, mã đơn (422): bị từ chối, không thay đổi trạng thái. IPN gửi lặp: không gây tác dụng phụ lần hai. Tổng đơn ngoài khoảng 1.000 – 10.000.000 đồng: không cho chọn MoMo từ lúc đặt hàng. |
+| Tiền điều kiện | Đơn MoMo ở "chờ thanh toán", chưa hết hạn; cửa hàng đã cấu hình khóa MoMo (thiếu khóa thì MoMo bị ẩn) |
+| Luồng chính | 1. Khách bấm "Thanh toán bằng MoMo" tại trang thanh toán.<br>2. Hệ thống gửi yêu cầu tạo giao dịch có chữ ký HMAC-SHA256 tới MoMo, nhận `payUrl` và chuyển khách tới đó.<br>3. Khách xác nhận thanh toán trên MoMo.<br>4. MoMo gửi IPN; hệ thống kiểm tra mã đối tác và chữ ký, tìm giao dịch, kiểm tra số tiền, ghi "đã thanh toán", chuyển đơn sang "chờ xác nhận" và trả 204.<br>5. Khách được chuyển về trang đơn; trạng thái hiển thị đọc từ CSDL, không từ tham số trên địa chỉ. |
+| Luồng thay thế | 4a. Kết quả thất bại hoặc khách hủy: ghi giao dịch thất bại, khách có thể thử lại hoặc đổi phương thức trước hạn.<br>4b. Quá hạn chưa có kết quả: hệ thống truy vấn MoMo; vẫn chưa rõ thì chuyển "chờ xác minh thanh toán" (UC-37). |
+| Ngoại lệ | IPN sai chữ ký hoặc có trường không phải giá trị đơn: trả 4xx, không đổi trạng thái. IPN gửi lặp: không ghi nhận lần hai. |
 | Hậu điều kiện | Thanh toán "đã thanh toán", đơn sẵn sàng cho quản trị viên xác nhận. |
 
-Bảng: Đặc tả UC-10 – Thanh toán chuyển khoản VietQR {#bang:uc10 widths=3.5,12.5}
+Bảng: Đặc tả UC-10 và UC-20 – Thanh toán VietQR và xác nhận chuyển khoản {#bang:uc10 widths=3.5,12.5}
 
 | Mục | Nội dung |
 |---|---|
-| Tác nhân | Khách hàng |
-| Mục đích | Chuyển khoản đúng số tiền và nội dung bằng cách quét mã QR |
-| Tiền điều kiện | Đơn chuyển khoản vừa tạo; cửa hàng đã cấu hình tài khoản nhận và bật VietQR |
-| Luồng chính | 1. Hệ thống hiển thị ngân hàng, số tài khoản, tên chủ tài khoản, số tiền, mã nội dung chuyển khoản, hạn thanh toán.<br>2. Khách bấm "Mở mã VietQR"; trình duyệt tải ảnh QR từ VietQR.io với mã BIN, số tài khoản, số tiền, nội dung.<br>3. Khách quét mã bằng ứng dụng ngân hàng và chuyển tiền.<br>4. Quản trị viên đối soát và xác nhận (UC-20). |
-| Luồng thay thế | 2a. Đơn cũ chưa lưu mã BIN hoặc VietQR tắt: chỉ hiển thị thông tin chuyển khoản dạng văn bản. |
-| Ngoại lệ | Khách chuyển sai số tiền: quản trị viên không ghi nhận, tiếp tục giữ đơn để đối soát chênh lệch. |
-| Hậu điều kiện | Sau đối soát: thanh toán "đã thanh toán" hoặc "đóng chưa thanh toán". |
+| Tác nhân | Khách hàng, quản trị viên |
+| Mục đích | Khách chuyển khoản đúng số tiền và nội dung; cửa hàng xác nhận tiền đến |
+| Tiền điều kiện | Đơn VietQR ở "chờ thanh toán"; cửa hàng đã cấu hình tài khoản nhận (thiếu cấu hình thì VietQR bị ẩn) |
+| Luồng chính | 1. Trang thanh toán hiển thị mã QR (tải từ VietQR với mã ngân hàng, số tài khoản, số tiền, nội dung là mã đơn), thông tin tài khoản dạng chữ và đồng hồ đếm ngược tới hạn thanh toán.<br>2. Khách quét mã bằng ứng dụng ngân hàng và chuyển tiền.<br>3. Quản trị viên tra sao kê theo mã đơn, mở đơn, chọn "Xác nhận chuyển khoản", nhập số tiền, mã giao dịch ngân hàng và ghi chú.<br>4. Hệ thống ghi "đã thanh toán", chuyển đơn sang "chờ xác nhận". |
+| Luồng thay thế | 3a. Hết hạn trước khi quản trị viên xác nhận: đơn chuyển "chờ xác minh thanh toán", xử lý theo UC-37. |
+| Ngoại lệ | Mã giao dịch ngân hàng đã dùng cho giao dịch khác: trả 422 "Mã tham chiếu đã được dùng cho giao dịch khác". |
+| Hậu điều kiện | Thanh toán có mã tham chiếu duy nhất, người xác nhận và thời điểm được ghi lại. |
 
 Bảng: Đặc tả UC-12 và UC-19 – Hủy đơn {#bang:uc12 widths=3.5,12.5}
 
 | Mục | Nội dung |
 |---|---|
-| Tác nhân | Khách hàng, Quản trị viên |
+| Tác nhân | Khách hàng, quản trị viên |
 | Mục đích | Cho khách yêu cầu hủy đơn chưa xác nhận và cửa hàng xử lý yêu cầu |
-| Tiền điều kiện | Đơn thuộc khách hàng và đang "chờ xác nhận", chưa có yêu cầu hủy đang chờ |
-| Luồng chính | 1. Khách bấm "Yêu cầu hủy đơn", nhập lý do.<br>2. Hệ thống ghi yêu cầu, sự kiện "yêu cầu hủy"; chặn thao tác xác nhận đơn.<br>3. Quản trị viên mở đơn, chọn "Đồng ý hủy".<br>4. Hệ thống chuyển đơn "đã hủy", nhả tồn đang giữ, ghi sự kiện. |
-| Luồng thay thế | 3a. Quản trị viên từ chối, bắt buộc nhập lý do; đơn tiếp tục ở "chờ xác nhận".<br>4a. Đơn đã thanh toán trực tuyến: quản trị viên ghi nhận hoàn tiền với mã giao dịch hoàn khác mã nhận tiền. |
-| Ngoại lệ | Đơn đã được xác nhận hoặc đã có yêu cầu đang chờ: hệ thống từ chối yêu cầu mới. |
+| Tiền điều kiện | Đơn thuộc khách hàng, chưa được xác nhận, chưa có yêu cầu hủy đang chờ |
+| Luồng chính | 1. Khách bấm "Yêu cầu hủy đơn", nhập lý do.<br>2. Hệ thống ghi yêu cầu; thao tác xác nhận đơn bị chặn trong lúc chờ.<br>3. Quản trị viên mở "Yêu cầu hủy đơn", chọn "Đồng ý".<br>4. Hệ thống chuyển đơn "đã hủy", nhả tồn đang giữ, ghi lịch sử, gửi email cho khách. |
+| Luồng thay thế | 3a. Quản trị viên từ chối, bắt buộc nhập lý do; đơn tiếp tục xử lý.<br>4a. Đơn đã thanh toán trực tuyến: hệ thống tạo yêu cầu hoàn tiền; quản trị viên ghi kết quả hoàn tại trang "Hoàn tiền". |
+| Ngoại lệ | Đơn đã được xác nhận hoặc đã có yêu cầu đang chờ: từ chối yêu cầu mới. Đơn tự hủy do hết hạn thanh toán: yêu cầu đang chờ được đóng tự động. |
 | Hậu điều kiện | Đơn "đã hủy" và tồn được nhả, hoặc đơn tiếp tục xử lý kèm lý do từ chối. |
 
-Bảng: Đặc tả UC-13 – AI tư vấn và gợi ý sản phẩm {#bang:uc13 widths=3.5,12.5}
+Bảng: Đặc tả UC-13 và UC-23 – AI tư vấn và gợi ý sản phẩm {#bang:uc13 widths=3.5,12.5}
 
 | Mục | Nội dung |
 |---|---|
-| Tác nhân | Khách vãng lai, khách hàng, Google Gemini |
+| Tác nhân | Khách vãng lai, khách hàng, OrcaRouter |
 | Mục đích | Gợi ý sản phẩm phù hợp nhu cầu, ngân sách, khẩu vị, khối lượng, bao bì |
 | Tiền điều kiện | Có ít nhất một sản phẩm đang bán |
-| Luồng chính | 1. Khách mở trang "Tư vấn chọn trà", nhập câu hỏi và bộ lọc tùy chọn.<br>2. Hệ thống gửi câu hỏi tới Gemini để trích xuất tiêu chí JSON; giá trị bộ lọc khách nhập được ưu tiên hơn tiêu chí trích xuất.<br>3. Bộ so khớp lọc biến thể đang bán, còn hàng, trong ngân sách, đúng loại chè; chấm điểm và chọn tối đa 4 biến thể.<br>4. Gemini viết lời giới thiệu từ danh sách; hệ thống kiểm tra SKU và giá trong câu trả lời.<br>5. Hệ thống hiển thị câu trả lời, nhãn "Gemini", thẻ sản phẩm (ảnh, giá, tồn, liên kết) và lưu lịch sử nếu khách đã đăng nhập. |
-| Luồng thay thế | 2a. Câu hỏi quá chung (ví dụ "Tôi mới uống chè"): trả lời bằng câu hỏi gợi mở về khẩu vị, ngân sách.<br>3a. Không có sản phẩm phù hợp: thông báo rõ, không bịa sản phẩm. |
-| Ngoại lệ | 4a. Câu trả lời chứa SKU hoặc giá ngoài danh sách: thay bằng lời giới thiệu dựng sẵn từ dữ liệu.<br>Gemini lỗi, quá 12 giây hoặc JSON sai lược đồ: chuyển "Tư vấn theo quy tắc", hiển thị nhãn tương ứng. |
-| Hậu điều kiện | Khách nhận được gợi ý dựa trên dữ liệu thật; lượt hỏi được lưu kèm chế độ, độ trễ, tiêu chí và danh sách biến thể. |
+| Luồng chính | 1. Khách mở trang Tư vấn hoặc khung chat nổi, gõ câu hỏi hoặc bấm micro để nói (UC-23).<br>2. Hệ thống kiểm tra an toàn, che dữ liệu cá nhân, gửi câu hỏi tới OrcaRouter để trích tiêu chí JSON; gộp với tiêu chí các lượt trước.<br>3. Bộ chọn lọc biến thể đang bán, còn hàng, trong ngân sách; chấm điểm theo mức phù hợp và hồ sơ khẩu vị; chọn tối đa 3 sản phẩm khác nhau.<br>4. OrcaRouter viết lại lời tư vấn từ danh sách; bộ kiểm tra đầu ra dò mã SKU và số tiền.<br>5. Hệ thống trả lời kèm thẻ sản phẩm (ảnh, giá, tồn hiện tại, nút thêm vào giỏ); lưu hội thoại nếu khách đã đăng nhập. |
+| Luồng thay thế | 3a. Câu hỏi thiếu thông tin quan trọng: trợ lý hỏi lại về ngân sách hoặc khẩu vị.<br>3b. Không có sản phẩm phù hợp: nói rõ và gợi ý nới tiêu chí, không bịa sản phẩm. |
+| Ngoại lệ | Câu hỏi về chữa bệnh, thông tin cá nhân, đổi giá: từ chối lịch sự. Lời LLM chứa SKU hoặc giá ngoài danh sách: dùng lời dựng sẵn. OrcaRouter lỗi hoặc quá thời gian (tổng 8 giây): trích tiêu chí bằng luật, trả lời ở chế độ theo luật. |
+| Hậu điều kiện | Khách nhận gợi ý dựa trên dữ liệu thật; tin nhắn được lưu kèm chế độ trả lời và danh sách sản phẩm. |
 
 Bảng: Đặc tả UC-14 – AI hướng dẫn pha và bảo quản chè {#bang:uc14 widths=3.5,12.5}
 
 | Mục | Nội dung |
 |---|---|
-| Tác nhân | Khách vãng lai, khách hàng, Google Gemini |
-| Mục đích | Trả lời câu hỏi cách pha, bảo quản, đặc điểm chè dựa trên kho kiến thức của cửa hàng |
-| Tiền điều kiện | Kho kiến thức có bài hướng dẫn đang hiển thị |
-| Luồng chính | 1. Khách hỏi, ví dụ "Cách pha chè nõn tôm".<br>2. Gemini xác định ý định "pha chè" và loại chè.<br>3. Hệ thống tìm các bài hướng dẫn phù hợp (ưu tiên đúng loại chè, đúng chủ đề).<br>4. Gemini tóm tắt câu trả lời chỉ từ các bài được cung cấp; giao diện hiển thị câu trả lời. |
-| Luồng thay thế | 3a. Không có bài phù hợp: trả lời "Hiện chưa có hướng dẫn pha hoặc bảo quản đã xác minh cho câu hỏi này". |
-| Ngoại lệ | Gemini lỗi: hệ thống trả nội dung bài hướng dẫn phù hợp nhất ở chế độ quy tắc. |
+| Tác nhân | Khách vãng lai, khách hàng, OrcaRouter |
+| Mục đích | Trả lời câu hỏi cách pha, bảo quản dựa trên kho kiến thức của cửa hàng |
+| Tiền điều kiện | Kho kiến thức có bài đang hiển thị |
+| Luồng chính | 1. Khách hỏi, ví dụ "Cách pha chè nõn tôm".<br>2. Hệ thống xác định ý định "pha chè" và loại chè (qua OrcaRouter hoặc luật).<br>3. Hệ thống tìm các bài phù hợp trong kho kiến thức, ưu tiên đúng loại chè và đúng chủ đề.<br>4. Trợ lý trả lời từ nội dung các bài, kèm tên bài nguồn. |
+| Luồng thay thế | 3a. Không có bài phù hợp: báo chưa có hướng dẫn cho câu hỏi này và gợi ý xem trang Cách pha chè. |
+| Ngoại lệ | OrcaRouter lỗi: trả nội dung bài phù hợp nhất ở chế độ theo luật. |
 | Hậu điều kiện | Câu trả lời được lưu vào lịch sử nếu khách đã đăng nhập. |
 
 Bảng: Đặc tả UC-16 – Quản lý giá bán và tồn kho {#bang:uc16 widths=3.5,12.5}
@@ -392,36 +356,24 @@ Bảng: Đặc tả UC-16 – Quản lý giá bán và tồn kho {#bang:uc16 wid
 | Mục | Nội dung |
 |---|---|
 | Tác nhân | Quản trị viên |
-| Mục đích | Cập nhật giá bán biến thể, nhập kho, xuất điều chỉnh và xem lịch sử tồn |
+| Mục đích | Cập nhật giá bán biến thể, nhập kho, xuất kho, điều chỉnh tồn và xem lịch sử |
 | Tiền điều kiện | Đăng nhập với vai trò quản trị viên |
-| Luồng chính | 1. Quản trị viên mở sản phẩm, chọn biến thể, bấm "Tồn kho".<br>2. Hệ thống hiển thị tồn thực tế, tồn đang giữ, tồn khả dụng và lịch sử biến động.<br>3. Quản trị viên chọn loại "Nhập" hoặc "Xuất", nhập số lượng, lý do.<br>4. Hệ thống ghi biến động có mã thao tác duy nhất và cập nhật tồn trong giao dịch. |
-| Luồng thay thế | 3a. Sửa giá bán tại form biến thể; đơn đã đặt giữ nguyên giá cũ vì đã lưu đơn giá trong chi tiết đơn. |
-| Ngoại lệ | Xuất vượt tồn khả dụng hoặc gửi trùng mã thao tác: bị từ chối. |
-| Hậu điều kiện | Tồn kho và lịch sử biến động được cập nhật, có nhật ký quản trị. |
+| Luồng chính | 1. Quản trị viên mở trang Tồn kho, tìm biến thể (có lọc sắp hết hàng).<br>2. Hệ thống hiển thị tồn thực tế, tồn đang giữ, tồn khả dụng.<br>3. Quản trị viên chọn "Nhập", "Xuất" (bắt buộc ghi chú) hoặc "Điều chỉnh" (nhập số tồn thực tế mới và lý do).<br>4. Hệ thống khóa dòng tồn, cập nhật số liệu và ghi một dòng lịch sử biến động. |
+| Luồng thay thế | 3a. Sửa giá bán tại trang sửa sản phẩm; đơn đã đặt giữ nguyên giá vì đơn giá đã lưu trong chi tiết đơn. |
+| Ngoại lệ | Xuất vượt tồn khả dụng: báo số còn khả dụng. Điều chỉnh khi tồn đã bị người khác thay đổi kể từ lúc mở trang: từ chối, yêu cầu tải lại. |
+| Hậu điều kiện | Tồn kho và lịch sử biến động được cập nhật, có nhật ký thao tác quản trị. |
 
-Bảng: Đặc tả UC-18 – Xác nhận và xử lý đơn hàng {#bang:uc18 widths=3.5,12.5}
-
-| Mục | Nội dung |
-|---|---|
-| Tác nhân | Quản trị viên |
-| Mục đích | Đưa đơn qua các trạng thái chờ xác nhận → đã xác nhận → đang giao → đã giao |
-| Tiền điều kiện | Đơn ở trạng thái "chờ xác nhận" |
-| Luồng chính | 1. Quản trị viên lọc danh sách đơn theo trạng thái, mở chi tiết đơn.<br>2. Bấm "Xác nhận đơn"; hệ thống kiểm tra không có yêu cầu hủy đang chờ và thanh toán trực tuyến đã thành công, rồi xuất kho (trừ tồn thực tế và tồn đang giữ).<br>3. Bấm "Bắt đầu giao"; đơn chuyển "đang giao".<br>4. Bấm "Giao thành công"; đơn chuyển "đã giao". Với COD, ghi phiếu thu. |
-| Luồng thay thế | 4a. Giao thất bại: xử lý theo UC-33. |
-| Ngoại lệ | Thao tác không hợp lệ với trạng thái hiện tại (ví dụ đơn đã bị người khác xử lý): bị từ chối kèm thông báo. Với thao tác giao hàng, nếu đơn đã thay đổi kể từ lúc mở trang: báo "Đơn hàng đã thay đổi". |
-| Hậu điều kiện | Trạng thái đơn và sự kiện được ghi lại, khách thấy được trong lịch sử đơn. |
-
-Bảng: Đặc tả UC-33 – Xử lý giao hàng thất bại và hoàn hàng {#bang:uc33 widths=3.5,12.5}
+Bảng: Đặc tả UC-18 và UC-25 – Xử lý đơn hàng và bàn giao vận chuyển {#bang:uc18 widths=3.5,12.5}
 
 | Mục | Nội dung |
 |---|---|
-| Tác nhân | Quản trị viên, khách hàng |
-| Mục đích | Ghi nhận giao không thành công, giao lại, nhận hàng hoàn và yêu cầu trả hàng |
-| Tiền điều kiện | Đơn "đang giao" (giao thất bại) hoặc "đã giao" (yêu cầu trả hàng) |
-| Luồng chính | 1. Quản trị viên chọn "Giao thất bại", nhập lý do; đơn chuyển "giao thất bại".<br>2. Quản trị viên chọn "Giao lại" (đơn về "đang giao") hoặc "Nhận hàng hoàn".<br>3. Khi nhận hàng hoàn: nhập số lượng nhập lại từng dòng (0 đến số đã xuất); hệ thống cộng tồn và chuyển đơn "đã hoàn". |
-| Luồng thay thế | 1a. Khách gửi yêu cầu trả hàng cho đơn đã giao; quản trị viên duyệt hoặc từ chối; khi nhận hàng trả thì nhập lại kho. |
-| Ngoại lệ | Giao thất bại không có lý do, số lượng nhập lại không hợp lệ: bị từ chối. |
-| Hậu điều kiện | Tồn kho phản ánh đúng hàng thực nhận lại; lịch sử đơn có đầy đủ sự kiện. |
+| Tác nhân | Quản trị viên, Viettel Post |
+| Mục đích | Đưa đơn qua các trạng thái chờ xác nhận, đã xác nhận, đang chuẩn bị, đang giao, hoàn thành |
+| Tiền điều kiện | Đơn ở "chờ xác nhận" |
+| Luồng chính | 1. Quản trị viên lọc đơn theo trạng thái, mở chi tiết đơn.<br>2. Bấm "Xác nhận"; hệ thống kiểm tra không còn yêu cầu hủy đang chờ và đơn trực tuyến đã thanh toán, rồi trừ tồn thực tế và tồn đang giữ.<br>3. Bấm "Chuẩn bị hàng", sau đó "Bàn giao vận chuyển"; hệ thống tạo vận đơn Viettel Post (Dev/Test hoặc mô phỏng), lưu mã vận đơn, đơn sang "đang giao".<br>4. Viettel Post gửi trạng thái qua webhook; hệ thống ghi hành trình. Khi giao thành công (theo webhook hoặc quản trị viên bấm "Đã giao"), đơn sang "hoàn thành"; đơn COD được ghi đã thanh toán. |
+| Luồng thay thế | 3a. Chế độ mô phỏng: quản trị viên chọn trạng thái giả lập để kiểm thử hành trình.<br>4a. Giao thất bại: xử lý theo UC-33. |
+| Ngoại lệ | Thao tác không hợp lệ với trạng thái hiện tại: trả 409 kèm thông báo. Bấm bàn giao hai lần cùng lúc: lần sau bị từ chối vì đang xử lý, không tạo hai vận đơn. Lỗi từ Viettel Post: đơn giữ nguyên trạng thái, hiển thị lỗi. |
+| Hậu điều kiện | Trạng thái đơn và lịch sử được ghi lại; khách thấy được hành trình trên trang đơn. |
 
 Bảng: Đặc tả UC-37 – Xử lý đơn hàng chờ đối soát thanh toán {#bang:uc37 widths=3.5,12.5}
 
@@ -429,12 +381,12 @@ Bảng: Đặc tả UC-37 – Xử lý đơn hàng chờ đối soát thanh toá
 |---|---|
 | Tác nhân | Quản trị viên |
 | Mục đích | Kết luận các giao dịch trực tuyến chưa xác định được kết quả |
-| Tiền điều kiện | Thanh toán ở trạng thái "cần đối soát" (quá hạn 30 phút) |
-| Luồng chính | 1. Quản trị viên lọc đơn "Cần đối soát" trên danh sách đơn.<br>2. Với chuyển khoản: tra sao kê theo mã nội dung. Với MoMo: bấm "Truy vấn MoMo".<br>3. Nếu có tiền đúng số tiền: chọn "Đã nhận tiền", nhập mã giao dịch; thanh toán chuyển "đã thanh toán".<br>4. Nếu không có tiền: chọn "Không nhận được tiền"; đơn chuyển "đã hủy", nhả tồn. |
-| Luồng thay thế | 4a. Tiền đến sau khi đơn đã đóng: ghi "thanh toán muộn", sau đó ghi nhận hoàn tiền. |
-| Ngoại lệ | Số tiền sao kê khác tổng đơn, mã giao dịch đã dùng, ghi tay tiền MoMo: bị từ chối. |
-| Hậu điều kiện | Mỗi giao dịch có kết luận rõ ràng, được ghi vào lịch sử đơn và phản ánh trong thống kê dòng tiền. |
+| Tiền điều kiện | Có hồ sơ đối soát mở (đơn quá hạn thanh toán chưa xác định được kết quả) |
+| Luồng chính | 1. Quản trị viên mở trang "Đối soát thanh toán".<br>2. Với VietQR: tra sao kê theo mã đơn. Với MoMo: xem kết quả truy vấn MoMo.<br>3. Có tiền đúng số: chọn kết quả "đã thanh toán", nhập số tiền, mã tham chiếu và ghi chú; đơn chuyển "chờ xác nhận".<br>4. Không có tiền: chọn "chưa thanh toán"; đơn chuyển "đã hủy", nhả tồn đang giữ. |
+| Luồng thay thế | 4a. Tiền đến sau khi đơn đã hủy: chọn kết quả "hoàn tiền"; hệ thống ghi nhận khoản thu và tạo yêu cầu hoàn tiền. |
+| Ngoại lệ | Mã tham chiếu đã dùng: trả 422. Hồ sơ đã được người khác kết luận: từ chối. |
+| Hậu điều kiện | Mỗi hồ sơ có kết luận, người xử lý và thời điểm; phản ánh trong lịch sử đơn và thống kê. |
 
 ## Kết luận chương
 
-Chương 2 đã khảo sát bốn website bán chè Tân Cương và rút ra các hạn chế: tư vấn thủ công, biến thể sản phẩm chưa được quản lý tốt, thanh toán trực tuyến hạn chế. Trên cơ sở đó, chương đã mô hình hóa 8 quy trình nghiệp vụ bằng BPMN, xác định 34 yêu cầu chức năng (29 đã triển khai), 12 yêu cầu phi chức năng có tiêu chí đo, 17 quy tắc nghiệp vụ, xây dựng sơ đồ Use Case tổng quát, 4 sơ đồ theo phân hệ, danh mục 37 Use Case và đặc tả chi tiết 11 Use Case trọng tâm. Đây là đầu vào cho thiết kế hệ thống ở Chương 3.
+Chương 2 đã khảo sát bốn website bán chè Tân Cương và rút ra các hạn chế: tư vấn thủ công, biến thể sản phẩm chưa được quản lý tốt, thanh toán trực tuyến hạn chế. Trên cơ sở đó, chương đã mô hình hóa 3 quy trình nghiệp vụ chính bằng BPMN, xác định 26 yêu cầu chức năng (đều đã triển khai và có ca kiểm thử), 12 yêu cầu phi chức năng có tiêu chí đo, 22 quy tắc nghiệp vụ, xây dựng sơ đồ Use Case tổng quát, 5 sơ đồ theo phân hệ, danh mục 37 Use Case và đặc tả chi tiết 10 nhóm Use Case trọng tâm. Đây là đầu vào cho thiết kế hệ thống ở Chương 3.

@@ -22,9 +22,9 @@
 
 [11] Vite, *Vite Guide*. [Trực tuyến]. Địa chỉ: https://vite.dev/guide/. Truy cập: 18/12/2026.
 
-[12] Google, *Gemini API Documentation*. [Trực tuyến]. Địa chỉ: https://ai.google.dev/gemini-api/docs. Truy cập: 18/12/2026.
+[12] OrcaRouter, *OrcaRouter Documentation*. [Trực tuyến]. Địa chỉ: https://docs.orcarouter.ai/. Truy cập: 20/12/2026.
 
-[13] Google, "Structured output", *Gemini API Documentation*. [Trực tuyến]. Địa chỉ: https://ai.google.dev/gemini-api/docs/structured-output. Truy cập: 18/12/2026.
+[13] OpenAI, "Chat Completions", *OpenAI API Reference*. [Trực tuyến]. Địa chỉ: https://platform.openai.com/docs/api-reference/chat. Truy cập: 20/12/2026.
 
 [14] Z. Ji et al., "Survey of hallucination in natural language generation", *ACM Computing Surveys*, vol. 55, no. 12, pp. 1–38, 2023.
 
@@ -44,9 +44,9 @@
 
 [22] OWASP Foundation, *OWASP Top 10:2021*. [Trực tuyến]. Địa chỉ: https://owasp.org/Top10/. Truy cập: 18/12/2026.
 
-[23] Vercel, "Vercel Functions", *Vercel Documentation*. [Trực tuyến]. Địa chỉ: https://vercel.com/docs/functions. Truy cập: 18/12/2026.
+[23] Vercel, "Laravel PHP with Docker", *Vercel Knowledge Base*. [Trực tuyến]. Địa chỉ: https://vercel.com/kb/guide/laravel-php-with-docker. Truy cập: 19/12/2026.
 
-[24] Vercel Community, *vercel-php: PHP Runtime for Vercel Functions*. [Trực tuyến]. Địa chỉ: https://github.com/vercel-community/php. Truy cập: 18/12/2026.
+[24] FrankenPHP, *FrankenPHP Documentation*. [Trực tuyến]. Địa chỉ: https://frankenphp.dev/docs/. Truy cập: 20/12/2026.
 
 [25] H. Krawczyk, M. Bellare, R. Canetti, "HMAC: Keyed-hashing for message authentication", RFC 2104, IETF, 1997.
 
@@ -61,3 +61,15 @@
 [30] MoMo, "Truy vấn trạng thái giao dịch", *MoMo Developers*. [Trực tuyến]. Địa chỉ: https://developers.momo.vn/v3/vi/docs/payment/api/payment-api/query/. Truy cập: 18/12/2026.
 
 [31] S. Bergmann, *PHPUnit Manual*. [Trực tuyến]. Địa chỉ: https://docs.phpunit.de/. Truy cập: 18/12/2026.
+
+[32] R. T. Fielding, *Architectural Styles and the Design of Network-based Software Architectures*, Luận án tiến sĩ, University of California, Irvine, 2000.
+
+[33] Vue.js, *Vue.js Guide*. [Trực tuyến]. Địa chỉ: https://vuejs.org/guide/. Truy cập: 20/12/2026.
+
+[34] Laravel, "Laravel Sanctum", *Laravel 13.x Documentation*. [Trực tuyến]. Địa chỉ: https://laravel.com/docs/13.x/sanctum. Truy cập: 20/12/2026.
+
+[35] Pinia, *Pinia Documentation*. [Trực tuyến]. Địa chỉ: https://pinia.vuejs.org/. Truy cập: 20/12/2026.
+
+[36] Viettel Post, *Tài liệu API đối tác (môi trường Dev/Test)*. [Trực tuyến]. Địa chỉ: https://partnerdev.viettelpost.vn/. Truy cập: 19/12/2026.
+
+[37] MDN Web Docs, "Web Speech API". [Trực tuyến]. Địa chỉ: https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API. Truy cập: 20/12/2026.

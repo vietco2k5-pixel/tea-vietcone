@@ -1,0 +1,32 @@
+sequenceDiagram
+  autonumber
+  actor K as Khách hàng
+  participant S as SPA Vue
+  participant C as CheckoutController / OrderController
+  participant P as PlaceOrder
+  participant I as InventoryService
+  participant Z as ShippingCalculator
+  participant D as CSDL
+  K->>S: Bấm "Đặt hàng"
+  S->>C: POST /api/v1/orders (Idempotency-Key)
+  C->>P: handle(user, input, key)
+  P->>D: Mở giao dịch, tìm đơn cùng khóa
+  alt Đã có đơn cùng khóa
+    P-->>C: Trả đơn cũ (không tạo trùng)
+  else Đơn mới
+    P->>D: Đọc giá hiện tại các biến thể
+    P->>Z: Tính phí theo khu vực của tỉnh
+    P->>I: reserve(dòng hàng, đơn)
+    I->>D: SELECT ... FOR UPDATE stock_levels
+    alt Không đủ tồn khả dụng
+      I-->>P: InsufficientStock
+      P-->>C: 422, giỏ không đổi
+    else Đủ tồn
+      I->>D: Tăng tồn đang giữ, ghi stock_movements
+      P->>D: Tạo orders, order_items, lịch sử trạng thái
+      P->>D: Xóa giỏ, kết thúc giao dịch
+      P-->>C: Đơn mới
+    end
+  end
+  C-->>S: 201 + mã đơn
+  S-->>K: Chuyển tới trang thanh toán hoặc chi tiết đơn

@@ -1,0 +1,23 @@
+stateDiagram-v2
+  [*] --> pending_payment: Đặt hàng MoMo/VietQR
+  [*] --> pending_confirmation: Đặt hàng COD
+  pending_payment --> pending_confirmation: Đã thanh toán
+  pending_payment --> pending_verification: Hết hạn, chưa rõ kết quả
+  pending_payment --> cancelled: Hết hạn hoặc khách hủy
+  pending_verification --> pending_confirmation: Đối soát có tiền
+  pending_verification --> cancelled: Đối soát không có tiền
+  pending_confirmation --> confirmed: Quản trị xác nhận
+  pending_confirmation --> pending_payment: Đổi sang thanh toán trực tuyến
+  pending_confirmation --> cancelled: Duyệt yêu cầu hủy
+  confirmed --> processing: Chuẩn bị hàng
+  confirmed --> cancelled
+  processing --> shipping: Bàn giao vận chuyển
+  shipping --> completed: Giao thành công
+  shipping --> delivery_failed: Giao thất bại
+  delivery_failed --> shipping: Giao lại
+  delivery_failed --> returning: Hoàn về
+  completed --> returning: Trả hàng trong 3 ngày
+  returning --> returned: Nhập lại kho
+  cancelled --> [*]
+  returned --> [*]
+  completed --> [*]

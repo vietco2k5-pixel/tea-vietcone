@@ -361,6 +361,8 @@ class Builder:
             scale = TEXT_WIDTH_CM / sum(widths)
             widths = [Cm(w * scale) for w in widths]
             table.autofit = False
+            for c, w in enumerate(widths[:ncols]):
+                table.columns[c].width = w  # tblGrid, dùng bởi LibreOffice
         for r, row in enumerate(rows):
             for c in range(ncols):
                 cell = table.cell(r, c)
@@ -531,11 +533,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description='Dựng báo cáo .docx từ Markdown')
     ap.add_argument('--src', default=str(DEFAULT_SRC))
     ap.add_argument('--out', default=str(DEFAULT_OUT))
+    ap.add_argument('--only', nargs='*', default=None, help='chỉ dựng các file khớp mẫu glob (vd 0[0-4]*.md)')
     args = ap.parse_args(argv)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     src = Path(args.src)
-    files = sorted(f for f in src.glob('*.md') if not f.name.startswith('tai_lieu_tham_khao') or True)
-    files = [f for f in files if f.name != 'README.md']
+    files = sorted(f for f in src.glob('*.md') if f.name != 'README.md')
+    if args.only is not None:
+        files = [f for f in files if any(f.match(pat) for pat in args.only)]
     if not files:
         raise SystemExit(f'Không có file Markdown trong {src}')
     blocks = []

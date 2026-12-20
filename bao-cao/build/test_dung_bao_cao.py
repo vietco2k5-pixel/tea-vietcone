@@ -33,6 +33,15 @@ class DungBaoCaoTest(unittest.TestCase):
         for value, cm in [(sec.left_margin, 3), (sec.right_margin, 2), (sec.top_margin, 2.5), (sec.bottom_margin, 2)]:
             self.assertAlmostEqual(value.cm, cm, places=1)
 
+    def test_table_grid_columns_follow_widths(self):
+        # LibreOffice đọc độ rộng cột từ tblGrid, không từ ô: lưới phải theo tỷ lệ widths=2,6,8 trên 16 cm.
+        from docx.oxml.ns import qn
+        table = next(t for t in self.doc.tables if len(t.columns) == 3)
+        grid = [int(g.get(qn('w:w'))) for g in table._tbl.tblGrid.findall(qn('w:gridCol'))]
+        self.assertEqual(len(grid), 3)
+        for got, want in zip(grid, [2, 6, 8]):
+            self.assertAlmostEqual(got / sum(grid), want / 16, places=2)
+
     def test_headings_are_numbered(self):
         self.assertIn('CHƯƠNG 1. MỞ ĐẦU THỬ', self.texts)
         self.assertIn('1.1. Mục thứ nhất', self.texts)
@@ -99,6 +108,18 @@ class DuongDanMacDinhTest(unittest.TestCase):
         self.assertTrue(out.exists())
         out.unlink()
         out.parent.rmdir()
+
+    def test_only_limits_source_files(self):
+        out = HERE / 'thu' / 'ket_qua.only.docx'
+        r = subprocess.run([sys.executable, '-I', str(HERE / 'dung_bao_cao.py'), '--src', str(HERE / 'thu'), '--out', str(out),
+                            '--only', 'khong_co_file_nao_*.md'], capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('Không có file Markdown', r.stderr + r.stdout)
+        r = subprocess.run([sys.executable, '-I', str(HERE / 'dung_bao_cao.py'), '--src', str(HERE / 'thu'), '--out', str(out),
+                            '--only', '_mau_thu.md'], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('1 file', r.stdout)
+        out.unlink()
 
 
 if __name__ == '__main__':
