@@ -87,3 +87,16 @@ def test_result_from_junit(tmp_path):
     assert rows['test_health']['fr'] == 'NFR'
     assert rows['test_health']['ma_tc'] == 'TC-NFR-01'
     assert rows['test_health']['ket_qua'] == 'bỏ qua'
+
+
+def test_committed_summary_matches_csv():
+    """Dòng 'Tổng' và bảng theo FR trong tong-hop-kiem-thu.md phải khớp test-cases.csv."""
+    import re
+    rows = list(csv.DictReader((ROOT / 'bao-cao/so-lieu/test-cases.csv').open(encoding='utf-8-sig')))
+    md = (ROOT / 'bao-cao/so-lieu/tong-hop-kiem-thu.md').read_text(encoding='utf-8')
+    passed = sum(1 for r in rows if r['ket_qua'] == 'đạt')
+    m = re.search(r'^Tổng: (\d+) TC, (\d+) đạt', md, re.M)
+    assert m, 'thiếu dòng Tổng'
+    assert (int(m.group(1)), int(m.group(2))) == (len(rows), passed)
+    table = sum(int(a) for a in re.findall(r'^\| (?:FR-\d+|NFR) \| (\d+) \|', md, re.M))
+    assert table == len(rows)

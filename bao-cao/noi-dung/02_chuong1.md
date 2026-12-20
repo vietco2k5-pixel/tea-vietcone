@@ -158,7 +158,7 @@ Với câu hỏi về cách pha và bảo quản, hệ thống áp dụng tinh t
 
 ### Cá nhân hóa dựa trên hành vi
 
-Với khách đã đăng nhập, hệ thống ghi nhận lượt xem sản phẩm và lịch sử mua trong 90 ngày để xây dựng hồ sơ khẩu vị (loại chè, hương vị, mức giá thường chọn). Hồ sơ này được dùng để sắp xếp danh sách sản phẩm theo tiêu chí "Phù hợp với bạn" và cộng điểm khi trợ lý chọn sản phẩm. Đây là dạng cá nhân hóa đơn giản, minh bạch, không gửi dữ liệu hành vi ra dịch vụ bên ngoài, phù hợp tinh thần của Nghị định 13/2023/NĐ-CP [27].
+Với khách đã đăng nhập, hệ thống ghi nhận lượt xem sản phẩm và lịch sử mua trong 90 ngày để xây dựng hồ sơ khẩu vị (loại chè và hương vị thường chọn). Hồ sơ này được dùng để sắp xếp danh sách sản phẩm theo tiêu chí "Phù hợp với bạn" và cộng điểm khi trợ lý chọn sản phẩm. Đây là dạng cá nhân hóa đơn giản, minh bạch, không gửi dữ liệu hành vi ra dịch vụ bên ngoài, phù hợp tinh thần của Nghị định 13/2023/NĐ-CP [27].
 
 ### Nhận dạng giọng nói trên trình duyệt
 

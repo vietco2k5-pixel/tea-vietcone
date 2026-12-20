@@ -1,5 +1,7 @@
 # PHỤ LỤC {-}
 
+> **BẢN CŨ, CHƯA CẬP NHẬT (sẽ viết lại ở đợt 5).** Nội dung và số liệu dưới đây mô tả hệ thống cũ (Gemini, 81 route, 118 test), không phải kết quả của mã nguồn hiện tại. Số liệu đợt 4 nằm ở `bao-cao/so-lieu/`.
+
 ## Phụ lục A. Danh sách route của website
 
 Danh sách đầy đủ 81 route được trích từ lệnh `php artisan route:list`, nhóm theo khu vực ([@bang:pl-route]).

@@ -1,5 +1,7 @@
 # Chương 4. Cài đặt, triển khai và kiểm thử
 
+> **BẢN CŨ, CHƯA CẬP NHẬT (sẽ viết lại ở đợt 5).** Nội dung và số liệu dưới đây mô tả hệ thống cũ (Gemini, 81 route, 118 test), không phải kết quả của mã nguồn hiện tại. Số liệu đợt 4 nằm ở `bao-cao/so-lieu/`.
+
 Chương này trình bày môi trường cài đặt, cách tổ chức mã nguồn, quy trình triển khai, dữ liệu thử nghiệm, giao diện đã xây dựng và kết quả kiểm thử hệ thống. Các nội dung tương ứng với chỉ số PI 3.1 đến 3.4, 4.1 và 4.2. Mọi số liệu trong chương được lấy từ các lần chạy thực tế ngày 18/12/2026 và được lưu kèm trong thư mục `bao_cao/so_lieu` của đồ án.
 
 ## Môi trường và công cụ cài đặt

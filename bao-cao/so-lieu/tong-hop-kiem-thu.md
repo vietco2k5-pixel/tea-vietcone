@@ -7,7 +7,7 @@ Số liệu dưới đây sinh từ lượt chạy ngày 20/12/2026 (giờ Việ
 | Bộ | Lệnh | Môi trường | Kết quả |
 | --- | --- | --- | --- |
 | PHPUnit (Feature + Unit) | `php artisan test --log-junit build/junit.xml` | PHP 8.4, SQLite trong bộ nhớ | 344/344 đạt, 2.401 phép kiểm |
-| PHPUnit trên MySQL | job `php-mysql` của GitHub Actions | MySQL 8 trong CI | Đạt ở commit `4bb20d3` (main sau đợt 3): [lượt chạy](https://github.com/vietco2k5-pixel/tea-vietcone/actions/runs/50556520224/job/155997055205); cập nhật cho commit cuối đợt 4 |
+| PHPUnit trên MySQL | job `php-mysql` của GitHub Actions | MySQL 8 trong CI | Đạt ở commit `4bb20d3` (main sau đợt 3): [lượt chạy](https://github.com/vietco2k5-pixel/tea-vietcone/actions/runs/50556520224/job/155997055205); commit cuối đợt 4: chưa chạy (CI chạy khi mở PR vào `main`) |
 | Vitest (store, component Vue) | `npx vitest run` | Node, jsdom | 34/34 đạt (13 file) |
 | pytest (công cụ Python, dựng báo cáo, sơ đồ) | `python3 -m pytest -q tools bao-cao/build bao-cao/so-do` | Python 3 | 27/27 đạt |
 | Playwright (đầu cuối) | `npx playwright test --workers=1` | Chromium (máy tính, điện thoại), FrankenPHP cục bộ, SQLite vừa seed | 19 đạt, 3 bỏ qua có chủ đích (luồng chỉ chạy trên máy tính), 09:05 20/12/2026 |
@@ -46,7 +46,7 @@ Bảng chi tiết: `test-cases.csv` (sinh bằng `python3 tools/tc_report.py --t
 | FR-34 | 19 | 19 |
 | NFR | 32 | 32 |
 
-Tổng: 422 TC, 422 đạt. Không có FR nào trong bảng tiến độ thiếu test.
+Tổng: 431 TC, 431 đạt. Không có FR nào trong bảng tiến độ thiếu test.
 
 ## Lượt chạy trên TiDB Cloud
 

@@ -166,10 +166,10 @@ Nhóm tư vấn ([@hinh:erd-tu-van]) gồm `chat_sessions` (hội thoại của 
 
 ### Quy ước chung
 
-API gồm 109 điểm cuối, sinh từ bảng định tuyến bằng `tools/api_table.py` (danh sách đầy đủ ở Phụ lục). Theo quyền truy cập: 20 điểm công khai, 26 điểm cho khách đã đăng nhập và 63 điểm cho quản trị viên. Các quy ước:
+API gồm 109 điểm cuối, sinh từ bảng định tuyến bằng `tools/api_table.py` (danh sách đầy đủ ở `bao-cao/so-lieu/api.md`). Theo quyền truy cập: 20 điểm công khai, 26 điểm cho khách đã đăng nhập và 63 điểm cho quản trị viên. Các quy ước:
 
 - Dữ liệu vào và ra dạng JSON; danh sách có phân trang trả kèm `meta` (trang hiện tại, trang cuối, tổng số).
-- Lỗi kiểm tra dữ liệu trả `422` với thông báo tiếng Việt theo từng trường; thao tác không hợp lệ với trạng thái hiện tại trả `409` kèm mã lỗi máy đọc được (ví dụ `handover_in_progress`); tài nguyên của người khác trả `404`.
+- Lỗi kiểm tra dữ liệu trả `422` với thông báo tiếng Việt theo từng trường; thao tác không hợp lệ với trạng thái hiện tại trả `409` kèm mã lỗi máy đọc được (ví dụ `handover_in_progress`); tài nguyên của người khác bị từ chối: đơn hàng, phiếu PDF, yêu cầu trả và hội thoại trả `404`, địa chỉ trả `403`, không lộ dữ liệu.
 - Mọi yêu cầu thay đổi dữ liệu từ SPA phải kèm mã CSRF; mỗi nhóm route có bộ đếm tần suất riêng.
 - Tài nguyên đơn hàng được định danh bằng mã đơn (`{code}`) thay vì khóa số tăng dần, giảm khả năng đoán mã.
 
