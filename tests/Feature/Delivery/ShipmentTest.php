@@ -11,6 +11,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Feature\Order\OrderTestHelpers;
 use Tests\TestCase;
 
@@ -179,6 +180,7 @@ class ShipmentTest extends TestCase
         $this->assertDatabaseHas('delivery_failures', ['order_id' => $o->id, 'decision' => 'redeliver']);
     }
 
+    #[Group('security')]
     public function test_webhook_rejects_non_scalar_fields(): void
     {
         $this->postJson('/webhooks/viettelpost', ['DATA' => ['ORDER_NUMBER' => 'VTP0001', 'ORDER_STATUS' => 501], 'TOKEN' => ['bi-mat-webhook']])->assertForbidden();
@@ -231,6 +233,7 @@ class ShipmentTest extends TestCase
         $this->assertDatabaseCount('shipment_events', 1);
     }
 
+    #[Group('security')]
     public function test_webhook_bad_secret_403(): void
     {
         $this->webhook('VTP0001', 501, 'sai')->assertForbidden();
