@@ -10,8 +10,10 @@ use App\Domain\Catalog\ProductVariant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
+#[Group('FR-11')]
 class PersonalizationTest extends TestCase
 {
     use RefreshDatabase;

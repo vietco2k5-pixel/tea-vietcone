@@ -4,9 +4,11 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-01; UC-02 */
+#[Group('FR-01')]
 class LoginTest extends TestCase
 {
     use RefreshDatabase;

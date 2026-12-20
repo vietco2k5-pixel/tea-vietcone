@@ -5,10 +5,12 @@ namespace Tests\Feature\Returns;
 use App\Domain\Order\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Feature\Order\OrderTestHelpers;
 use Tests\TestCase;
 
 /** UC-10, BPM-22: trả hàng trong 3 ngày (PHAN_TICH), quá hạn chỉ khi lỗi của cửa hàng. */
+#[Group('FR-34')]
 class ReturnRequestTest extends TestCase
 {
     use OrderTestHelpers, RefreshDatabase;

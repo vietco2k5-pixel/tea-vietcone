@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** UC-07; PAY-09, PAY-10, PAY-16 — MoMo sandbox (Http::fake, không gọi mạng thật). */
+#[Group('FR-08')]
 class MomoTest extends TestCase
 {
     use PaymentTestHelpers, RefreshDatabase;

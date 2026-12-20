@@ -4,8 +4,10 @@ namespace Tests\Feature\Advisor;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
+#[Group('FR-17')]
 class AdvisorAdminTest extends TestCase
 {
     use RefreshDatabase;

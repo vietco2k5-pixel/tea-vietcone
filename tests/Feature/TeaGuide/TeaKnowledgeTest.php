@@ -7,9 +7,11 @@ use App\Domain\TeaGuide\TeaKnowledge;
 use App\Models\User;
 use Database\Seeders\TeaKnowledgeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-12, AI-09: tư vấn pha và bảo quản chỉ dựa trên kho kiến thức được quản lý. */
+#[Group('FR-12')]
 class TeaKnowledgeTest extends TestCase
 {
     use RefreshDatabase;

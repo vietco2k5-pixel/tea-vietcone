@@ -6,9 +6,11 @@ use App\Domain\Audit\AuditLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-15 (quản lý khách hàng: khóa/mở tài khoản), NFR truy vết. */
+#[Group('FR-15')]
 class CustomerAdminTest extends TestCase
 {
     use RefreshDatabase;

@@ -7,9 +7,11 @@ use App\Domain\Catalog\ProductVariant;
 use App\Domain\Inventory\InventoryService;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-14; UC-19 */
+#[Group('FR-14')]
 class AdminInventoryTest extends TestCase
 {
     use RefreshDatabase;

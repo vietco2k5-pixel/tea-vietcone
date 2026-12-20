@@ -6,9 +6,11 @@ use App\Domain\Order\Enums\OrderStatus;
 use App\Domain\Order\Enums\PaymentStatus;
 use App\Domain\Payment\PaymentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** PAY-06, PAY-10, PAY-15, PAY-16 */
+#[Group('FR-08')]
 class PaymentCoreTest extends TestCase
 {
     use PaymentTestHelpers, RefreshDatabase;

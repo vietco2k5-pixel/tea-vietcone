@@ -9,9 +9,11 @@ use App\Domain\Inventory\StockMovement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-14; BPM-03; quy tắc INV (không bán vượt, không trừ hai lần, không cộng hàng hoàn hai lần) */
+#[Group('FR-14')]
 class InventoryServiceTest extends TestCase
 {
     use RefreshDatabase;

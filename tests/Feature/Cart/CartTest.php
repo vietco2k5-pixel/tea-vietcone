@@ -7,9 +7,11 @@ use App\Domain\Catalog\ProductVariant;
 use App\Domain\Inventory\InventoryService;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-05; INV-02, INV-04 */
+#[Group('FR-06')]
 class CartTest extends TestCase
 {
     use RefreshDatabase;

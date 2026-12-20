@@ -6,9 +6,13 @@ use App\Domain\Inventory\StockMovement;
 use App\Domain\Order\Enums\OrderStatus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** UC-22..UC-24, BPM-11, BPM-18; INV-13, RET-01..RET-09 */
+#[Group('FR-16')]
+#[Group('FR-29')]
+#[Group('FR-34')]
 class AdminOrderFlowTest extends TestCase
 {
     use OrderTestHelpers, RefreshDatabase;

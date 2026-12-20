@@ -6,11 +6,13 @@ use App\Domain\Catalog\ProductVariant;
 use App\Domain\Order\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Smalot\PdfParser\Parser;
 use Tests\Feature\Order\OrderTestHelpers;
 use Tests\TestCase;
 
 /** FR-12, UC-25; PDF-01..PDF-07 */
+#[Group('FR-21')]
 class InvoicePdfTest extends TestCase
 {
     use OrderTestHelpers, RefreshDatabase;

@@ -9,9 +9,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** UC-09, UC-23; CAN-01..CAN-10 */
+#[Group('FR-10')]
+#[Group('FR-16')]
 class CancellationTest extends TestCase
 {
     use OrderTestHelpers, RefreshDatabase;

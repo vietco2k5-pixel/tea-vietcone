@@ -6,8 +6,10 @@ use App\Domain\Advisor\SafetyGuard;
 use App\Domain\Settings\Setting;
 use App\Domain\Shipping\ShippingZone;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
+#[Group('FR-11')]
 class SafetyGuardTest extends TestCase
 {
     use RefreshDatabase;

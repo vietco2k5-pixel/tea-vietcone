@@ -5,8 +5,10 @@ namespace Tests\Feature\Order;
 use App\Domain\Payment\Refund;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
+#[Group('FR-29')]
 class RefundTest extends TestCase
 {
     use OrderTestHelpers, RefreshDatabase;

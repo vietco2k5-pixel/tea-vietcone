@@ -8,8 +8,10 @@ use App\Domain\Order\Order;
 use App\Domain\Order\OrderWorkflow;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
+#[Group('FR-15')]
 class OrderWorkflowTest extends TestCase
 {
     use RefreshDatabase;

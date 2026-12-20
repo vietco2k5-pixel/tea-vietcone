@@ -11,9 +11,11 @@ use App\Domain\Payment\PaymentService;
 use App\Domain\Payment\Refund;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-17 (tổng quan quản trị, đợt 1: catalog, tồn kho, khách hàng). */
+#[Group('FR-17')]
 class DashboardTest extends TestCase
 {
     use RefreshDatabase;

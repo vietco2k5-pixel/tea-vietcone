@@ -8,9 +8,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-30, FR-31; UC-34, UC-35 */
+#[Group('FR-30')]
+#[Group('FR-31')]
 class EmailVerificationTest extends TestCase
 {
     use RefreshDatabase;

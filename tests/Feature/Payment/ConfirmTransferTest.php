@@ -6,9 +6,11 @@ use App\Domain\Order\CancellationService;
 use App\Domain\Order\Enums\OrderStatus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** Quản trị viên xác nhận chuyển khoản VietQR khi thấy tiền trong sao kê, không phải chờ hết 30 phút (PAY-09: người xác nhận, không phải trình duyệt). */
+#[Group('FR-18')]
 class ConfirmTransferTest extends TestCase
 {
     use PaymentTestHelpers, RefreshDatabase;

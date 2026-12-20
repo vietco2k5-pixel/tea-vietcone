@@ -9,8 +9,11 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
+#[Group('FR-11')]
+#[Group('FR-32')]
 class AdvisorApiTest extends TestCase
 {
     use RefreshDatabase;

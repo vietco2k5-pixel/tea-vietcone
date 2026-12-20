@@ -12,10 +12,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Feature\Order\OrderTestHelpers;
 use Tests\TestCase;
 
 /** BPM-21; PAY-11, PAY-12, PAY-13 */
+#[Group('FR-26')]
 class ExpiryTest extends TestCase
 {
     use OrderTestHelpers, PaymentTestHelpers, RefreshDatabase;

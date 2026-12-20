@@ -15,6 +15,8 @@ use PHPUnit\Framework\Attributes\Group;
 use Tests\Feature\Order\OrderTestHelpers;
 use Tests\TestCase;
 
+#[Group('FR-09')]
+#[Group('FR-15')]
 class ShipmentTest extends TestCase
 {
     use OrderTestHelpers;

@@ -6,8 +6,10 @@ use App\Domain\Advisor\Criteria;
 use App\Domain\Advisor\Intent;
 use App\Domain\Advisor\RuleExtractor;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
+#[Group('FR-11')]
 class RuleExtractorTest extends TestCase
 {
     /** @return iterable<string, array{string, ?int, ?string}> */

@@ -8,8 +8,10 @@ use Database\Seeders\ShippingSeeder;
 use Database\Seeders\TeaKnowledgeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
+#[Group('FR-11')]
 class EvaluatorTest extends TestCase
 {
     use RefreshDatabase;
