@@ -10,4 +10,9 @@ php artisan storage:link >/dev/null 2>&1 || true
 if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
   php artisan migrate --force
 fi
+# Nạp dữ liệu mẫu (sản phẩm, khách, đơn, phí ship, kiến thức chè). Các seeder không tạo trùng
+# khi chạy lại, nhưng nên tắt biến này sau lần deploy đầu tiên.
+if [ "${RUN_SEED:-false}" = "true" ]; then
+  php artisan db:seed --force
+fi
 exec frankenphp run --config /etc/frankenphp/Caddyfile
