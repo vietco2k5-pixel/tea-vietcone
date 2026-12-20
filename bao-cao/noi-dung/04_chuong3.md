@@ -338,7 +338,7 @@ Bảng: Bảng truy vết yêu cầu chức năng {#bang:truy-vet widths=1.6,3.8
 | FR-03 | UC-04 | 4 | 02-danh-sach-san-pham | 11 |
 | FR-04 | UC-05 | 3 | 03-chi-tiet-san-pham | 11 |
 | FR-06 | UC-06, UC-07 | 12 | 04-gio-hang, 05-dat-hang | 29 |
-| FR-08 | UC-08, UC-09, UC-10 | 4 | 06-thanh-toan-vietqr | 19 |
+| FR-08 | UC-08, UC-09, UC-10 | 4 | 06-thanh-toan-vietqr | 22 |
 | FR-09 | UC-11 | 4 | 07-don-cua-toi, 07b-chi-tiet-don-khach | 33 |
 | FR-10 | UC-12 | 1 | — | 9 |
 | FR-11 | UC-13, UC-23 | 4 | 11-tro-ly-tu-van, 12-khung-chat-noi | 44 |
@@ -348,11 +348,11 @@ Bảng: Bảng truy vết yêu cầu chức năng {#bang:truy-vet widths=1.6,3.8
 | FR-15 | UC-17, UC-18 | 16 | 23-quan-tri-don-hang, 24-quan-tri-chi-tiet-don, 26-quan-tri-khach-hang | 29 |
 | FR-16 | UC-19 | 15 | 24-quan-tri-chi-tiet-don | 19 |
 | FR-17 | UC-22 | 5 | 20-quan-tri-tong-quan, 27-quan-tri-thong-ke, 29-quan-tri-hoi-thoai-ai | 8 |
-| FR-18 | UC-10, UC-20 | 2 | 06-thanh-toan-vietqr, 25-quan-tri-doi-soat | 15 |
+| FR-18 | UC-10, UC-20 | 2 | 06-thanh-toan-vietqr, 25-quan-tri-doi-soat | 18 |
 | FR-21 | UC-24 | 4 | — | 6 |
 | FR-23 | UC-26 | 2 | — | 5 |
 | FR-25 | UC-31 | 6 | 05-dat-hang, 30-quan-tri-van-chuyen | 9 |
-| FR-26 | UC-32 | 1 | — | 9 |
+| FR-26 | UC-32 | 1 | — | 12 |
 | FR-29 | UC-11, UC-27 | 4 | 07b-chi-tiet-don-khach | 12 |
 | FR-30 | UC-34 | 2 | 09-dang-ky | 7 |
 | FR-31 | UC-35 | 2 | — | 7 |

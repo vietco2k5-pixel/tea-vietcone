@@ -120,7 +120,7 @@ Bảng: Danh mục yêu cầu chức năng {#bang:fr widths=1.6,9.6,2.4,2.4}
 | FR-03 | Lọc theo danh mục, loại chè, giá, khối lượng, bao bì, còn hàng; sắp xếp, kể cả "Phù hợp với bạn" | Khách | 11 |
 | FR-04 | Xem chi tiết sản phẩm; đổi biến thể thì giá và tồn đổi theo | Khách | 11 |
 | FR-06 | Giỏ hàng; đặt hàng, tính phí vận chuyển theo khu vực và miễn phí theo ngưỡng | Khách hàng | 29 |
-| FR-08 | Thanh toán COD, MoMo (sandbox), VietQR; xác minh kết quả thanh toán, chống ghi nhận trùng, chuyển chờ đối soát khi chưa rõ | Khách hàng, hệ thống | 19 |
+| FR-08 | Thanh toán COD, MoMo (sandbox), VietQR; xác minh kết quả thanh toán, chống ghi nhận trùng, chuyển chờ đối soát khi chưa rõ | Khách hàng, hệ thống | 22 |
 | FR-09 | Theo dõi trạng thái đơn, thanh toán, đối soát, giao hàng, hoàn hàng | Khách hàng | 33 |
 | FR-10 | Gửi yêu cầu hủy trước khi đơn được xác nhận | Khách hàng | 9 |
 | FR-11 | Trợ lý AI chọn chè: hiểu nhu cầu tiếng Việt (gõ hoặc nói), gợi ý tối đa 3 sản phẩm còn hàng trong ngân sách, có dự phòng theo luật, chặn câu hỏi ngoài phạm vi | Khách | 44 |
@@ -130,11 +130,11 @@ Bảng: Danh mục yêu cầu chức năng {#bang:fr widths=1.6,9.6,2.4,2.4}
 | FR-15 | Quản lý khách hàng (khóa, mở, thu hồi phiên); xử lý đơn hàng | Quản trị viên | 29 |
 | FR-16 | Xử lý yêu cầu hủy; không xác nhận đơn khi còn yêu cầu hủy chờ | Quản trị viên | 19 |
 | FR-17 | Trang tổng quan và thống kê theo khoảng ngày (doanh thu, danh mục, phương thức, tỷ lệ hủy, trợ lý AI), xuất CSV; xem hội thoại AI | Quản trị viên | 8 |
-| FR-18 | Đối soát VietQR: xác nhận chuyển khoản trước hạn hoặc qua hồ sơ đối soát | Quản trị viên | 15 |
+| FR-18 | Đối soát VietQR: xác nhận chuyển khoản trước hạn hoặc qua hồ sơ đối soát | Quản trị viên | 18 |
 | FR-21 | Phiếu bán hàng PDF, chỉ khi đơn hoàn thành và đã thanh toán | Khách hàng | 6 |
 | FR-23 | Đổi phương thức thanh toán, không gia hạn hạn thanh toán | Khách hàng | 5 |
 | FR-25 | Cấu hình khu vực giao hàng, phí, cho phép COD, ngưỡng miễn phí | Quản trị viên | 9 |
-| FR-26 | Tự kiểm tra đơn trực tuyến hết hạn: hủy hoặc chuyển chờ đối soát | Hệ thống | 9 |
+| FR-26 | Tự kiểm tra đơn trực tuyến hết hạn: hủy hoặc chuyển chờ đối soát | Hệ thống | 12 |
 | FR-29 | Lưu, hiển thị lịch sử xử lý đơn, thanh toán, hủy, hoàn tiền, giao thất bại; nhật ký thao tác quản trị | Hệ thống, quản trị viên | 12 |
 | FR-30 | Xác minh email bằng liên kết có chữ ký, có hạn | Hệ thống | 7 |
 | FR-31 | Gửi lại email xác minh, có giới hạn tần suất | Khách hàng | 7 |
