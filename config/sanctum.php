@@ -18,12 +18,13 @@ return [
     |
     */
 
+    // SPA chạy cùng tên miền với API nên luôn coi tên miền của chính request là stateful,
+    // tránh lỗi "Session store not set on request" khi SANCTUM_STATEFUL_DOMAINS đặt sai.
     'stateful' => explode(',', env('SANCTUM_STATEFUL_DOMAINS', sprintf(
         '%s%s',
         'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
         Sanctum::currentApplicationUrlWithPort(),
-        // Sanctum::currentRequestHost(),
-    ))),
+    )).Sanctum::currentRequestHost()),
 
     /*
     |--------------------------------------------------------------------------

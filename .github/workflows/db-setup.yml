@@ -1,0 +1,53 @@
+name: Khởi tạo CSDL
+# Chạy tay trong tab Actions. Tạo lại toàn bộ bảng trên TiDB Cloud và nạp dữ liệu mẫu.
+# Cần các secret của repo: DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+# (tùy chọn SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD để tạo sẵn tài khoản quản trị).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "fresh = XÓA toàn bộ bảng rồi tạo lại + nạp dữ liệu mẫu; migrate = chỉ chạy migration còn thiếu"
+        type: choice
+        options: [fresh, migrate]
+        default: fresh
+      seed:
+        description: "Nạp dữ liệu mẫu (sản phẩm, khách, đơn...)"
+        type: boolean
+        default: true
+jobs:
+  db:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: production
+      DB_CONNECTION: mysql
+      DB_HOST: ${{ secrets.DB_HOST }}
+      DB_PORT: ${{ secrets.DB_PORT }}
+      DB_DATABASE: ${{ secrets.DB_DATABASE }}
+      DB_USERNAME: ${{ secrets.DB_USERNAME }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      DB_SSL_CA: /etc/ssl/certs/ca-certificates.crt
+      SEED_ADMIN_EMAIL: ${{ secrets.SEED_ADMIN_EMAIL }}
+      SEED_ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: log
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.4', extensions: 'pdo_mysql, intl, zip, gd, bcmath', coverage: none }
+      - run: composer install --no-interaction --prefer-dist --no-dev
+      - run: cp .env.example .env && php artisan key:generate
+      - name: Kiểm tra kết nối
+        run: php artisan db:show
+      - name: Tạo bảng
+        run: |
+          if [ "${{ inputs.mode }}" = "fresh" ]; then
+            php artisan migrate:fresh --force
+          else
+            php artisan migrate --force
+          fi
+      - name: Nạp dữ liệu mẫu
+        if: ${{ inputs.seed }}
+        run: php artisan db:seed --force
+      - run: php artisan migrate:status
