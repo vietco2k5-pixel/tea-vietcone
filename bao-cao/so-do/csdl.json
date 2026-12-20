@@ -1,0 +1,3263 @@
+{
+ "addresses": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "user_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "recipient_name",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "phone",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "province_code",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "province_name",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "ward",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "street",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "is_default",
+    "type": "tinyint(1)",
+    "nullable": false,
+    "default": "'0'",
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "user_id"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "audit_logs": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "actor_id",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "action",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "subject_type",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "subject_id",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "changes",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "ip",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": false,
+    "default": "CURRENT_TIMESTAMP",
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "actor_id"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "set null"
+   }
+  ]
+ },
+ "cache": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "key",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "value",
+    "type": "text",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "expiration",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "key"
+  ],
+  "unique": [],
+  "foreign": []
+ },
+ "cache_locks": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "key",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "owner",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "expiration",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "key"
+  ],
+  "unique": [],
+  "foreign": []
+ },
+ "cart_items": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "user_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "variant_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "quantity",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "variant_id"
+    ],
+    "table": "product_variants",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   },
+   {
+    "columns": [
+     "user_id"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "categories": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "name",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "slug",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "description",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "image_path",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "is_active",
+    "type": "tinyint(1)",
+    "nullable": false,
+    "default": "'1'",
+    "comment": null
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "nullable": false,
+    "default": "'0'",
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [
+   "slug"
+  ],
+  "foreign": []
+ },
+ "chat_messages": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "chat_session_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "role",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "content",
+    "type": "text",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "mode",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "intent",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "criteria",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "suggested_variant_ids",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "knowledge_ids",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "latency_ms",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "guarded",
+    "type": "tinyint(1)",
+    "nullable": false,
+    "default": "'0'",
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "chat_session_id"
+    ],
+    "table": "chat_sessions",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "chat_sessions": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "user_id",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "title",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "criteria",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "last_message_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "user_id"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "contact_messages": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "user_id",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "name",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "email",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "phone",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "message",
+    "type": "text",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "status",
+    "type": "varchar",
+    "nullable": false,
+    "default": "'new'",
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "user_id"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "set null"
+   }
+  ]
+ },
+ "delivery_failures": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "reason",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "decision",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "actor_id",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": false,
+    "default": "CURRENT_TIMESTAMP",
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "actor_id"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "set null"
+   },
+   {
+    "columns": [
+     "order_id"
+    ],
+    "table": "orders",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "failed_jobs": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "uuid",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "connection",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "queue",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "payload",
+    "type": "text",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "exception",
+    "type": "text",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "failed_at",
+    "type": "datetime",
+    "nullable": false,
+    "default": "CURRENT_TIMESTAMP",
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [
+   "uuid"
+  ],
+  "foreign": []
+ },
+ "job_batches": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "name",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "total_jobs",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "pending_jobs",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "failed_jobs",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "failed_job_ids",
+    "type": "text",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "options",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "cancelled_at",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "finished_at",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": []
+ },
+ "jobs": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "queue",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "payload",
+    "type": "text",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "attempts",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "reserved_at",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "available_at",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": []
+ },
+ "migrations": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "migration",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "batch",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": []
+ },
+ "order_cancellation_requests": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "user_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "reason",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "status",
+    "type": "varchar",
+    "nullable": false,
+    "default": "'pending'",
+    "comment": null
+   },
+   {
+    "name": "admin_note",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "processed_by",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "processed_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "processed_by"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "set null"
+   },
+   {
+    "columns": [
+     "user_id"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   },
+   {
+    "columns": [
+     "order_id"
+    ],
+    "table": "orders",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "order_items": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "variant_id",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "sku",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "product_name",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "variant_label",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "unit_price",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "quantity",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "line_total",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "variant_id"
+    ],
+    "table": "product_variants",
+    "references": [
+     "id"
+    ],
+    "on_delete": "set null"
+   },
+   {
+    "columns": [
+     "order_id"
+    ],
+    "table": "orders",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "order_status_histories": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "from_status",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "to_status",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "actor_id",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "note",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": false,
+    "default": "CURRENT_TIMESTAMP",
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "actor_id"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "set null"
+   },
+   {
+    "columns": [
+     "order_id"
+    ],
+    "table": "orders",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "orders": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "order_code",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "user_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "status",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "payment_method",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "payment_status",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "subtotal",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "shipping_fee",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "total_amount",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "shipping_zone_id",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "recipient_name",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "recipient_phone",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "shipping_address",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "province_code",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "note",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "idempotency_key",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "payment_started_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "payment_expires_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "confirmed_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "delivery_completed_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "completed_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "cancelled_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "cancel_reason",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "tracking_code",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [
+   "order_code"
+  ],
+  "foreign": [
+   {
+    "columns": [
+     "shipping_zone_id"
+    ],
+    "table": "shipping_zones",
+    "references": [
+     "id"
+    ],
+    "on_delete": "set null"
+   },
+   {
+    "columns": [
+     "user_id"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "restrict"
+   }
+  ]
+ },
+ "password_reset_tokens": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "email",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "token",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "email"
+  ],
+  "unique": [],
+  "foreign": []
+ },
+ "payment_method_histories": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "from_method",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "to_method",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "actor_id",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": false,
+    "default": "CURRENT_TIMESTAMP",
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "actor_id"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "set null"
+   },
+   {
+    "columns": [
+     "order_id"
+    ],
+    "table": "orders",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "payment_reconciliations": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "payment_id",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "reason",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "status",
+    "type": "varchar",
+    "nullable": false,
+    "default": "'pending'",
+    "comment": null
+   },
+   {
+    "name": "result",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "verified_amount",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "reference_code",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "note",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "processed_by",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "processed_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "processed_by"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "set null"
+   },
+   {
+    "columns": [
+     "payment_id"
+    ],
+    "table": "payments",
+    "references": [
+     "id"
+    ],
+    "on_delete": "set null"
+   },
+   {
+    "columns": [
+     "order_id"
+    ],
+    "table": "orders",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "payments": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "method",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "request_id",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "transaction_code",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "expected_amount",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "received_amount",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "status",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "provider_expires_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "invalidated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "paid_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "verified_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "verified_by",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "pay_url",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "qr_payload",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "raw",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [
+   "request_id"
+  ],
+  "foreign": [
+   {
+    "columns": [
+     "verified_by"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "set null"
+   },
+   {
+    "columns": [
+     "order_id"
+    ],
+    "table": "orders",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "personal_access_tokens": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "tokenable_type",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "tokenable_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "name",
+    "type": "text",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "token",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "abilities",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "last_used_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "expires_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [
+   "token"
+  ],
+  "foreign": []
+ },
+ "product_images": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "product_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "disk",
+    "type": "varchar",
+    "nullable": false,
+    "default": "'static'",
+    "comment": null
+   },
+   {
+    "name": "path",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "alt",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "is_primary",
+    "type": "tinyint(1)",
+    "nullable": false,
+    "default": "'0'",
+    "comment": null
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "nullable": false,
+    "default": "'0'",
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "product_id"
+    ],
+    "table": "products",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "product_variants": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "product_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "sku",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "weight_g",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "packaging",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "price",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "compare_at_price",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "status",
+    "type": "varchar",
+    "nullable": false,
+    "default": "'active'",
+    "comment": null
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "nullable": false,
+    "default": "'0'",
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [
+   "sku"
+  ],
+  "foreign": [
+   {
+    "columns": [
+     "product_id"
+    ],
+    "table": "products",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "product_views": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "user_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "product_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "viewed_at",
+    "type": "datetime",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "product_id"
+    ],
+    "table": "products",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   },
+   {
+    "columns": [
+     "user_id"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "products": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "category_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "name",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "slug",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "name_search",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "tea_type",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "origin",
+    "type": "varchar",
+    "nullable": false,
+    "default": "'Tân Cương, Thái Nguyên'",
+    "comment": null
+   },
+   {
+    "name": "short_description",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "description",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "taste",
+    "type": "varchar",
+    "nullable": false,
+    "default": "'chua_xac_dinh'",
+    "comment": null
+   },
+   {
+    "name": "astringency",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "purposes",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "brewing_guide",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "storage_guide",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "status",
+    "type": "varchar",
+    "nullable": false,
+    "default": "'draft'",
+    "comment": null
+   },
+   {
+    "name": "is_featured",
+    "type": "tinyint(1)",
+    "nullable": false,
+    "default": "'0'",
+    "comment": null
+   },
+   {
+    "name": "sold_count",
+    "type": "integer",
+    "nullable": false,
+    "default": "'0'",
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [
+   "slug"
+  ],
+  "foreign": [
+   {
+    "columns": [
+     "category_id"
+    ],
+    "table": "categories",
+    "references": [
+     "id"
+    ],
+    "on_delete": "restrict"
+   }
+  ]
+ },
+ "refunds": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "payment_id",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "amount",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "status",
+    "type": "varchar",
+    "nullable": false,
+    "default": "'pending'",
+    "comment": null
+   },
+   {
+    "name": "reason",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "processed_by",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "processed_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "note",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "processed_by"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "set null"
+   },
+   {
+    "columns": [
+     "payment_id"
+    ],
+    "table": "payments",
+    "references": [
+     "id"
+    ],
+    "on_delete": "set null"
+   },
+   {
+    "columns": [
+     "order_id"
+    ],
+    "table": "orders",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "return_requests": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "user_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "reason",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "items",
+    "type": "text",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "note",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "status",
+    "type": "varchar",
+    "nullable": false,
+    "default": "'pending'",
+    "comment": null
+   },
+   {
+    "name": "admin_note",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "processed_by",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "processed_by"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "set null"
+   },
+   {
+    "columns": [
+     "user_id"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   },
+   {
+    "columns": [
+     "order_id"
+    ],
+    "table": "orders",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "sessions": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "user_id",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "ip_address",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "user_agent",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "payload",
+    "type": "text",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "last_activity",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": []
+ },
+ "settings": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "key",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "value",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "key"
+  ],
+  "unique": [],
+  "foreign": []
+ },
+ "shipment_events": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "shipment_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "status_code",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "status_name",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "note",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "occurred_at",
+    "type": "datetime",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "payload_hash",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [
+   "payload_hash"
+  ],
+  "foreign": [
+   {
+    "columns": [
+     "shipment_id"
+    ],
+    "table": "shipments",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "shipments": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "carrier",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "tracking_code",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "status_code",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "status_name",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "fee",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "raw",
+    "type": "text",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [
+   "order_id",
+   "tracking_code"
+  ],
+  "foreign": [
+   {
+    "columns": [
+     "order_id"
+    ],
+    "table": "orders",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "shipping_zone_provinces": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "shipping_zone_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "province_code",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [
+   "province_code"
+  ],
+  "foreign": [
+   {
+    "columns": [
+     "shipping_zone_id"
+    ],
+    "table": "shipping_zones",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "shipping_zones": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "name",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "shipping_fee",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "cod_enabled",
+    "type": "tinyint(1)",
+    "nullable": false,
+    "default": "'1'",
+    "comment": null
+   },
+   {
+    "name": "is_active",
+    "type": "tinyint(1)",
+    "nullable": false,
+    "default": "'1'",
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": []
+ },
+ "stock_levels": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "variant_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "on_hand",
+    "type": "integer",
+    "nullable": false,
+    "default": "'0'",
+    "comment": null
+   },
+   {
+    "name": "reserved",
+    "type": "integer",
+    "nullable": false,
+    "default": "'0'",
+    "comment": null
+   },
+   {
+    "name": "low_stock_threshold",
+    "type": "integer",
+    "nullable": false,
+    "default": "'10'",
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [
+   "variant_id"
+  ],
+  "foreign": [
+   {
+    "columns": [
+     "variant_id"
+    ],
+    "table": "product_variants",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "stock_movements": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "variant_id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "type",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "quantity",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "on_hand_after",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "reserved_after",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "reference_type",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "reference_id",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "note",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "actor_id",
+    "type": "integer",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": false,
+    "default": "CURRENT_TIMESTAMP",
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": [
+   {
+    "columns": [
+     "actor_id"
+    ],
+    "table": "users",
+    "references": [
+     "id"
+    ],
+    "on_delete": "set null"
+   },
+   {
+    "columns": [
+     "variant_id"
+    ],
+    "table": "product_variants",
+    "references": [
+     "id"
+    ],
+    "on_delete": "cascade"
+   }
+  ]
+ },
+ "tea_knowledge": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "topic",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "tea_type",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "title",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "content",
+    "type": "text",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "keywords",
+    "type": "varchar",
+    "nullable": false,
+    "default": "''",
+    "comment": null
+   },
+   {
+    "name": "is_active",
+    "type": "tinyint(1)",
+    "nullable": false,
+    "default": "'1'",
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [],
+  "foreign": []
+ },
+ "users": {
+  "comment": null,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "name",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "email",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "phone",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "role",
+    "type": "varchar",
+    "nullable": false,
+    "default": "'customer'",
+    "comment": null
+   },
+   {
+    "name": "status",
+    "type": "varchar",
+    "nullable": false,
+    "default": "'active'",
+    "comment": null
+   },
+   {
+    "name": "locked_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "locked_reason",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "email_verified_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "password",
+    "type": "varchar",
+    "nullable": false,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "remember_token",
+    "type": "varchar",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "created_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   },
+   {
+    "name": "updated_at",
+    "type": "datetime",
+    "nullable": true,
+    "default": null,
+    "comment": null
+   }
+  ],
+  "primary": [
+   "id"
+  ],
+  "unique": [
+   "email"
+  ],
+  "foreign": []
+ }
+}

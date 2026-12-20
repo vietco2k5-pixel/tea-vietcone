@@ -1,0 +1,132 @@
+erDiagram
+  users {
+    integer id PK
+    varchar name
+    varchar email UK
+    varchar phone
+    varchar role
+    varchar status
+    datetime locked_at
+    varchar locked_reason
+    datetime email_verified_at
+    varchar password
+    varchar remember_token
+  }
+  addresses {
+    integer id PK
+    integer user_id FK
+    varchar recipient_name
+    varchar phone
+    varchar province_code
+    varchar province_name
+    varchar ward
+    varchar street
+    tinyint is_default
+  }
+  orders {
+    integer id PK
+    varchar order_code UK
+    integer user_id FK
+    varchar status
+    varchar payment_method
+    varchar payment_status
+    integer subtotal
+    integer shipping_fee
+    integer total_amount
+    integer shipping_zone_id FK
+    varchar recipient_name
+    varchar recipient_phone
+    varchar shipping_address
+    varchar province_code
+    varchar note
+    varchar idempotency_key
+    datetime payment_started_at
+    datetime payment_expires_at
+    datetime confirmed_at
+    datetime delivery_completed_at
+    datetime completed_at
+    datetime cancelled_at
+    varchar cancel_reason
+    varchar tracking_code
+  }
+  order_items {
+    integer id PK
+    integer order_id FK
+    integer variant_id FK
+    varchar sku
+    varchar product_name
+    varchar variant_label
+    integer unit_price
+    integer quantity
+    integer line_total
+  }
+  order_status_histories {
+    integer id PK
+    integer order_id FK
+    varchar from_status
+    varchar to_status
+    integer actor_id FK
+    varchar note
+  }
+  order_cancellation_requests {
+    integer id PK
+    integer order_id FK
+    integer user_id FK
+    varchar reason
+    varchar status
+    varchar admin_note
+    integer processed_by FK
+    datetime processed_at
+  }
+  cart_items {
+    integer id PK
+    integer user_id FK
+    integer variant_id FK
+    integer quantity
+  }
+  delivery_failures {
+    integer id PK
+    integer order_id FK
+    varchar reason
+    varchar decision
+    integer actor_id FK
+  }
+  return_requests {
+    integer id PK
+    integer order_id FK
+    integer user_id FK
+    varchar reason
+    text items
+    varchar note
+    varchar status
+    varchar admin_note
+    integer processed_by FK
+  }
+  shipping_zones {
+    integer id PK
+    varchar name
+    integer shipping_fee
+    tinyint cod_enabled
+    tinyint is_active
+  }
+  shipping_zone_provinces {
+    integer id PK
+    integer shipping_zone_id FK
+    varchar province_code UK
+  }
+  users ||--o{ addresses : "user_id"
+  shipping_zones |o--o{ orders : "shipping_zone_id"
+  users ||--o{ orders : "user_id"
+  orders ||--o{ order_items : "order_id"
+  users |o--o{ order_status_histories : "actor_id"
+  orders ||--o{ order_status_histories : "order_id"
+  users |o--o{ order_cancellation_requests : "processed_by"
+  users ||--o{ order_cancellation_requests : "user_id"
+  orders ||--o{ order_cancellation_requests : "order_id"
+  users ||--o{ cart_items : "user_id"
+  users |o--o{ delivery_failures : "actor_id"
+  orders ||--o{ delivery_failures : "order_id"
+  users |o--o{ return_requests : "processed_by"
+  users ||--o{ return_requests : "user_id"
+  orders ||--o{ return_requests : "order_id"
+  shipping_zones ||--o{ shipping_zone_provinces : "shipping_zone_id"

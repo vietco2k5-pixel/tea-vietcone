@@ -1,0 +1,73 @@
+erDiagram
+  categories {
+    integer id PK
+    varchar name
+    varchar slug UK
+    text description
+    varchar image_path
+    tinyint is_active
+    integer sort_order
+  }
+  products {
+    integer id PK
+    integer category_id FK
+    varchar name
+    varchar slug UK
+    varchar name_search
+    varchar tea_type
+    varchar origin
+    varchar short_description
+    text description
+    varchar taste
+    integer astringency
+    text purposes
+    text brewing_guide
+    text storage_guide
+    varchar status
+    tinyint is_featured
+    integer sold_count
+  }
+  product_variants {
+    integer id PK
+    integer product_id FK
+    varchar sku UK
+    integer weight_g
+    varchar packaging
+    integer price
+    integer compare_at_price
+    varchar status
+    integer sort_order
+  }
+  product_images {
+    integer id PK
+    integer product_id FK
+    varchar disk
+    varchar path
+    varchar alt
+    tinyint is_primary
+    integer sort_order
+  }
+  stock_levels {
+    integer id PK
+    integer variant_id FK,UK
+    integer on_hand
+    integer reserved
+    integer low_stock_threshold
+  }
+  stock_movements {
+    integer id PK
+    integer variant_id FK
+    varchar type
+    integer quantity
+    integer on_hand_after
+    integer reserved_after
+    varchar reference_type
+    integer reference_id
+    varchar note
+    integer actor_id FK
+  }
+  categories ||--o{ products : "category_id"
+  products ||--o{ product_variants : "product_id"
+  products ||--o{ product_images : "product_id"
+  product_variants ||--o{ stock_levels : "variant_id"
+  product_variants ||--o{ stock_movements : "variant_id"

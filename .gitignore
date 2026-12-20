@@ -32,3 +32,6 @@ playwright-report/
 __pycache__/
 *.pyc
 /build/
+bao-cao/build/thu/ket_qua.*
+bao-cao/dist/
+bao-cao/so-do/node_modules/

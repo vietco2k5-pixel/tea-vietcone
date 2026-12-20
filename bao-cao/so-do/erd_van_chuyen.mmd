@@ -1,0 +1,56 @@
+erDiagram
+  orders {
+    integer id PK
+    varchar order_code UK
+    integer user_id FK
+    varchar status
+    varchar payment_method
+    varchar payment_status
+    integer subtotal
+    integer shipping_fee
+    integer total_amount
+    integer shipping_zone_id FK
+    varchar recipient_name
+    varchar recipient_phone
+    varchar shipping_address
+    varchar province_code
+    varchar note
+    varchar idempotency_key
+    datetime payment_started_at
+    datetime payment_expires_at
+    datetime confirmed_at
+    datetime delivery_completed_at
+    datetime completed_at
+    datetime cancelled_at
+    varchar cancel_reason
+    varchar tracking_code
+  }
+  shipments {
+    integer id PK
+    integer order_id FK,UK
+    varchar carrier
+    varchar tracking_code UK
+    varchar status_code
+    varchar status_name
+    integer fee
+    text raw
+  }
+  shipment_events {
+    integer id PK
+    integer shipment_id FK
+    varchar status_code
+    varchar status_name
+    varchar note
+    datetime occurred_at
+    varchar payload_hash UK
+  }
+  shipping_zones {
+    integer id PK
+    varchar name
+    integer shipping_fee
+    tinyint cod_enabled
+    tinyint is_active
+  }
+  shipping_zones |o--o{ orders : "shipping_zone_id"
+  orders ||--o{ shipments : "order_id"
+  shipments ||--o{ shipment_events : "shipment_id"
