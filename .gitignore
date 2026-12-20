@@ -29,3 +29,5 @@ Thumbs.db
 /storage/framework/testing
 test-results/
 playwright-report/
+__pycache__/
+*.pyc

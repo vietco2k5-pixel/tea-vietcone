@@ -47,10 +47,10 @@ Route::get('health', fn () => response()->json([
 
 // Xác thực (FR-01, FR-30, FR-31)
 Route::prefix('auth')->group(function () {
-    Route::post('register', RegisterController::class)->middleware('throttle:10,1');
-    Route::post('login', LoginController::class)->middleware('throttle:20,1');
-    Route::post('password/forgot', [PasswordResetController::class, 'forgot'])->middleware('throttle:5,1');
-    Route::post('password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1');
+    Route::post('register', RegisterController::class)->middleware('throttle:10,1,register');
+    Route::post('login', LoginController::class)->middleware('throttle:20,1,login');
+    Route::post('password/forgot', [PasswordResetController::class, 'forgot'])->middleware('throttle:5,1,forgot');
+    Route::post('password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1,reset');
     Route::get('email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
         ->whereNumber('id')->name('verification.verify');
 
@@ -63,7 +63,7 @@ Route::prefix('auth')->group(function () {
 
 Route::get('provinces', ProvinceController::class);
 Route::get('shipping/quote', ShippingQuoteController::class);
-Route::post('contact', ContactController::class)->middleware('throttle:5,10');
+Route::post('contact', ContactController::class)->middleware('throttle:5,10,contact');
 
 // Tài khoản khách hàng (UC-03)
 Route::middleware(['auth:sanctum', 'active'])->prefix('account')->group(function () {
@@ -77,7 +77,7 @@ Route::middleware(['auth:sanctum', 'active'])->prefix('account')->group(function
 });
 
 // Giỏ hàng (FR-05)
-Route::post('cart/preview', [CartController::class, 'preview'])->middleware('throttle:60,1');
+Route::post('cart/preview', [CartController::class, 'preview'])->middleware('throttle:60,1,cart-preview');
 Route::middleware(['auth:sanctum', 'active'])->prefix('cart')->group(function () {
     Route::get('/', [CartController::class, 'show']);
     Route::put('items/{variant}', [CartController::class, 'update'])->whereNumber('variant');
@@ -90,12 +90,12 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('checkout/preview', [CheckoutController::class, 'preview']);
     Route::get('orders', [OrderController::class, 'index']);
     Route::get('orders/{code}', [OrderController::class, 'show']);
-    Route::get('orders/{code}/invoice.pdf', [OrderController::class, 'invoice'])->middleware('throttle:20,1');
-    Route::post('orders', [OrderController::class, 'store'])->middleware(['verified.json', 'throttle:20,1']);
-    Route::post('orders/{code}/payments', [PaymentController::class, 'start'])->middleware('throttle:20,1');
-    Route::post('orders/{code}/cancel-request', [CancellationController::class, 'store'])->middleware('throttle:10,1');
-    Route::post('orders/{code}/return-request', [ReturnRequestController::class, 'store'])->middleware('throttle:10,1');
-    Route::post('orders/{code}/payment-method', [PaymentController::class, 'changeMethod'])->middleware('throttle:20,1');
+    Route::get('orders/{code}/invoice.pdf', [OrderController::class, 'invoice'])->middleware('throttle:20,1,invoice');
+    Route::post('orders', [OrderController::class, 'store'])->middleware(['verified.json', 'throttle:20,1,orders']);
+    Route::post('orders/{code}/payments', [PaymentController::class, 'start'])->middleware('throttle:20,1,payments');
+    Route::post('orders/{code}/cancel-request', [CancellationController::class, 'store'])->middleware('throttle:10,1,cancel');
+    Route::post('orders/{code}/return-request', [ReturnRequestController::class, 'store'])->middleware('throttle:10,1,return');
+    Route::post('orders/{code}/payment-method', [PaymentController::class, 'changeMethod'])->middleware('throttle:20,1,pay-method');
 });
 
 // Catalog công khai (FR-02, FR-03, FR-04)

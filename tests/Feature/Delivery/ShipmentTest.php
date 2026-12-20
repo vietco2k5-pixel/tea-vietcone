@@ -179,6 +179,48 @@ class ShipmentTest extends TestCase
         $this->assertDatabaseHas('delivery_failures', ['order_id' => $o->id, 'decision' => 'redeliver']);
     }
 
+    public function test_webhook_rejects_non_scalar_fields(): void
+    {
+        $this->postJson('/webhooks/viettelpost', ['DATA' => ['ORDER_NUMBER' => 'VTP0001', 'ORDER_STATUS' => 501], 'TOKEN' => ['bi-mat-webhook']])->assertForbidden();
+        $this->postJson('/webhooks/viettelpost', ['DATA' => ['ORDER_NUMBER' => ['VTP0001'], 'ORDER_STATUS' => 501], 'TOKEN' => 'bi-mat-webhook'])->assertUnprocessable();
+        $this->postJson('/webhooks/viettelpost', ['DATA' => 'chuoi', 'TOKEN' => 'bi-mat-webhook'])->assertUnprocessable();
+    }
+
+    public function test_resend_without_date_recorded_once(): void
+    {
+        $this->fakeVtp();
+        $o = $this->processingOrder('cod');
+        $this->ship($o)->assertOk();
+        $payload = ['DATA' => ['ORDER_NUMBER' => 'VTP0001', 'ORDER_STATUS' => 200, 'STATUS_NAME' => 'Nhận hàng'], 'TOKEN' => 'bi-mat-webhook'];
+        $this->postJson('/webhooks/viettelpost', $payload)->assertOk();
+        $this->travel(5)->minutes();
+        $this->postJson('/webhooks/viettelpost', $payload)->assertOk();
+        $this->assertDatabaseCount('shipment_events', 1);
+    }
+
+    public function test_late_event_does_not_rewind_status(): void
+    {
+        $this->fakeVtp();
+        $o = $this->processingOrder('cod');
+        $this->ship($o)->assertOk();
+        $this->webhook('VTP0001', 501, date: '20/12/2026 10:00:00')->assertOk();
+        $this->webhook('VTP0001', 500, date: '20/12/2026 09:00:00')->assertOk();
+        $this->assertDatabaseCount('shipment_events', 2);
+        $this->assertSame('501', (string) $o->fresh()->shipment->status_code);
+    }
+
+    public function test_handover_holds_lock(): void
+    {
+        $this->fakeVtp();
+        $o = $this->processingOrder('cod');
+        $lock = Cache::lock("handover:{$o->id}", 30);
+        $this->assertTrue($lock->get());
+        $this->ship($o)->assertStatus(409)->assertJsonPath('message', 'Đơn đang được bàn giao, thử lại sau.');
+        Http::assertNotSent(fn (Request $r) => str_contains($r->url(), 'createOrder'));
+        $lock->release();
+        $this->ship($o)->assertOk();
+    }
+
     public function test_duplicate_webhook_recorded_once(): void
     {
         $this->fakeVtp();

@@ -48,6 +48,19 @@ class ConfirmTransferTest extends TestCase
         $this->assertDatabaseHas('payment_reconciliations', ['order_id' => $o->id, 'reason' => 'amount_mismatch']);
     }
 
+    public function test_duplicate_reference_is_422(): void
+    {
+        [$o, $admin] = $this->issued();
+        $this->actingAs($admin)->postJson("/api/v1/admin/orders/{$o->order_code}/confirm-transfer", [
+            'amount' => $o->total_amount, 'reference_code' => 'FT-TRUNG-01', 'note' => 'Sao kê',
+        ])->assertOk();
+        [$o2] = $this->issued();
+        $this->actingAs($admin)->postJson("/api/v1/admin/orders/{$o2->order_code}/confirm-transfer", [
+            'amount' => $o2->total_amount, 'reference_code' => 'FT-TRUNG-01', 'note' => 'Sao kê',
+        ])->assertUnprocessable()->assertJsonPath('message', 'Mã tham chiếu đã được dùng cho giao dịch khác.');
+        $this->assertNotSame('paid', $o2->fresh()->payment_status->value);
+    }
+
     public function test_confirm_transfer_needs_reference_and_note(): void
     {
         [$o, $admin] = $this->issued();

@@ -13,6 +13,7 @@ use App\Domain\Payment\Gateways\MomoGateway;
 use App\Domain\Payment\Gateways\VietQr;
 use App\Domain\Shipping\ShippingZone;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /** Lõi thanh toán (BPM-08, BPM-09, BPM-16, BPM-21): ghi nhận kết quả, khởi tạo giao dịch, đổi phương thức. */
@@ -80,7 +81,7 @@ class PaymentService
         if (! in_array($o->status, [OrderStatus::PendingPayment, OrderStatus::Cancelled], true) || $o->payment_method !== PaymentMethod::VietQr || ! $payment) {
             throw new OrderActionRefused('Chỉ xác nhận được đơn VietQR đã phát mã và đang chờ thanh toán. Đơn đã hết hạn thì xử lý ở trang Đối soát.', 'transfer_not_confirmable');
         }
-        $this->recordSuccess($payment, $amount, $reference, ['confirmed_by_admin' => true, 'note' => $note], $admin);
+        $this->uniqueReference(fn () => $this->recordSuccess($payment, $amount, $reference, ['confirmed_by_admin' => true, 'note' => $note], $admin));
 
         return $payment->fresh();
     }
@@ -201,6 +202,28 @@ class PaymentService
      * paid: ghi nhận đã thu; unpaid: hủy đơn, trả hàng; refund: tạo yêu cầu hoàn tiền.
      */
     public function resolveReconciliation(Reconciliation $r, string $result, ?int $amount, ?string $reference, string $note, User $admin): Reconciliation
+    {
+        return $this->uniqueReference(fn () => $this->resolveReconciliationNow($r, $result, $amount, $reference, $note, $admin));
+    }
+
+    /**
+     * Mã giao dịch ngân hàng là duy nhất theo phương thức: mã đã dùng cho giao dịch khác trả 422 thay vì lỗi 500.
+     *
+     * @template T
+     *
+     * @param  callable():T  $fn
+     * @return T
+     */
+    private function uniqueReference(callable $fn): mixed
+    {
+        try {
+            return $fn();
+        } catch (UniqueConstraintViolationException) {
+            throw new OrderActionRefused('Mã tham chiếu đã được dùng cho giao dịch khác.', 'reference_taken');
+        }
+    }
+
+    private function resolveReconciliationNow(Reconciliation $r, string $result, ?int $amount, ?string $reference, string $note, User $admin): Reconciliation
     {
         return DB::transaction(function () use ($r, $result, $amount, $reference, $note, $admin) {
             /** @var Reconciliation $rec */

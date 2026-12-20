@@ -100,6 +100,13 @@ class LlmLayerTest extends TestCase
         Http::assertSent(fn (Request $r) => ! str_contains($r->body(), '0912345678') && ! str_contains($r->body(), 'a@b.vn') && ! str_contains($r->body(), '912345678'));
     }
 
+    public function test_scrubber_masks_phone_without_leading_zero(): void
+    {
+        $out = PiiScrubber::scrub('sđt 912345678 nhé, chè 200 nghìn');
+        $this->assertStringNotContainsString('912345678', $out);
+        $this->assertStringContainsString('200 nghìn', $out);
+    }
+
     public function test_reply_with_unknown_price_is_replaced(): void
     {
         Http::fake([self::URL => Http::sequence()
