@@ -1,0 +1,63 @@
+erDiagram
+  users {
+    integer id PK
+    varchar name
+    varchar email UK
+    varchar phone
+    varchar role
+    varchar status
+    datetime locked_at
+    varchar locked_reason
+    datetime email_verified_at
+    varchar password
+    varchar remember_token
+  }
+  chat_sessions {
+    integer id PK
+    integer user_id FK
+    varchar title
+    text criteria
+    datetime last_message_at
+  }
+  chat_messages {
+    integer id PK
+    integer chat_session_id FK
+    varchar role
+    text content
+    varchar mode
+    varchar intent
+    text criteria
+    text suggested_variant_ids
+    text knowledge_ids
+    integer latency_ms
+    tinyint guarded
+  }
+  tea_knowledge {
+    integer id PK
+    varchar topic
+    varchar tea_type
+    varchar title
+    text content
+    varchar keywords
+    tinyint is_active
+  }
+  product_views {
+    integer id PK
+    integer user_id FK
+    integer product_id FK
+    datetime viewed_at
+  }
+  product_variants {
+    integer id PK
+    integer product_id FK
+    varchar sku UK
+    integer weight_g
+    varchar packaging
+    integer price
+    integer compare_at_price
+    varchar status
+    integer sort_order
+  }
+  users |o--o{ chat_sessions : "user_id"
+  chat_sessions ||--o{ chat_messages : "chat_session_id"
+  users ||--o{ product_views : "user_id"

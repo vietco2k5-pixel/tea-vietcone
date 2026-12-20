@@ -9,9 +9,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** UC-07; PAY-09, PAY-10, PAY-16 — MoMo sandbox (Http::fake, không gọi mạng thật). */
+#[Group('FR-08')]
 class MomoTest extends TestCase
 {
     use PaymentTestHelpers, RefreshDatabase;
@@ -87,6 +89,16 @@ class MomoTest extends TestCase
         $this->assertSame(OrderStatus::PendingConfirmation, $o->status);
         $this->assertSame(PaymentStatus::Paid, $o->payment_status);
         $this->assertSame(1, $o->histories()->where('to_status', 'pending_confirmation')->count());
+    }
+
+    #[Group('security')]
+    public function test_momo_ipn_rejects_non_scalar_fields(): void
+    {
+        foreach (['orderId', 'amount', 'resultCode', 'transId'] as $field) {
+            $b = $this->ipn('DH-KHONGCO-1', 100000);
+            $b[$field] = ['x'];
+            $this->postJson('/payments/momo/ipn', $b)->assertStatus(400);
+        }
     }
 
     public function test_ipn_with_bad_signature_is_rejected(): void

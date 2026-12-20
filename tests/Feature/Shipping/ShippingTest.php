@@ -8,9 +8,12 @@ use App\Domain\Shipping\UnsupportedShippingArea;
 use App\Models\User;
 use Database\Seeders\ShippingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-25, SHP-01..11 (BPM-20). */
+#[Group('FR-06')]
+#[Group('FR-25')]
 class ShippingTest extends TestCase
 {
     use RefreshDatabase;

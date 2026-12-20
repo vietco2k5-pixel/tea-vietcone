@@ -73,9 +73,20 @@ export const useAdvisorStore = defineStore('advisor', () => {
     messages.value.push({ id: uid(), role: 'user', content: message, products: [] });
     sending.value = true;
     try {
-      const body: Record<string, unknown> = { message };
-      if (sessionId.value) body.session_id = sessionId.value;
-      const r = (await api.post<ReplyBody>('/advisor/messages', body)).data;
+      const post = () => {
+        const body: Record<string, unknown> = { message };
+        if (sessionId.value) body.session_id = sessionId.value;
+        return api.post<ReplyBody>('/advisor/messages', body);
+      };
+      let r: ReplyBody['data'];
+      try {
+        r = (await post()).data;
+      } catch (e) {
+        // Hội thoại đã bị xóa ở tab khác: bắt đầu hội thoại mới và gửi lại đúng một lần.
+        if (!(e instanceof ApiError && e.status === 404 && sessionId.value)) throw e;
+        sessionId.value = null;
+        r = (await post()).data;
+      }
       messages.value.push({ id: uid(), role: 'assistant', content: r.reply, mode: r.mode, products: r.products, knowledge: r.knowledge });
       if (r.session_id && r.session_id !== sessionId.value) {
         sessionId.value = r.session_id;

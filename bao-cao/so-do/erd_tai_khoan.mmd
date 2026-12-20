@@ -1,0 +1,48 @@
+erDiagram
+  users {
+    integer id PK
+    varchar name
+    varchar email UK
+    varchar phone
+    varchar role
+    varchar status
+    datetime locked_at
+    varchar locked_reason
+    datetime email_verified_at
+    varchar password
+    varchar remember_token
+  }
+  addresses {
+    integer id PK
+    integer user_id FK
+    varchar recipient_name
+    varchar phone
+    varchar province_code
+    varchar province_name
+    varchar ward
+    varchar street
+    tinyint is_default
+  }
+  sessions {
+    varchar id PK
+    integer user_id
+    varchar ip_address
+    text user_agent
+    text payload
+    integer last_activity
+  }
+  password_reset_tokens {
+    varchar email PK
+    varchar token
+  }
+  audit_logs {
+    integer id PK
+    integer actor_id FK
+    varchar action
+    varchar subject_type
+    integer subject_id
+    text changes
+    varchar ip
+  }
+  users ||--o{ addresses : "user_id"
+  users |o--o{ audit_logs : "actor_id"

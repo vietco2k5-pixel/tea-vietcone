@@ -3,6 +3,7 @@
 namespace App\Http\Api\V1\Admin;
 
 use App\Domain\Reports\SalesReport;
+use App\Support\CsvCell;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class ReportController
         return response()->streamDownload(function () use ($data) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            $row = fn (array $cells) => fputcsv($out, $cells, escape: '');
+            $row = fn (array $cells) => fputcsv($out, array_map(CsvCell::safe(...), $cells), escape: '');
             $row(["Báo cáo từ {$data['from']} đến {$data['to']}"]);
             $row(['Tổng doanh thu (đ)', $data['total_revenue']]);
             $row(['Số đơn hoàn thành', $data['completed_orders']]);

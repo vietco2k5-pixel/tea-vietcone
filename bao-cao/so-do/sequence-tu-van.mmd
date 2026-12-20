@@ -1,0 +1,24 @@
+sequenceDiagram
+  autonumber
+  actor K as Khách
+  participant S as SPA (khung chat)
+  participant A as AdvisorController
+  participant V as AdvisorService
+  participant L as OrcaRouter
+  participant M as ProductMatcher
+  participant D as CSDL
+  K->>S: Nhập câu hỏi (gõ hoặc nói)
+  S->>A: POST /api/v1/advisor/messages
+  A->>V: respond(text, tiêu chí trước, người dùng)
+  V->>V: SafetyGuard: chặn câu hỏi riêng tư, chữa bệnh, đổi giá
+  V->>L: Trích tiêu chí JSON (đã che dữ liệu cá nhân)
+  alt LLM lỗi hoặc quá thời gian
+    V->>V: RuleExtractor trích tiêu chí theo luật
+  end
+  V->>M: Lọc và chấm điểm theo tiêu chí
+  M->>D: Biến thể đang bán, còn hàng, trong ngân sách
+  M-->>V: Tối đa 3 sản phẩm
+  V->>L: Viết lời tư vấn từ danh sách đã chọn
+  V->>V: OutputGuard: SKU, giá lạ thì dùng lời dựng sẵn
+  A->>D: Lưu chat_messages (khách đăng nhập)
+  A-->>S: Lời tư vấn, thẻ sản phẩm, chế độ (llm hoặc rules)

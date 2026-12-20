@@ -1,0 +1,6 @@
+{
+  "theme": "neutral",
+  "themeVariables": {"fontFamily": "Arial", "fontSize": "15px"},
+  "er": {"layoutDirection": "TB"},
+  "flowchart": {"htmlLabels": true, "curve": "basis"}
+}

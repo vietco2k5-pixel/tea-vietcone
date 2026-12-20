@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph KH["Trình duyệt"]
+    SPA["SPA Vue 3<br/>Pinia, Vue Router, Tailwind 4"]
+  end
+  subgraph VC["Vercel Container Runtime"]
+    FP["FrankenPHP<br/>(PHP 8.4)"]
+    subgraph LV["Ứng dụng Laravel 13"]
+      MW["Middleware<br/>Sanctum, CSRF, throttle,<br/>vai trò, tài khoản hoạt động"]
+      API["Controller API /api/v1<br/>Form Request, Resource"]
+      DM["Tầng nghiệp vụ app/Domain<br/>Order, Payment, Inventory,<br/>Delivery, Advisor, Catalog"]
+    end
+  end
+  DB[("TiDB Cloud<br/>(giao thức MySQL)")]
+  LLM["OrcaRouter<br/>(LLM, tương thích OpenAI)"]
+  MOMO["MoMo sandbox"]
+  QR["VietQR<br/>(ảnh mã QR)"]
+  VTP["Viettel Post<br/>Dev/Test"]
+  SMTP["Máy chủ email SMTP"]
+  SPA -- "HTTPS, JSON, cookie phiên" --> FP --> MW --> API --> DM
+  DM --> DB
+  DM -- "trích tiêu chí, viết lời tư vấn" --> LLM
+  DM -- "tạo giao dịch, truy vấn" --> MOMO
+  MOMO -- "IPN có chữ ký HMAC" --> FP
+  SPA -- "tải ảnh QR" --> QR
+  DM -- "tạo vận đơn" --> VTP
+  VTP -- "webhook trạng thái" --> FP
+  DM --> SMTP

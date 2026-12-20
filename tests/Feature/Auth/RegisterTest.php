@@ -6,9 +6,11 @@ use App\Models\User;
 use App\Notifications\VerifyEmailVi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-01, FR-30; UC-01 */
+#[Group('FR-01')]
 class RegisterTest extends TestCase
 {
     use RefreshDatabase;

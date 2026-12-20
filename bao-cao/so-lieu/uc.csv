@@ -1,0 +1,38 @@
+uc,ten,tac_nhan,fr,trang_thai
+UC-01,Đăng ký tài khoản,Khách vãng lai,FR-01,Đã triển khai
+UC-02,Đăng nhập,Khách vãng lai,FR-01,Đã triển khai
+UC-03,Quản lý thông tin cá nhân,Khách hàng,FR-01,Đã triển khai
+UC-04,"Xem, tìm kiếm và lọc sản phẩm",Khách vãng lai,FR-02 FR-03,Đã triển khai
+UC-05,Xem chi tiết và chọn biến thể,Khách vãng lai,FR-04,Đã triển khai
+UC-06,Quản lý giỏ hàng,Khách hàng,FR-06,Đã triển khai
+UC-07,Đặt hàng,Khách hàng,FR-06,Đã triển khai
+UC-08,Thanh toán COD,Khách hàng,FR-08,Đã triển khai
+UC-09,Thanh toán MoMo,"Khách hàng, MoMo",FR-08,Đã triển khai (sandbox)
+UC-10,Thanh toán VietQR,Khách hàng,FR-08 FR-18,Đã triển khai
+UC-11,Xem lịch sử và theo dõi đơn hàng,Khách hàng,FR-09 FR-29,Đã triển khai
+UC-12,Gửi yêu cầu hủy đơn,Khách hàng,FR-10,Đã triển khai
+UC-13,AI tư vấn và gợi ý sản phẩm,"Khách vãng lai, OrcaRouter",FR-11,Đã triển khai
+UC-14,AI tư vấn cách pha và bảo quản,"Khách vãng lai, OrcaRouter",FR-12,Đã triển khai
+UC-15,"Quản lý danh mục, sản phẩm và biến thể",Quản trị viên,FR-13,Đã triển khai
+UC-16,Quản lý giá bán và tồn kho,Quản trị viên,FR-14,Đã triển khai
+UC-17,Quản lý khách hàng,Quản trị viên,FR-15,Đã triển khai
+UC-18,Xác nhận và xử lý đơn hàng,Quản trị viên,FR-15 FR-34,Đã triển khai
+UC-19,Xử lý yêu cầu hủy đơn,Quản trị viên,FR-16,Đã triển khai
+UC-20,Kiểm tra và xác nhận thanh toán,Quản trị viên,FR-18,Đã triển khai
+UC-21,Quản lý dữ liệu kiến thức AI,Quản trị viên,FR-12,Đã triển khai
+UC-22,Thống kê bán hàng,Quản trị viên,FR-17,Đã triển khai
+UC-23,Nhập yêu cầu bằng giọng nói,Khách vãng lai,FR-11,Đã triển khai
+UC-24,Xuất phiếu bán hàng PDF,Khách hàng,FR-21,Đã triển khai
+UC-25,Quản lý vận chuyển Viettel Post,"Quản trị viên, Viettel Post",FR-34,Đã triển khai (Dev/Test hoặc mô phỏng)
+UC-26,Thay đổi phương thức thanh toán,Khách hàng,FR-23,Đã triển khai
+UC-27,Xử lý hoàn tiền,Quản trị viên,FR-29,Đã triển khai
+UC-28,Đăng xuất,Khách hàng,FR-01,Đã triển khai
+UC-29,Quên và đặt lại mật khẩu,Khách vãng lai,FR-01,Đã triển khai
+UC-30,Quản lý địa chỉ nhận hàng,Khách hàng,FR-01,Đã triển khai
+UC-31,Quản lý chính sách vận chuyển,Quản trị viên,FR-25,Đã triển khai
+UC-32,Xử lý đơn hết hạn thanh toán,"Hệ thống, Quản trị viên",FR-26,Đã triển khai
+UC-33,Xử lý giao hàng thất bại và hoàn hàng,Quản trị viên,FR-34,Đã triển khai
+UC-34,Xác minh địa chỉ email,Khách hàng,FR-30,Đã triển khai
+UC-35,Gửi lại email xác minh,Khách hàng,FR-31,Đã triển khai
+UC-36,Xem và quản lý lịch sử hội thoại AI,Khách hàng,FR-32,Đã triển khai
+UC-37,Xử lý đơn hàng chờ đối soát thanh toán,Quản trị viên,FR-33,Đã triển khai

@@ -62,6 +62,9 @@ class MomoGateway
         }
         $data = ['accessKey' => config('momo.access_key')];
         foreach ($fields as $f) {
+            if (isset($body[$f]) && ! is_scalar($body[$f])) {
+                return false;
+            }
             $data[$f] = $body[$f] ?? '';
         }
 

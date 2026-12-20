@@ -9,9 +9,11 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-13; UC-15, UC-16 */
+#[Group('FR-13')]
 class AdminCatalogTest extends TestCase
 {
     use RefreshDatabase;

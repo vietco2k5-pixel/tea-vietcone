@@ -7,9 +7,12 @@ use App\Domain\Shipping\ShippingZone;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-06, UC-06; INV-03, SHP-09, PAY-03 */
+#[Group('FR-06')]
+#[Group('FR-09')]
 class PlaceOrderTest extends TestCase
 {
     use OrderTestHelpers, RefreshDatabase;

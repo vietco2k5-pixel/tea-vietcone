@@ -5,9 +5,11 @@ namespace Tests\Feature\Account;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-01; UC-03 */
+#[Group('FR-01')]
 class ProfileTest extends TestCase
 {
     use RefreshDatabase;

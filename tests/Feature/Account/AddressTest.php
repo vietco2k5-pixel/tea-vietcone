@@ -5,9 +5,11 @@ namespace Tests\Feature\Account;
 use App\Domain\Account\Address;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-01; UC-03 (sổ địa chỉ) */
+#[Group('FR-01')]
 class AddressTest extends TestCase
 {
     use RefreshDatabase;

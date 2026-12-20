@@ -13,12 +13,20 @@ class ViettelPostWebhookController
     public function __invoke(Request $request, ShipmentService $shipments): JsonResponse
     {
         $secret = (string) config('viettelpost.webhook_secret');
-        $token = (string) $request->input('TOKEN', '');
-        if ($secret === '' || ! hash_equals($secret, $token)) {
+        $token = $request->input('TOKEN', '');
+        if ($secret === '' || ! is_string($token) || ! hash_equals($secret, $token)) {
             return response()->json(['message' => 'Sai mã xác thực.'], 403);
         }
 
-        $data = (array) $request->input('DATA', []);
+        $data = $request->input('DATA', []);
+        if (! is_array($data)) {
+            return response()->json(['message' => 'DATA không hợp lệ.'], 422);
+        }
+        foreach (['ORDER_NUMBER', 'ORDER_STATUS', 'STATUS_NAME', 'NOTE', 'ORDER_STATUSDATE'] as $field) {
+            if (isset($data[$field]) && ! is_scalar($data[$field])) {
+                return response()->json(['message' => "Trường {$field} không hợp lệ."], 422);
+            }
+        }
         $tracking = trim((string) ($data['ORDER_NUMBER'] ?? ''));
         $status = trim((string) ($data['ORDER_STATUS'] ?? ''));
         if ($tracking === '' || $status === '') {
@@ -32,6 +40,7 @@ class ViettelPostWebhookController
             isset($data['NOTE']) ? (string) $data['NOTE'] : null,
             $this->parseDate((string) ($data['ORDER_STATUSDATE'] ?? '')),
             $data,
+            (string) ($data['ORDER_STATUSDATE'] ?? ''),
         );
 
         return response()->json(['status' => 200, 'error' => false, 'message' => 'OK']);

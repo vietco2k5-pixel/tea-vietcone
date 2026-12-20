@@ -15,6 +15,9 @@ class PiiScrubber
         // Số điện thoại VN: 0xxxxxxxxx hoặc +84xxxxxxxxx, có thể chia nhóm.
         $text = preg_replace('/(?<![\d+])(?:\+?84|0)(?:[ .\-]?\d){9}(?!\d)/', self::MASK, $text);
 
+        // Số di động thiếu số 0 đầu: 9 chữ số bắt đầu bằng 3, 5, 7, 8, 9.
+        $text = preg_replace('/(?<![\d.,])[35789]\d{8}(?![\d.,]?\d)/', self::MASK, $text);
+
         return $text;
     }
 }

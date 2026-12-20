@@ -3,8 +3,10 @@
 namespace Tests\Feature\Payment;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
+#[Group('FR-08')]
 class VietQrTest extends TestCase
 {
     use PaymentTestHelpers, RefreshDatabase;

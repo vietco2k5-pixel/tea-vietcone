@@ -7,8 +7,10 @@ use App\Notifications\OrderPlacedVi;
 use App\Notifications\OrderStatusChangedVi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
+#[Group('FR-09')]
 class OrderMailTest extends TestCase
 {
     use OrderTestHelpers, RefreshDatabase;

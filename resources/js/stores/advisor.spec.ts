@@ -44,6 +44,27 @@ describe('advisor store', () => {
     expect(JSON.parse(String(call?.[1]?.body))).toEqual({ message: 'chè móc câu dưới 100 nghìn' });
   });
 
+  it('khi gửi vào hội thoại đã bị xóa (404) thì mở hội thoại mới và gửi lại', async () => {
+    const bodies: Record<string, unknown>[] = [];
+    mockFetch((url, init) => {
+      if (url.endsWith('/advisor/messages')) {
+        const b = JSON.parse(String(init?.body ?? '{}'));
+        bodies.push(b);
+        if (b.session_id) return json({ message: 'Không tìm thấy.' }, 404);
+        return json(reply);
+      }
+      return json({ data: [] });
+    });
+    const s = useAdvisorStore();
+    s.sessionId = 77;
+    await s.send('chè dưới 100 nghìn');
+    expect(bodies).toHaveLength(2);
+    expect(bodies[0].session_id).toBe(77);
+    expect(bodies[1].session_id).toBeUndefined();
+    expect(s.messages.at(-1)?.content).toBe('Mình gợi ý 1 lựa chọn.');
+    expect(s.messages.filter((m) => m.role === 'user')).toHaveLength(1);
+  });
+
   it('lỗi mạng hiện "Trợ lý đang bận, thử lại sau"', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) =>
       String(input).includes('csrf-cookie') ? Promise.resolve(new Response(null, { status: 204 })) : Promise.reject(new TypeError('Failed to fetch')),

@@ -10,6 +10,7 @@ use App\Domain\Order\OrderFulfillment;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 /** Bàn giao vận chuyển (tạo vận đơn) và nhận trạng thái từ hãng (BPM-12). */
@@ -33,6 +34,19 @@ class ShipmentService
             throw new InvalidOrderTransition($o->status, OrderStatus::Shipping);
         }
 
+        $lock = Cache::lock("handover:{$o->id}", 30);
+        if (! $lock->get()) {
+            throw new OrderActionRefused('Đơn đang được bàn giao, thử lại sau.', 'handover_in_progress', 409);
+        }
+        try {
+            return $this->handoverLocked($o, $admin, $manualCode);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function handoverLocked(Order $o, User $admin, ?string $manualCode): Order
+    {
         $shipment = Shipment::query()->where('order_id', $o->id)->first();
         if (! $shipment) {
             if ($manualCode !== null && $manualCode !== '') {
@@ -58,7 +72,10 @@ class ShipmentService
     }
 
     /** Ghi một sự kiện hành trình (mỗi nội dung đúng một lần) và cập nhật đơn nếu mã trạng thái có ý nghĩa với đơn. */
-    public function applyEvent(string $trackingCode, string $statusCode, ?string $statusName, ?string $note, CarbonInterface $at, array $raw = []): ?Shipment
+    /**
+     * @param  string|null  $rawDate  chuỗi ngày hãng gửi; dùng để nhận ra lần gửi lại khi ngày không đọc được (khi đó $at là thời điểm nhận).
+     */
+    public function applyEvent(string $trackingCode, string $statusCode, ?string $statusName, ?string $note, CarbonInterface $at, array $raw = [], ?string $rawDate = null): ?Shipment
     {
         $shipment = Shipment::query()->where('tracking_code', $trackingCode)->first();
         if (! $shipment) {
@@ -66,7 +83,7 @@ class ShipmentService
 
             return null;
         }
-        $hash = hash('sha256', implode('|', [$trackingCode, $statusCode, $at->format('Y-m-d H:i:s'), (string) $note]));
+        $hash = hash('sha256', implode('|', [$trackingCode, $statusCode, $rawDate ?? $at->format('Y-m-d H:i:s'), (string) $note]));
         try {
             ShipmentEvent::query()->create([
                 'shipment_id' => $shipment->id, 'status_code' => $statusCode, 'status_name' => $statusName,
@@ -74,6 +91,11 @@ class ShipmentService
             ]);
         } catch (UniqueConstraintViolationException) {
             return $shipment; // Hãng gửi lại cùng sự kiện: bỏ qua.
+        }
+        // Sự kiện đến muộn (thời điểm cũ hơn sự kiện đã có) chỉ được ghi vào hành trình, không kéo lùi trạng thái hiện tại.
+        $newer = ShipmentEvent::query()->where('shipment_id', $shipment->id)->where('payload_hash', '!=', $hash)->where('occurred_at', '>', $at)->exists();
+        if ($newer) {
+            return $shipment->fresh();
         }
         $shipment->update(['status_code' => $statusCode, 'status_name' => $statusName]);
 

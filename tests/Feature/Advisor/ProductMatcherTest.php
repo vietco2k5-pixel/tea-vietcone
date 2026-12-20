@@ -8,8 +8,10 @@ use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductVariant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
+#[Group('FR-11')]
 class ProductMatcherTest extends TestCase
 {
     use RefreshDatabase;

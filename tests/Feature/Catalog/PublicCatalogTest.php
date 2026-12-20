@@ -7,9 +7,13 @@ use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductVariant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-02, FR-03, FR-04; UC-04, UC-05 */
+#[Group('FR-02')]
+#[Group('FR-03')]
+#[Group('FR-04')]
 class PublicCatalogTest extends TestCase
 {
     use RefreshDatabase;

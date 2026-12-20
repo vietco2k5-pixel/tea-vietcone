@@ -6,9 +6,11 @@ use App\Domain\Order\CancellationService;
 use App\Domain\Order\Enums\OrderStatus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** Quản trị viên xác nhận chuyển khoản VietQR khi thấy tiền trong sao kê, không phải chờ hết 30 phút (PAY-09: người xác nhận, không phải trình duyệt). */
+#[Group('FR-18')]
 class ConfirmTransferTest extends TestCase
 {
     use PaymentTestHelpers, RefreshDatabase;
@@ -46,6 +48,19 @@ class ConfirmTransferTest extends TestCase
             'amount' => $o->total_amount - 5000, 'reference_code' => 'FT2612240003', 'note' => 'Khách chuyển thiếu',
         ])->assertOk()->assertJsonPath('data.status', 'pending_verification');
         $this->assertDatabaseHas('payment_reconciliations', ['order_id' => $o->id, 'reason' => 'amount_mismatch']);
+    }
+
+    public function test_duplicate_reference_is_422(): void
+    {
+        [$o, $admin] = $this->issued();
+        $this->actingAs($admin)->postJson("/api/v1/admin/orders/{$o->order_code}/confirm-transfer", [
+            'amount' => $o->total_amount, 'reference_code' => 'FT-TRUNG-01', 'note' => 'Sao kê',
+        ])->assertOk();
+        [$o2] = $this->issued();
+        $this->actingAs($admin)->postJson("/api/v1/admin/orders/{$o2->order_code}/confirm-transfer", [
+            'amount' => $o2->total_amount, 'reference_code' => 'FT-TRUNG-01', 'note' => 'Sao kê',
+        ])->assertUnprocessable()->assertJsonPath('message', 'Mã tham chiếu đã được dùng cho giao dịch khác.');
+        $this->assertNotSame('paid', $o2->fresh()->payment_status->value);
     }
 
     public function test_confirm_transfer_needs_reference_and_note(): void

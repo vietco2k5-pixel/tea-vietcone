@@ -3,8 +3,10 @@
 namespace Tests\Unit;
 
 use App\Support\VietnameseText;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
+#[Group('FR-02')]
 class VietnameseTextTest extends TestCase
 {
     public function test_ascii_removes_diacritics_and_lowercases(): void

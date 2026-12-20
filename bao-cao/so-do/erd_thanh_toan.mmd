@@ -1,0 +1,82 @@
+erDiagram
+  orders {
+    integer id PK
+    varchar order_code UK
+    integer user_id FK
+    varchar status
+    varchar payment_method
+    varchar payment_status
+    integer subtotal
+    integer shipping_fee
+    integer total_amount
+    integer shipping_zone_id FK
+    varchar recipient_name
+    varchar recipient_phone
+    varchar shipping_address
+    varchar province_code
+    varchar note
+    varchar idempotency_key
+    datetime payment_started_at
+    datetime payment_expires_at
+    datetime confirmed_at
+    datetime delivery_completed_at
+    datetime completed_at
+    datetime cancelled_at
+    varchar cancel_reason
+    varchar tracking_code
+  }
+  payments {
+    integer id PK
+    integer order_id FK
+    varchar method
+    varchar request_id UK
+    varchar transaction_code
+    integer expected_amount
+    integer received_amount
+    varchar status
+    datetime provider_expires_at
+    datetime invalidated_at
+    datetime paid_at
+    datetime verified_at
+    integer verified_by FK
+    text pay_url
+    text qr_payload
+    text raw
+  }
+  payment_method_histories {
+    integer id PK
+    integer order_id FK
+    varchar from_method
+    varchar to_method
+    integer actor_id FK
+  }
+  payment_reconciliations {
+    integer id PK
+    integer order_id FK
+    integer payment_id FK
+    varchar reason
+    varchar status
+    varchar result
+    integer verified_amount
+    varchar reference_code
+    varchar note
+    integer processed_by FK
+    datetime processed_at
+  }
+  refunds {
+    integer id PK
+    integer order_id FK
+    integer payment_id FK
+    integer amount
+    varchar status
+    varchar reason
+    integer processed_by FK
+    datetime processed_at
+    varchar note
+  }
+  orders ||--o{ payments : "order_id"
+  orders ||--o{ payment_method_histories : "order_id"
+  payments |o--o{ payment_reconciliations : "payment_id"
+  orders ||--o{ payment_reconciliations : "order_id"
+  payments |o--o{ refunds : "payment_id"
+  orders ||--o{ refunds : "order_id"

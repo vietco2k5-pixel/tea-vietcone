@@ -1,6 +1,23 @@
 # Tiến độ triển khai
 
-Cập nhật: cuối đợt 3 (trợ lý AI, kiến thức pha chè, cá nhân hóa, thống kê, Viettel Post). Kế hoạch các đợt nằm ở `docs/superpowers/plans/`.
+Cập nhật: cuối đợt 4 (kiểm thử đầy đủ, số liệu cho chương 4, ảnh màn hình, báo cáo chương 1–3). Kế hoạch các đợt nằm ở `docs/superpowers/plans/`.
+
+## Kết quả đợt 4
+
+Mọi số liệu nằm trong `bao-cao/so-lieu/`, mỗi tệp ghi môi trường và thời điểm chạy.
+
+| Nội dung | Tệp | Kết quả |
+|---|---|---|
+| Tổng hợp kiểm thử theo bộ và theo FR | `tong-hop-kiem-thu.md`, `test-cases.csv` | PHPUnit 344/344, Vitest 34/34, pytest 27/27; Playwright 19 đạt, 3 bỏ qua có chủ đích; 26/26 FR có ca kiểm thử |
+| Kiểm thử bảo mật OWASP (SQLi, XSS, CSRF, IDOR, giới hạn tần suất) | `bao-mat.md` | 9/9 đạt; sửa một lỗi thật: IPN MoMo có trường không phải giá trị đơn gây lỗi 500 |
+| Thử nghiệm thanh toán (12 kịch bản × 2) | `thanh-toan.csv` | 24 giao dịch mô phỏng, 0 lỗi; lượt MoMo sandbox thật chưa chạy (MoMo trả 403 cho IP môi trường đám mây) |
+| Đánh giá trợ lý AI | `danh-gia-ai.md`, `danh-gia-ai-rules.csv` | Chế độ luật 40/40; chế độ OrcaRouter chưa chạy (chưa có khóa trong môi trường) |
+| Đo tải nhẹ | `tai-cuc-bo.md`, `tai-vercel.md` | Cục bộ FrankenPHP 67–77 request/giây, 0 % lỗi; bản Vercel chưa chạy (chưa có địa chỉ) |
+| Danh sách API, bảng truy vết | `api.md`, `truy-vet.csv`, `uc.csv` | 109 endpoint; truy vết FR → UC → API → màn hình → TC |
+| Ảnh màn hình | `bao-cao/hinh/man-hinh/` | 36 ảnh máy tính và điện thoại |
+| Báo cáo chương 1–3 (bản nháp) | `bao-cao/noi-dung/`, dựng ra `bao-cao/dist/` | Dựng bằng `python3 -I bao-cao/build/dung_bao_cao.py --only '0[0-4]_*.md' 07_tai_lieu_tham_khao.md`, PDF bằng `python3 bao-cao/build/cap_nhat_lo.py bao-cao/dist/bao-cao-nhap.docx` |
+
+Còn chạy trên môi trường thật (người dùng chạy hoặc khi môi trường được mở): `advisor:evaluate --mode=auto`, `payments:trial --live-momo`, `npm run load -- --url <Vercel>`, lượt kiểm thử trên TiDB (lệnh trong từng tệp số liệu).
 
 ## Kết quả kiểm thử đợt 3
 

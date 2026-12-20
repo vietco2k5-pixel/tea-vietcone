@@ -1,0 +1,28 @@
+sequenceDiagram
+  autonumber
+  actor K as Khách hàng
+  participant S as SPA Vue
+  participant A as PaymentController
+  participant G as MomoGateway
+  participant M as MoMo sandbox
+  participant N as MomoController (IPN)
+  participant P as PaymentService
+  K->>S: Chọn thanh toán MoMo
+  S->>A: POST /api/v1/orders/{code}/payments
+  A->>P: startOnline(order, momo)
+  P->>G: create(payment)
+  G->>M: Yêu cầu tạo giao dịch (chữ ký HMAC-SHA256)
+  M-->>G: payUrl
+  A-->>S: payUrl
+  S->>M: Chuyển khách tới trang MoMo
+  M->>N: POST IPN (kết quả + chữ ký)
+  N->>G: verifyIpn(body)
+  alt Chữ ký sai hoặc trường không hợp lệ
+    N-->>M: 4xx, không ghi nhận
+  else Hợp lệ
+    N->>P: recordSuccess / recordFailure
+    P->>P: Khóa đơn và thanh toán, bỏ qua nếu đã ghi nhận
+    N-->>M: 204
+  end
+  M-->>S: Chuyển về trang kết quả
+  S->>A: Xem lại đơn (trạng thái từ CSDL)

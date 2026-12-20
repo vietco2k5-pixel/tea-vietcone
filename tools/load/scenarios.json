@@ -1,0 +1,7 @@
+[
+  { "name": "Trang chủ (SPA)", "path": "/" },
+  { "name": "Danh sách sản phẩm", "path": "/api/v1/products" },
+  { "name": "Tìm kiếm", "path": "/api/v1/products?q=moc+cau" },
+  { "name": "Chi tiết sản phẩm", "path": "/api/v1/products/{slug}" },
+  { "name": "Danh mục", "path": "/api/v1/categories" }
+]

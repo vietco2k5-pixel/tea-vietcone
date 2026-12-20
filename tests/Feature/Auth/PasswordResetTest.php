@@ -9,9 +9,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** FR-01; UC-02 (quên mật khẩu) */
+#[Group('FR-01')]
 class PasswordResetTest extends TestCase
 {
     use RefreshDatabase;

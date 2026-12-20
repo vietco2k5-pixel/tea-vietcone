@@ -15,8 +15,10 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
+#[Group('FR-11')]
 class LlmLayerTest extends TestCase
 {
     use RefreshDatabase;
@@ -98,6 +100,13 @@ class LlmLayerTest extends TestCase
         Http::fake([self::URL => Http::response(self::completion('{"intent":"buy","tea_type":"moc_cau"}'))]);
         $this->respond('Số tôi 0912345678, email a@b.vn, +84912345678, tìm chè móc câu');
         Http::assertSent(fn (Request $r) => ! str_contains($r->body(), '0912345678') && ! str_contains($r->body(), 'a@b.vn') && ! str_contains($r->body(), '912345678'));
+    }
+
+    public function test_scrubber_masks_phone_without_leading_zero(): void
+    {
+        $out = PiiScrubber::scrub('sđt 912345678 nhé, chè 200 nghìn');
+        $this->assertStringNotContainsString('912345678', $out);
+        $this->assertStringContainsString('200 nghìn', $out);
     }
 
     public function test_reply_with_unknown_price_is_replaced(): void

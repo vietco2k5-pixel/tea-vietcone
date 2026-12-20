@@ -7,9 +7,12 @@ use App\Domain\Payment\PaymentService;
 use App\Domain\Payment\Reconciliation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** UC-37; PAY-14 */
+#[Group('FR-18')]
+#[Group('FR-33')]
 class ReconciliationTest extends TestCase
 {
     use PaymentTestHelpers, RefreshDatabase;

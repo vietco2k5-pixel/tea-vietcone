@@ -4,9 +4,11 @@ namespace Tests\Feature\Payment;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** UC-26; PAY-04, PAY-05, PAY-07, PAY-08 */
+#[Group('FR-23')]
 class ChangeMethodTest extends TestCase
 {
     use PaymentTestHelpers, RefreshDatabase;
