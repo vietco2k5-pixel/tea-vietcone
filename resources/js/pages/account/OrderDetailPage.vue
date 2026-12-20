@@ -24,7 +24,7 @@ const methodOpen = ref(false);
 const returnOpen = ref(false);
 let poll: ReturnType<typeof setInterval> | undefined;
 
-const METHOD_LABEL: Record<PaymentMethod, string> = { cod: 'Thanh toán khi nhận hàng', momo: 'Ví MoMo', vietqr: 'Chuyển khoản VietQR' };
+const METHOD_LABEL: Record<PaymentMethod, string> = { cod: 'Thanh toán khi nhận hàng', momo: 'Ví MoMo (ngừng hỗ trợ)', vietqr: 'Chuyển khoản QR (SePay)' };
 const RETURN_REASONS = [
   { value: 'chua_su_dung', label: 'Sản phẩm chưa sử dụng, muốn đổi ý', storeFault: false },
   { value: 'khong_con_nhu_cau', label: 'Không còn nhu cầu', storeFault: false },
@@ -32,7 +32,7 @@ const RETURN_REASONS = [
   { value: 'san_pham_loi', label: 'Sản phẩm lỗi, hư hỏng', storeFault: true },
 ];
 const ret = reactive({ reason: 'chua_su_dung', note: '', qty: {} as Record<number, number> });
-const otherMethods = computed(() => (Object.keys(METHOD_LABEL) as PaymentMethod[]).filter((m) => m !== order.value?.payment_method));
+const otherMethods = computed(() => (['cod', 'vietqr'] as PaymentMethod[]).filter((m) => m !== order.value?.payment_method));
 const reasons = computed(() => RETURN_REASONS.filter((r) => order.value?.can.return_any_reason || r.storeFault));
 const justPaid = route.query['thanh-toan'] === '1';
 
@@ -48,7 +48,7 @@ async function load() {
 
 onMounted(async () => {
   await load();
-  // Quay về từ MoMo: chờ IPN vài giây rồi tải lại, tối đa ~30 giây.
+  // Vừa chuyển khoản xong: chờ webhook SePay vài giây rồi tải lại, tối đa ~30 giây.
   if (justPaid && order.value?.status === 'pending_payment') {
     let n = 0;
     poll = setInterval(async () => {
@@ -106,7 +106,7 @@ const submitReturn = () =>
     <p class="mt-1 text-sm text-ink-muted">Đặt lúc {{ dateTime(order.created_at) }}</p>
 
     <p v-if="route.query.moi" class="mt-4 rounded-lg bg-leaf-50 p-4" role="status">Đặt hàng thành công. Cửa hàng sẽ gọi xác nhận trước khi giao.</p>
-    <p v-if="justPaid && order.status === 'pending_payment'" class="mt-4 rounded-lg bg-bronze-200/60 p-4" role="status">Đang chờ MoMo báo kết quả thanh toán…</p>
+    <p v-if="justPaid && order.status === 'pending_payment'" class="mt-4 rounded-lg bg-bronze-200/60 p-4" role="status">Đang chờ ngân hàng báo tiền về qua SePay…</p>
     <p v-if="order.status === 'pending_verification'" class="mt-4 rounded-lg bg-bronze-200/60 p-4">Cửa hàng đang kiểm tra giao dịch thanh toán của đơn này. Bạn không cần thanh toán lại.</p>
 
     <div class="mt-6 flex flex-wrap gap-3">

@@ -4,11 +4,8 @@ namespace Tests\Feature\Order;
 
 use App\Domain\Order\Enums\OrderStatus;
 use App\Domain\Payment\ExpireOverduePayments;
-use App\Domain\Payment\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
@@ -80,7 +77,7 @@ class CancellationTest extends TestCase
 
     public function test_can08_approving_paid_order_creates_refund(): void
     {
-        $o = $this->placedOrder('momo', paid: true);
+        $o = $this->placedOrder('vietqr', paid: true);
         $id = $this->request($o)->assertCreated()->json('data.id');
         $this->actingAs($this->admin)->postJson("/api/v1/admin/cancellation-requests/{$id}/approve")->assertOk();
 
@@ -90,19 +87,17 @@ class CancellationTest extends TestCase
 
     public function test_can09_cannot_approve_while_payment_unverified(): void
     {
-        Http::fake(fn () => throw new ConnectionException('timeout'));
-        $o = $this->placedOrder('momo');
-        Payment::query()->create(['order_id' => $o->id, 'method' => 'momo', 'request_id' => $o->order_code.'-1',
-            'expected_amount' => $o->total_amount, 'status' => 'pending']);
+        $o = $this->placedOrder('vietqr');
         $id = $this->request($o)->assertCreated()->json('data.id');
+        $o->update(['status' => 'pending_verification', 'payment_status' => 'pending_verification']); // hết hạn, chờ đối soát
         $this->actingAs($this->admin)->postJson("/api/v1/admin/cancellation-requests/{$id}/approve")
             ->assertUnprocessable()->assertJsonPath('code', 'reconcile_first');
-        $this->assertSame(OrderStatus::PendingPayment, $o->fresh()->status);
+        $this->assertSame(OrderStatus::PendingVerification, $o->fresh()->status);
     }
 
     public function test_can10_pending_cancel_request_closed_on_expiry(): void
     {
-        $o = $this->placedOrder('momo');
+        $o = $this->placedOrder('vietqr');
         $id = $this->request($o)->json('data.id');
         $this->travel(31)->minutes();
         app(ExpireOverduePayments::class)->run();
@@ -112,9 +107,9 @@ class CancellationTest extends TestCase
 
     public function test_pending_cancel_blocks_payment_retry(): void
     {
-        $o = $this->placedOrder('momo');
+        $o = $this->placedOrder('vietqr');
         $this->request($o)->assertCreated();
-        $this->actingAs($o->user)->postJson("/api/v1/orders/{$o->order_code}/payments", ['method' => 'momo'])
+        $this->actingAs($o->user)->postJson("/api/v1/orders/{$o->order_code}/payments", ['method' => 'vietqr'])
             ->assertUnprocessable()->assertJsonPath('code', 'cancel_request_pending');
     }
 }

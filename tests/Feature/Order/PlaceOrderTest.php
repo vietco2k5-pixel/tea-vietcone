@@ -21,7 +21,7 @@ class PlaceOrderTest extends TestCase
     {
         parent::setUp();
         $this->seedShipping();
-        config(['services.vietqr' => ['bank_id' => '970436', 'account_no' => '0123456789', 'account_name' => 'CHE VIET']]);
+        config(['services.sepay.bank' => '970436', 'services.sepay.account_no' => '0123456789', 'services.sepay.account_name' => 'CHE VIET']);
     }
 
     public function test_inv03_placing_order_reserves_stock_and_clears_only_ordered_lines(): void
@@ -63,8 +63,8 @@ class PlaceOrderTest extends TestCase
         $b = $this->stockedVariant(5);
         $this->fillCart($u, [$a->id => 1, $b->id => 1]);
 
-        $this->placeOrder($u, [$a->id], 'momo', key: 'k-online')->assertCreated()->assertJsonPath('data.status', 'pending_payment');
-        $online = Order::query()->where('payment_method', 'momo')->firstOrFail();
+        $this->placeOrder($u, [$a->id], 'vietqr', key: 'k-online')->assertCreated()->assertJsonPath('data.status', 'pending_payment');
+        $online = Order::query()->where('payment_method', 'vietqr')->firstOrFail();
         $this->assertSame('2026-12-24 10:30:00', $online->payment_expires_at->format('Y-m-d H:i:s'));
 
         $this->placeOrder($u, [$b->id], 'cod', key: 'k-cod')->assertCreated();
@@ -102,7 +102,7 @@ class PlaceOrderTest extends TestCase
         $a = $this->stockedVariant(5);
         $this->fillCart($u, [$a->id => 1]);
         $this->actingAs($u)->postJson('/api/v1/checkout/preview', ['variant_ids' => [$a->id], 'address_id' => $u->addresses()->first()->id])
-            ->assertOk()->assertJsonPath('data.payment_methods', ['momo', 'vietqr']);
+            ->assertOk()->assertJsonPath('data.payment_methods', ['vietqr']);
         $this->placeOrder($u, [$a->id], 'cod')->assertUnprocessable()->assertJsonValidationErrors('payment_method');
     }
 
@@ -146,23 +146,23 @@ class PlaceOrderTest extends TestCase
 
     public function test_vietqr_hidden_when_bank_not_configured(): void
     {
-        config(['services.vietqr' => ['bank_id' => null, 'account_no' => null, 'account_name' => null]]);
+        config(['services.sepay.bank' => null, 'services.sepay.account_no' => null, 'services.sepay.account_name' => null]);
         $u = $this->customerWithAddress();
         $a = $this->stockedVariant(5);
         $this->fillCart($u, [$a->id => 1]);
         $this->actingAs($u)->postJson('/api/v1/checkout/preview', ['variant_ids' => [$a->id], 'address_id' => $u->addresses()->first()->id])
-            ->assertOk()->assertJsonPath('data.payment_methods', ['cod', 'momo']);
+            ->assertOk()->assertJsonPath('data.payment_methods', ['cod']);
         $this->placeOrder($u, [$a->id], 'vietqr', 115000)->assertUnprocessable()->assertJsonValidationErrors('payment_method');
     }
 
-    public function test_momo_hidden_in_production_without_keys(): void
+    public function test_momo_is_no_longer_offered(): void
     {
-        config(['momo.partner_code' => null, 'momo.access_key' => null, 'momo.secret_key' => null]);
         $u = $this->customerWithAddress();
         $a = $this->stockedVariant(5);
         $this->fillCart($u, [$a->id => 1]);
         $this->actingAs($u)->postJson('/api/v1/checkout/preview', ['variant_ids' => [$a->id], 'address_id' => $u->addresses()->first()->id])
             ->assertOk()->assertJsonPath('data.payment_methods', ['cod', 'vietqr']);
+        $this->placeOrder($u, [$a->id], 'momo', 115000)->assertUnprocessable()->assertJsonValidationErrors('payment_method');
     }
 
     public function test_unsupported_area_cannot_order(): void

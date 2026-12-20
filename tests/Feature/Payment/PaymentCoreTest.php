@@ -55,12 +55,13 @@ class PaymentCoreTest extends TestCase
         $this->assertDatabaseHas('payment_reconciliations', ['order_id' => $o->id, 'reason' => 'paid_after_cancel']);
     }
 
-    public function test_pay06_retry_refused_while_old_transaction_alive(): void
+    public function test_legacy_momo_order_cannot_start_payment(): void
     {
         $o = $this->onlineOrder('momo');
-        $this->payment($o, ['status' => 'pending']);
         $this->actingAs($this->owner($o))->postJson("/api/v1/orders/{$o->order_code}/payments", ['method' => 'momo'])
-            ->assertUnprocessable()->assertJsonPath('code', 'payment_in_progress');
+            ->assertUnprocessable()->assertJsonValidationErrors('method');
+        $this->actingAs($this->owner($o))->postJson("/api/v1/orders/{$o->order_code}/payment-method", ['method' => 'momo'])
+            ->assertUnprocessable()->assertJsonValidationErrors('method');
     }
 
     public function test_failure_invalidates_transaction_and_keeps_order_waiting(): void

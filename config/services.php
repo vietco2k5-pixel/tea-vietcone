@@ -35,11 +35,19 @@ return [
         ],
     ],
 
-    // VietQR: tài khoản nhận chuyển khoản (ảnh QR từ img.vietqr.io)
-    'vietqr' => [
-        'bank_id' => env('VIETQR_BANK_ID'),
-        'account_no' => env('VIETQR_ACCOUNT_NO'),
-        'account_name' => env('VIETQR_ACCOUNT_NAME'),
+    /*
+    | SePay: khách quét mã VietQR chuyển khoản vào tài khoản đã liên kết SePay; SePay gọi webhook
+    | POST /webhooks/sepay kèm header "Authorization: Apikey <SEPAY_API_KEY>" khi tiền về.
+    | bank: short_name/BIN theo danh sách ngân hàng của SePay (vd. MBBank, Vietcombank, 970422).
+    | Giữ đọc VIETQR_* để cấu hình cũ trên Vercel vẫn chạy.
+    */
+    'sepay' => [
+        'api_key' => env('SEPAY_API_KEY'),
+        'bank' => env('SEPAY_BANK') ?: env('VIETQR_BANK_ID'),
+        'account_no' => env('SEPAY_ACCOUNT_NO') ?: env('VIETQR_ACCOUNT_NO'),
+        'account_name' => env('SEPAY_ACCOUNT_NAME') ?: env('VIETQR_ACCOUNT_NAME'),
+        'qr_url' => env('SEPAY_QR_URL') ?: 'https://qr.sepay.vn/img',
+        'qr_template' => env('SEPAY_QR_TEMPLATE') ?: 'compact',
     ],
 
 ];

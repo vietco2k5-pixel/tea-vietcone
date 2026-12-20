@@ -40,7 +40,7 @@ class AdminOrderFlowTest extends TestCase
 
     public function test_online_order_cannot_be_confirmed_unpaid(): void
     {
-        $o = $this->placedOrder('momo');
+        $o = $this->placedOrder('vietqr');
         $o->update(['status' => 'pending_confirmation']); // giả lập trạng thái sai lệch
         $this->act($o->order_code, 'confirm')->assertUnprocessable()->assertJsonPath('code', 'payment_required');
     }
@@ -105,7 +105,7 @@ class AdminOrderFlowTest extends TestCase
 
     public function test_paid_order_returned_creates_refund(): void
     {
-        $o = $this->placedOrder('momo', paid: true);
+        $o = $this->placedOrder('vietqr', paid: true);
         $this->toShipping($o);
         $this->act($o->order_code, 'delivery-failed', ['reason' => 'Khách từ chối nhận'])->assertOk();
         $this->act($o->order_code, 'return-to-stock')->assertOk();
@@ -130,7 +130,7 @@ class AdminOrderFlowTest extends TestCase
     public function test_admin_lists_and_filters_orders(): void
     {
         $o = $this->placedOrder('cod');
-        $this->placedOrder('momo');
+        $this->placedOrder('vietqr');
         $this->actingAs($this->admin)->getJson('/api/v1/admin/orders?status=pending_confirmation')->assertOk()
             ->assertJsonCount(1, 'data')->assertJsonPath('data.0.order_code', $o->order_code);
         $this->actingAs($this->admin)->getJson('/api/v1/admin/orders?q='.$o->order_code)->assertOk()->assertJsonCount(1, 'data');

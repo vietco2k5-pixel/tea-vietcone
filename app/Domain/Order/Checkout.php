@@ -6,8 +6,7 @@ use App\Domain\Cart\CartItem;
 use App\Domain\Cart\CartService;
 use App\Domain\Catalog\ProductVariant;
 use App\Domain\Order\Enums\PaymentMethod;
-use App\Domain\Payment\Gateways\MomoGateway;
-use App\Domain\Payment\Gateways\VietQr;
+use App\Domain\Payment\Gateways\SepayGateway;
 use App\Domain\Shipping\ShippingCalculator;
 use App\Domain\Shipping\ShippingQuote;
 use App\Models\User;
@@ -17,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 /** Tính dòng hàng, tiền hàng, phí và phương thức thanh toán cho bước đặt hàng (BPM-07, BPM-20). */
 class Checkout
 {
-    public function __construct(private CartService $cart, private ShippingCalculator $shipping, private VietQr $vietQr, private MomoGateway $momo) {}
+    public function __construct(private CartService $cart, private ShippingCalculator $shipping, private SepayGateway $sepay) {}
 
     /**
      * Dòng giỏ đã chọn, giá hiện hành. Ném 422 khi không còn dòng nào hoặc có sản phẩm ngừng bán.
@@ -65,14 +64,11 @@ class Checkout
         if ($quote && ! $quote->codEnabled) {
             $hidden[] = PaymentMethod::Cod->value;
         }
-        if (! $this->momo->configured()) {
-            $hidden[] = PaymentMethod::Momo->value; // production thiếu khóa MoMo Business
-        }
-        if (! $this->vietQr->configured()) {
-            $hidden[] = PaymentMethod::VietQr->value; // chưa cấu hình ngân hàng thì không hiện VietQR
+        if (! $this->sepay->configured()) {
+            $hidden[] = PaymentMethod::VietQr->value; // chưa cấu hình tài khoản nhận tiền SePay thì không hiện chuyển khoản QR
         }
 
-        return array_values(array_diff(array_map(fn (PaymentMethod $m) => $m->value, PaymentMethod::cases()), $hidden));
+        return array_values(array_diff(PaymentMethod::selectableValues(), $hidden));
     }
 
     /**

@@ -42,7 +42,7 @@ const go = (page: number) => router.replace({ query: { ...route.query, page } })
       <option v-for="[v, l] in STATUS_OPTIONS" :key="v" :value="v">{{ l }}</option>
     </select>
     <select v-model="method" class="field w-auto" aria-label="Phương thức" @change="apply">
-      <option value="">Mọi phương thức</option><option value="cod">COD</option><option value="momo">MoMo</option><option value="vietqr">VietQR</option>
+      <option value="">Mọi phương thức</option><option value="cod">COD</option><option value="vietqr">Chuyển khoản QR (SePay)</option><option value="momo">MoMo (đơn cũ)</option>
     </select>
     <button class="btn-secondary">Tìm</button>
   </form>

@@ -17,7 +17,7 @@ Mọi số liệu nằm trong `bao-cao/so-lieu/`, mỗi tệp ghi môi trường
 | Ảnh màn hình | `bao-cao/hinh/man-hinh/` | 36 ảnh máy tính và điện thoại |
 | Báo cáo chương 1–3 (bản nháp) | `bao-cao/noi-dung/`, dựng ra `bao-cao/dist/` | Dựng bằng `python3 -I bao-cao/build/dung_bao_cao.py --only '0[0-4]_*.md' 07_tai_lieu_tham_khao.md`, PDF bằng `python3 bao-cao/build/cap_nhat_lo.py bao-cao/dist/bao-cao-nhap.docx` |
 
-Còn chạy trên môi trường thật (người dùng chạy hoặc khi môi trường được mở): `advisor:evaluate --mode=auto`, `payments:trial --live-momo`, `npm run load -- --url <Vercel>`, lượt kiểm thử trên TiDB (lệnh trong từng tệp số liệu).
+Còn chạy trên môi trường thật (người dùng chạy hoặc khi môi trường được mở): `advisor:evaluate --mode=auto`, `npm run load -- --url <Vercel>`, lượt kiểm thử trên TiDB (lệnh trong từng tệp số liệu).
 
 ## Kết quả kiểm thử đợt 3
 
@@ -84,7 +84,7 @@ Mã FR theo tài liệu cập nhật yêu cầu v2.0. Các mã FR-02 đến FR-0
 | FR-15 | Quản lý khách hàng (khóa, mở, thu hồi phiên) | Xong | `CustomerAdminTest` |
 | FR-17 | Trang tổng quan quản trị: doanh thu 30 ngày, biểu đồ 14 ngày, đơn theo trạng thái, bán chạy, việc cần xử lý | Xong | `DashboardTest`, `RevenueBars.spec.ts` |
 | FR-06 | Đặt hàng, tính phí vận chuyển và miễn phí theo cấu hình | Xong | `PlaceOrderTest`, `ShippingTest`, `CartTest`, `cart.spec.ts`, e2e `checkout` |
-| FR-08 | Xác minh kết quả thanh toán, chống ghi nhận trùng, chuyển chờ đối soát | Xong (MoMo sandbox, VietQR, COD) | `PaymentCoreTest`, `MomoTest`, `VietQrTest` |
+| FR-08 | Xác minh kết quả thanh toán, chống ghi nhận trùng, chuyển chờ đối soát | Xong (chuyển khoản QR qua webhook SePay, COD; MoMo đã ngừng) | `PaymentCoreTest`, `SepayWebhookTest`, `SepayQrTest` |
 | FR-09 | Khách theo dõi trạng thái đơn, thanh toán, đối soát, giao lại, hoàn hàng | Xong | `PlaceOrderTest`, `OrderTimeline.spec.ts`, e2e `checkout` |
 | FR-10 | Khách gửi yêu cầu hủy trước khi đơn được xác nhận | Xong | `CancellationTest` |
 | FR-16 | Admin xử lý yêu cầu hủy; không xác nhận đơn khi còn yêu cầu hủy | Xong | `CancellationTest`, `AdminOrderFlowTest` |

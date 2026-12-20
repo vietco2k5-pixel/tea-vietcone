@@ -12,7 +12,7 @@ use App\Domain\Order\Order;
 use App\Domain\Order\OrderFulfillment;
 use App\Domain\Order\PlaceOrder;
 use App\Domain\Payment\ExpireOverduePayments;
-use App\Domain\Payment\Gateways\VietQr;
+use App\Domain\Payment\Gateways\SepayGateway;
 use App\Domain\Payment\Payment;
 use App\Domain\Payment\PaymentService;
 use App\Domain\Payment\TransactionStatus;
@@ -57,11 +57,11 @@ class OrderSeeder extends Seeder
         $customers = collect(json_decode(file_get_contents(database_path('data/customers.json')), true))->keyBy('code');
         $variants = ProductVariant::query()->pluck('id', 'sku');
 
-        $restore = ['mail.default' => config('mail.default'), 'services.vietqr' => config('services.vietqr')];
+        $restore = ['mail.default' => config('mail.default'), 'services.sepay' => config('services.sepay')];
         config(['mail.default' => 'array']);
-        if (! app(VietQr::class)->configured()) {
-            // Tài khoản minh họa chỉ để dựng mã QR của dữ liệu mẫu; cấu hình thật lấy từ VIETQR_*.
-            config(['services.vietqr' => ['bank_id' => '970436', 'account_no' => '0000000000', 'account_name' => 'CHE VIET TAN CUONG']]);
+        if (! app(SepayGateway::class)->configured()) {
+            // Tài khoản minh họa chỉ để dựng mã QR của dữ liệu mẫu; cấu hình thật lấy từ SEPAY_* (hoặc VIETQR_* cũ).
+            config(['services.sepay.bank' => '970436', 'services.sepay.account_no' => '0000000000', 'services.sepay.account_name' => 'CHE VIET TAN CUONG']);
         }
         $this->op = $this->operator();
         $pending = ['momo' => 0, 'vietqr' => 0];
@@ -114,11 +114,18 @@ class OrderSeeder extends Seeder
         $subtotal = $this->checkout->subtotal($lines);
         $total = $subtotal + $this->checkout->quote($address->province_code, $subtotal)->fee; // giá tính lại theo biến thể (spec §13)
 
+        // MoMo đã ngừng nhận đơn mới; đơn MoMo trong dữ liệu gốc được đặt như đơn chuyển khoản rồi trả lại phương thức gốc.
+        $legacy = $row['method'] === PaymentMethod::Momo->value;
         try {
-            return $this->place->handle($user, [
-                'address_id' => $address->id, 'payment_method' => $row['method'], 'variant_ids' => $ids, 'expected_total' => $total,
-                'note' => null,
+            $order = $this->place->handle($user, [
+                'address_id' => $address->id, 'payment_method' => $legacy ? PaymentMethod::VietQr->value : $row['method'], 'variant_ids' => $ids,
+                'expected_total' => $total, 'note' => null,
             ], $key);
+            if ($legacy) {
+                $order->update(['payment_method' => PaymentMethod::Momo]);
+            }
+
+            return $order;
         } catch (\Throwable $e) {
             $this->cart->removeVariants($user, $ids);
             $this->command?->warn("Bỏ qua {$row['code']}: {$e->getMessage()}");

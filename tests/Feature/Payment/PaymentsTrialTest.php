@@ -53,22 +53,24 @@ class PaymentsTrialTest extends TestCase
 
         $by = fn (string $k) => array_values(array_filter($rows, fn ($r) => $r['kich_ban'] === $k));
         foreach ($rows as $r) {
-            $this->assertSame('không', $r['goi_cong_that']);
             $this->assertSame('', $r['loi'], $r['kich_ban'].': '.$r['loi']);
         }
         $this->assertSame('completed', $by('cod_giao_thanh_cong')[0]['trang_thai_cuoi_don']);
         $this->assertSame('paid', $by('cod_giao_thanh_cong')[0]['trang_thai_thanh_toan']);
         $this->assertSame('returned', $by('cod_giao_that_bai_hoan_kho')[0]['trang_thai_cuoi_don']);
-        $this->assertSame('pending_confirmation', $by('momo_ipn_thanh_cong')[0]['trang_thai_cuoi_don']);
-        $this->assertSame('pending_payment', $by('momo_ipn_that_bai')[0]['trang_thai_cuoi_don']);
-        $this->assertSame('1', $by('momo_ipn_gui_trung')[0]['so_giao_dich_thanh_cong']);
-        $this->assertSame('pending_payment', $by('momo_ipn_sai_chu_ky')[0]['trang_thai_cuoi_don']);
-        $this->assertSame('pending_verification', $by('momo_khong_phan_hoi')[0]['trang_thai_cuoi_don']);
-        $this->assertSame('pending_verification', $by('momo_khong_phan_hoi')[0]['trang_thai_thanh_toan']);
-        $this->assertSame('pending_confirmation', $by('vietqr_xac_nhan_truoc_han')[0]['trang_thai_cuoi_don']);
-        $this->assertSame('cancelled', $by('vietqr_qua_han_chua_phat_ma')[0]['trang_thai_cuoi_don']);
-        $this->assertSame('1', $by('vietqr_tien_den_sau_huy')[0]['ho_so_doi_soat']);
-        $this->assertSame('cod', $by('doi_momo_sang_cod')[0]['phuong_thuc']);
+        $this->assertSame('pending_confirmation', $by('sepay_webhook_thanh_cong')[0]['trang_thai_cuoi_don']);
+        $this->assertSame('có', $by('sepay_webhook_thanh_cong')[0]['qua_webhook']);
+        $this->assertSame('pending_verification', $by('sepay_webhook_thieu_tien')[0]['trang_thai_cuoi_don']);
+        $this->assertSame('1', $by('sepay_webhook_thieu_tien')[0]['ho_so_doi_soat']);
+        $this->assertSame('1', $by('sepay_webhook_gui_trung')[0]['so_giao_dich_thanh_cong']);
+        $this->assertSame('pending_payment', $by('sepay_webhook_sai_api_key')[0]['trang_thai_cuoi_don']);
+        $this->assertStringContainsString('HTTP 401', $by('sepay_webhook_sai_api_key')[0]['ghi_chu']);
+        $this->assertSame('pending_verification', $by('sepay_qua_han_chua_co_tien')[0]['trang_thai_cuoi_don']);
+        $this->assertSame('pending_verification', $by('sepay_qua_han_chua_co_tien')[0]['trang_thai_thanh_toan']);
+        $this->assertSame('pending_confirmation', $by('sepay_admin_xac_nhan_thu_cong')[0]['trang_thai_cuoi_don']);
+        $this->assertSame('cancelled', $by('sepay_qua_han_chua_phat_ma')[0]['trang_thai_cuoi_don']);
+        $this->assertSame('1', $by('sepay_tien_den_sau_huy')[0]['ho_so_doi_soat']);
+        $this->assertSame('cod', $by('doi_qr_sang_cod')[0]['phuong_thuc']);
         $this->assertSame('cancelled', $by('huy_truoc_xac_nhan')[0]['trang_thai_cuoi_don']);
     }
 

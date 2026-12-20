@@ -107,7 +107,7 @@ const submitReceive = () =>
     <p v-if="error" class="field-error mt-3" role="alert">{{ error }}</p>
 
     <form v-if="transferOpen" class="card mt-4 grid gap-3 p-5 ring-1 ring-paper-200 sm:grid-cols-2" data-test="transfer-form" @submit.prevent="act('confirm-transfer', { ...transfer })">
-      <p class="font-semibold sm:col-span-2">Xác nhận chuyển khoản VietQR</p>
+      <p class="font-semibold sm:col-span-2">Xác nhận chuyển khoản thủ công (khi webhook SePay chưa báo)</p>
       <p class="text-sm text-ink-muted sm:col-span-2">Chỉ xác nhận khi sao kê có giao dịch đúng nội dung {{ order.order_code }}. {{ order.status === 'cancelled' ? 'Đơn đã hủy nên tiền được ghi nhận và chuyển sang Đối soát để hoàn cho khách.' : 'Số tiền khác tổng đơn sẽ chuyển sang đối soát.' }}</p>
       <div><label for="tf-amount" class="label">Số tiền nhận (đ)</label><input id="tf-amount" v-model.number="transfer.amount" type="number" min="1" class="field" required /></div>
       <div><label for="tf-ref" class="label">Mã giao dịch ngân hàng</label><input id="tf-ref" v-model="transfer.reference_code" class="field" required maxlength="64" data-test="transfer-ref" /></div>

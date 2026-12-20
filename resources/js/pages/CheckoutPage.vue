@@ -19,8 +19,8 @@ interface Preview {
 }
 const METHODS: Record<PaymentMethod, { title: string; text: string }> = {
   cod: { title: 'Thanh toán khi nhận hàng (COD)', text: 'Trả tiền mặt cho người giao hàng.' },
-  momo: { title: 'Ví MoMo', text: 'Chuyển sang MoMo để thanh toán, hạn 30 phút.' },
-  vietqr: { title: 'Chuyển khoản VietQR', text: 'Quét mã bằng ứng dụng ngân hàng, cửa hàng xác nhận sau khi kiểm tra giao dịch.' },
+  momo: { title: 'Ví MoMo', text: 'Đã ngừng hỗ trợ.' },
+  vietqr: { title: 'Chuyển khoản QR', text: 'Quét mã bằng ứng dụng ngân hàng, đơn tự xác nhận khi tiền về (qua SePay). Hạn 30 phút.' },
 };
 
 const router = useRouter();

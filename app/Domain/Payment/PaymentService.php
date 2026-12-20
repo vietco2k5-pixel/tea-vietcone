@@ -9,17 +9,17 @@ use App\Domain\Order\Enums\PaymentStatus;
 use App\Domain\Order\Order;
 use App\Domain\Order\OrderActionRefused;
 use App\Domain\Order\OrderWorkflow;
-use App\Domain\Payment\Gateways\MomoGateway;
-use App\Domain\Payment\Gateways\VietQr;
+use App\Domain\Payment\Gateways\SepayGateway;
 use App\Domain\Shipping\ShippingZone;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /** Lõi thanh toán (BPM-08, BPM-09, BPM-16, BPM-21): ghi nhận kết quả, khởi tạo giao dịch, đổi phương thức. */
 class PaymentService
 {
-    public function __construct(private OrderWorkflow $workflow, private VietQr $vietQr, private MomoGateway $momo, private InventoryService $inventory) {}
+    public function __construct(private OrderWorkflow $workflow, private SepayGateway $sepay, private InventoryService $inventory) {}
 
     /** Ghi nhận tiền về. Gọi từ IPN đã xác thực chữ ký hoặc từ quản trị viên xác nhận thủ công (PAY-09). */
     public function recordSuccess(Payment $p, int $amount, string $transactionCode, array $raw, ?User $verifiedBy = null): void
@@ -64,6 +64,37 @@ class PaymentService
                 ->update(['status' => 'resolved', 'result' => 'paid', 'verified_amount' => $amount, 'reference_code' => $transactionCode,
                     'note' => 'Tự đóng: đã nhận thanh toán đủ, mã giao dịch '.$transactionCode, 'processed_at' => now()]);
         });
+    }
+
+    /**
+     * Webhook SePay báo có tiền chuyển vào (đã kiểm API Key). Gửi lại cùng giao dịch không ghi nhận hai lần (PAY-10);
+     * tiền đến sau khi hủy, lệch số tiền hay chuyển thừa đều đi vào đối soát thay vì bị bỏ qua.
+     */
+    public function recordBankTransfer(Order $order, int $amount, string $reference, array $raw): void
+    {
+        $qr = fn () => $order->payments()->where('method', PaymentMethod::VietQr->value);
+        if ($qr()->where('transaction_code', $reference)->exists()) {
+            return; // SePay gửi lại webhook đã xử lý
+        }
+        $payment = $qr()->where('status', '!=', TransactionStatus::Succeeded->value)->latest('id')->first();
+        if (! $payment && $order->payment_method === PaymentMethod::VietQr && ! $qr()->exists()) {
+            // Khách chuyển theo mã đơn trước khi mở trang QR: tạo giao dịch tương ứng rồi ghi nhận như bình thường.
+            $payment = Payment::query()->create(['order_id' => $order->id, 'method' => PaymentMethod::VietQr, 'request_id' => $order->order_code,
+                'expected_amount' => $order->total_amount, 'status' => TransactionStatus::Pending]);
+        }
+        if (! $payment) {
+            $paid = $qr()->where('status', TransactionStatus::Succeeded->value)->latest('id')->first();
+            $reason = $paid ? 'extra_transfer' : 'unexpected_transfer';
+            $this->reconcile($order, $paid, $reason, $reference, 'SePay báo nhận '.number_format($amount, 0, ',', '.').' đ');
+            Log::warning('SePay: tiền về không khớp giao dịch chờ thanh toán', ['order' => $order->order_code, 'reference' => $reference, 'reason' => $reason]);
+
+            return;
+        }
+        try {
+            $this->recordSuccess($payment, $amount, $reference, $raw);
+        } catch (UniqueConstraintViolationException) {
+            Log::warning('SePay: mã tham chiếu đã dùng cho giao dịch khác', ['order' => $order->order_code, 'reference' => $reference]);
+        }
     }
 
     /**
@@ -127,12 +158,9 @@ class PaymentService
             $this->assertNoPendingCancellation($order);
 
             if ($m === PaymentMethod::VietQr) {
-                $payment = $this->vietQr->issue($order);
+                $payment = $this->sepay->issue($order);
             } else {
-                if ($this->alivePayments($order)->exists()) {
-                    throw PaymentNotAllowed::inProgress(); // PAY-06
-                }
-                $payment = $this->startMomo($order);
+                throw PaymentNotAllowed::notAllowed('Ví MoMo đã ngừng hỗ trợ. Hãy đổi sang chuyển khoản QR hoặc thanh toán khi nhận hàng.');
             }
             $order->update(['payment_status' => PaymentStatus::Pending]);
 
@@ -152,6 +180,9 @@ class PaymentService
             }
             if ($order->paymentExpired()) {
                 throw PaymentNotAllowed::expired();
+            }
+            if (! $to->selectable()) {
+                throw PaymentNotAllowed::notAllowed('Phương thức này đã ngừng hỗ trợ.');
             }
             if ($order->payment_method === $to) {
                 throw PaymentNotAllowed::notAllowed('Đơn đang dùng phương thức này.');
@@ -300,20 +331,6 @@ class PaymentService
     private function alivePayments(Order $order)
     {
         return $order->payments()->whereNull('invalidated_at')->where('status', '!=', TransactionStatus::Succeeded->value);
-    }
-
-    /** Mỗi lần thử lại MoMo là một giao dịch mới {order_code}-{n}; hạn của đơn giữ nguyên (PAY-04). */
-    protected function startMomo(Order $order): Payment
-    {
-        $n = $order->payments()->where('method', PaymentMethod::Momo)->count() + 1;
-        $payment = Payment::query()->create([
-            'order_id' => $order->id, 'method' => PaymentMethod::Momo, 'request_id' => $order->order_code.'-'.$n,
-            'expected_amount' => $order->total_amount, 'status' => TransactionStatus::Initiated,
-        ]);
-        $payment->setRelation('order', $order);
-        $payment->update(['pay_url' => $this->momo->create($payment), 'status' => TransactionStatus::Pending]);
-
-        return $payment;
     }
 
     protected function assertNoPendingCancellation(Order $order): void

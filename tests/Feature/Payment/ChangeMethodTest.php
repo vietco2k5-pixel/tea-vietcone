@@ -30,8 +30,8 @@ class ChangeMethodTest extends TestCase
         $o = $this->onlineOrder('cod', ['status' => 'pending_confirmation', 'payment_started_at' => null, 'payment_expires_at' => null]);
         $u = $this->owner($o);
 
-        $this->actingAs($u)->postJson("/api/v1/orders/{$o->order_code}/payment-method", ['method' => 'momo'])
-            ->assertOk()->assertJsonPath('data.status', 'pending_payment')->assertJsonPath('data.payment_method', 'momo');
+        $this->actingAs($u)->postJson("/api/v1/orders/{$o->order_code}/payment-method", ['method' => 'vietqr'])
+            ->assertOk()->assertJsonPath('data.status', 'pending_payment')->assertJsonPath('data.payment_method', 'vietqr');
         $this->assertSame('2026-12-24 09:30:00', $o->fresh()->payment_expires_at->format('Y-m-d H:i:s'));
 
         Carbon::setTestNow('2026-12-24 09:10:00');
@@ -57,7 +57,7 @@ class ChangeMethodTest extends TestCase
             ->assertJsonPath('data.expires_at', '2026-12-24T09:30:00+07:00');
     }
 
-    public function test_pay07_momo_alive_blocks_change(): void
+    public function test_pay07_legacy_momo_alive_blocks_change(): void
     {
         $o = $this->onlineOrder('momo');
         $this->payment($o, ['status' => 'pending']);

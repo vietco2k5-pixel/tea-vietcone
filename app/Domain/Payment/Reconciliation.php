@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Hồ sơ đối soát (UC-37): amount_mismatch, paid_after_cancel, expired_unverified, vietqr_expired. */
+/** Hồ sơ đối soát (UC-37): amount_mismatch, paid_after_cancel, expired_unverified, vietqr_expired, extra_transfer, unexpected_transfer. */
 class Reconciliation extends Model
 {
     protected $table = 'payment_reconciliations';
@@ -19,6 +19,8 @@ class Reconciliation extends Model
         'paid_after_cancel' => 'Nhận tiền sau khi đơn đã hủy',
         'expired_unverified' => 'Hết hạn nhưng chưa rõ kết quả thanh toán',
         'vietqr_expired' => 'Hết hạn VietQR, cần kiểm tra sao kê',
+        'extra_transfer' => 'Nhận thêm chuyển khoản cho đơn đã thanh toán',
+        'unexpected_transfer' => 'Nhận chuyển khoản cho đơn không dùng chuyển khoản QR',
     ];
 
     protected function casts(): array

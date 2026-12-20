@@ -10,7 +10,7 @@ trait PaymentTestHelpers
 {
     protected function configureVietQr(): void
     {
-        config(['services.vietqr' => ['bank_id' => '970436', 'account_no' => '0123456789', 'account_name' => 'CHE VIET TAN CUONG']]);
+        config(['services.sepay.bank' => 'Vietcombank', 'services.sepay.account_no' => '0123456789', 'services.sepay.account_name' => 'CHE VIET TAN CUONG']);
     }
 
     protected function onlineOrder(string $method = 'vietqr', array $attrs = []): Order

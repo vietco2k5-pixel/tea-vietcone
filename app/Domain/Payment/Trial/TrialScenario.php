@@ -9,12 +9,10 @@ use App\Domain\Inventory\InventoryService;
 use App\Domain\Order\CancellationService;
 use App\Domain\Order\Checkout;
 use App\Domain\Order\Enums\PaymentMethod;
-use App\Domain\Order\Enums\PaymentStatus;
 use App\Domain\Order\Order;
 use App\Domain\Order\OrderFulfillment;
 use App\Domain\Order\PlaceOrder;
 use App\Domain\Payment\ExpireOverduePayments;
-use App\Domain\Payment\Payment;
 use App\Domain\Payment\PaymentService;
 use App\Domain\Payment\TransactionStatus;
 use App\Domain\Shipping\ShippingZone;
@@ -29,15 +27,15 @@ use Throwable;
 
 /**
  * Chạy các kịch bản thanh toán qua đúng service nghiệp vụ và controller IPN của hệ thống.
- * IPN MoMo được dựng và ký HMAC-SHA256 bằng khóa đang cấu hình (sandbox), rồi gửi qua route /payments/momo/ipn,
- * nên phần kiểm chữ ký, chống ghi trùng và chuyển trạng thái là thật. Lệnh gọi bao bọc mọi thứ trong một transaction và rollback.
+ * Webhook SePay được dựng đúng định dạng SePay gửi (kèm header Authorization: Apikey) rồi gửi qua route /webhooks/sepay,
+ * nên phần kiểm API Key, tìm mã đơn trong nội dung chuyển khoản, chống ghi trùng và chuyển trạng thái là thật. Lệnh gọi bao bọc mọi thứ trong một transaction và rollback.
  */
 class TrialScenario
 {
     public const SCENARIOS = [
-        'cod_giao_thanh_cong', 'cod_giao_that_bai_hoan_kho', 'momo_ipn_thanh_cong', 'momo_ipn_that_bai',
-        'momo_ipn_gui_trung', 'momo_ipn_sai_chu_ky', 'momo_khong_phan_hoi', 'vietqr_xac_nhan_truoc_han',
-        'vietqr_qua_han_chua_phat_ma', 'vietqr_tien_den_sau_huy', 'doi_momo_sang_cod', 'huy_truoc_xac_nhan',
+        'cod_giao_thanh_cong', 'cod_giao_that_bai_hoan_kho', 'sepay_webhook_thanh_cong', 'sepay_webhook_thieu_tien',
+        'sepay_webhook_gui_trung', 'sepay_webhook_sai_api_key', 'sepay_qua_han_chua_co_tien', 'sepay_admin_xac_nhan_thu_cong',
+        'sepay_qua_han_chua_phat_ma', 'sepay_tien_den_sau_huy', 'doi_qr_sang_cod', 'huy_truoc_xac_nhan',
     ];
 
     private User $admin;
@@ -65,7 +63,7 @@ class TrialScenario
     /**
      * @return list<array<string,string|int>>
      */
-    public function run(bool $liveMomo, int $rounds = 2): array
+    public function run(int $rounds = 2): array
     {
         $this->prepare();
         $rows = [];
@@ -76,13 +74,13 @@ class TrialScenario
                 $order = null;
                 $error = '';
                 try {
-                    $order = $this->{Str::camel($name)}($liveMomo);
+                    $order = $this->{Str::camel($name)}();
                 } catch (Throwable $e) {
                     $error = class_basename($e).': '.$e->getMessage();
                 } finally {
                     Carbon::setTestNow();
                 }
-                $rows[] = $this->row(++$stt, $name, $lan, $order, $liveMomo, $error);
+                $rows[] = $this->row(++$stt, $name, $lan, $order, $error);
             }
         }
 
@@ -107,9 +105,12 @@ class TrialScenario
         }
         $this->province = (string) $code;
 
-        if (! config('services.vietqr.bank_id') || ! config('services.vietqr.account_no')) {
-            config(['services.vietqr' => ['bank_id' => '970436', 'account_no' => '0000000000', 'account_name' => 'CHE VIET TAN CUONG']]);
-        }
+        // Lượt thử chỉ chạy trong transaction rồi rollback: dùng tài khoản và API Key giả nếu chưa cấu hình.
+        $sepay = config('services.sepay');
+        config(['services.sepay' => array_merge($sepay, [
+            'bank' => $sepay['bank'] ?: 'Vietcombank', 'account_no' => $sepay['account_no'] ?: '0000000000',
+            'account_name' => $sepay['account_name'] ?: 'CHE VIET TAN CUONG', 'api_key' => $sepay['api_key'] ?: 'trial-'.Str::random(24),
+        ])]);
     }
 
     private function user(string $email, bool $admin = false): User
@@ -135,40 +136,32 @@ class TrialScenario
             'expected_total' => $total, 'note' => null], 'trial-'.$this->seq);
     }
 
-    /** Giao dịch MoMo: gọi thật cổng sandbox khi có --live-momo, nếu không thì tạo bản ghi như khi cổng trả về payUrl. */
-    private function momoPayment(Order $o, bool $live): Payment
+    /** Gửi webhook SePay qua route thật (nội dung chuyển khoản chứa mã đơn); trả mã HTTP. */
+    private function webhook(Order $o, int $amount, ?string $reference = null, bool $badKey = false): int
     {
-        if ($live) {
-            $p = $this->payments->startOnline($o, PaymentMethod::Momo);
-            $this->notes[] = 'MoMo sandbox trả payUrl';
-
-            return $p;
-        }
-        $o->update(['payment_status' => PaymentStatus::Pending]);
-
-        return Payment::query()->create(['order_id' => $o->id, 'method' => PaymentMethod::Momo, 'request_id' => $o->order_code.'-1',
-            'expected_amount' => $o->total_amount, 'status' => TransactionStatus::Pending]);
-    }
-
-    /** Gửi IPN đã ký qua route thật; trả mã HTTP. */
-    private function ipn(Payment $p, int $resultCode, bool $badSignature = false): int
-    {
-        $c = config('momo');
-        $b = ['partnerCode' => $c['partner_code'], 'orderId' => $p->request_id, 'requestId' => $p->request_id, 'amount' => $p->expected_amount,
-            'orderInfo' => 'Thanh toan thu nghiem', 'orderType' => 'momo_wallet', 'transId' => (string) (3000000000 + $p->id),
-            'resultCode' => $resultCode, 'message' => $resultCode === 0 ? 'Successful.' : 'Failed.', 'payType' => 'qr',
-            'responseTime' => now()->getTimestampMs(), 'extraData' => ''];
-        $raw = 'accessKey='.$c['access_key'];
-        foreach (['amount', 'extraData', 'message', 'orderId', 'orderInfo', 'orderType', 'partnerCode', 'payType', 'requestId', 'responseTime', 'resultCode', 'transId'] as $k) {
-            $raw .= "&{$k}={$b[$k]}";
-        }
-        $b['signature'] = hash_hmac('sha256', $raw, $badSignature ? 'khoa-sai' : (string) $c['secret_key']);
-        $res = app(Kernel::class)->handle(Request::create('/payments/momo/ipn', 'POST', server: [
+        $id = 900000 + (++$this->seq);
+        $b = ['id' => $id, 'gateway' => 'Vietcombank', 'transactionDate' => now()->format('Y-m-d H:i:s'),
+            'accountNumber' => config('services.sepay.account_no'), 'subAccount' => '', 'code' => null,
+            'content' => 'CT DEN:'.$id.' '.$o->order_code.' thanh toan don hang', 'transferType' => 'in', 'description' => '',
+            'transferAmount' => $amount, 'accumulated' => 0, 'referenceCode' => $reference ?? 'FT'.$id];
+        $key = $badKey ? 'khoa-sai' : (string) config('services.sepay.api_key');
+        $res = app(Kernel::class)->handle(Request::create('/webhooks/sepay', 'POST', server: [
             'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'REMOTE_ADDR' => '127.0.0.1',
+            'HTTP_AUTHORIZATION' => 'Apikey '.$key,
         ], content: json_encode($b)));
-        $this->notes[] = "IPN resultCode={$resultCode}".($badSignature ? ' (sai chữ ký)' : '')." → HTTP {$res->getStatusCode()}";
+        $this->notes[] = "webhook {$amount} đ, ref {$b['referenceCode']}".($badKey ? ' (sai API Key)' : '')." → HTTP {$res->getStatusCode()}";
 
         return $res->getStatusCode();
+    }
+
+    /** Khách mở trang thanh toán: phát mã QR SePay cho đơn. */
+    private function qrOrder(): Order
+    {
+        $o = $this->order('vietqr');
+        $this->payments->startOnline($o, PaymentMethod::VietQr);
+        $this->later(3);
+
+        return $o;
     }
 
     private function later(int $minutes): void
@@ -203,72 +196,59 @@ class TrialScenario
         return $o;
     }
 
-    private function momoIpnThanhCong(bool $live): Order
+    private function sepayWebhookThanhCong(): Order
     {
-        $o = $this->order('momo');
-        $this->ipn($this->momoPayment($o, $live), 0);
+        $o = $this->qrOrder();
+        $this->webhook($o, $o->total_amount);
 
         return $o;
     }
 
-    private function momoIpnThatBai(bool $live): Order
+    private function sepayWebhookThieuTien(): Order
     {
-        $o = $this->order('momo');
-        $this->ipn($this->momoPayment($o, $live), 1006);
+        $o = $this->qrOrder();
+        $this->webhook($o, $o->total_amount - 10000);
 
         return $o;
     }
 
-    private function momoIpnGuiTrung(bool $live): Order
+    private function sepayWebhookGuiTrung(): Order
     {
-        $o = $this->order('momo');
-        $p = $this->momoPayment($o, $live);
-        $this->ipn($p, 0);
-        $this->ipn($p, 0);
+        $o = $this->qrOrder();
+        $ref = 'FTDUP'.$o->id;
+        $this->webhook($o, $o->total_amount, $ref);
+        $this->webhook($o, $o->total_amount, $ref); // SePay gửi lại cùng giao dịch
 
         return $o;
     }
 
-    private function momoIpnSaiChuKy(bool $live): Order
+    private function sepayWebhookSaiApiKey(): Order
     {
-        $o = $this->order('momo');
-        $this->ipn($this->momoPayment($o, $live), 0, badSignature: true);
+        $o = $this->qrOrder();
+        $this->webhook($o, $o->total_amount, badKey: true);
 
         return $o;
     }
 
-    private function momoKhongPhanHoi(bool $live): Order
+    private function sepayQuaHanChuaCoTien(): Order
     {
-        $o = $this->order('momo');
-        $this->momoPayment($o, $live);
-        $endpoint = config('momo.endpoint');
-        if (! $live) {
-            config(['momo.endpoint' => 'http://127.0.0.1:9']); // cổng không phản hồi: truy vấn trạng thái lỗi kết nối
-            $this->notes[] = 'truy vấn MoMo tới địa chỉ không phản hồi';
-        } else {
-            $this->notes[] = 'truy vấn MoMo sandbox thật';
-        }
-        try {
-            $this->later(31);
-            $this->expiry->run($o);
-        } finally {
-            config(['momo.endpoint' => $endpoint]);
-        }
+        $o = $this->qrOrder();
+        $this->later(31);
+        $this->expiry->run($o); // đã phát mã mà chưa thấy tiền: chờ đối soát, không tự hủy
 
         return $o;
     }
 
-    private function vietqrXacNhanTruocHan(): Order
+    private function sepayAdminXacNhanThuCong(): Order
     {
-        $o = $this->order('vietqr');
-        $this->payments->startOnline($o, PaymentMethod::VietQr);
+        $o = $this->qrOrder();
         $this->later(5);
-        $this->payments->confirmTransfer($o->fresh(), $o->total_amount, 'TRIALQR'.$o->id, 'Thử nghiệm: thấy tiền trong sao kê', $this->admin);
+        $this->payments->confirmTransfer($o->fresh(), $o->total_amount, 'TRIALQR'.$o->id, 'Thử nghiệm: webhook chưa tới, thấy tiền trong sao kê', $this->admin);
 
         return $o;
     }
 
-    private function vietqrQuaHanChuaPhatMa(): Order
+    private function sepayQuaHanChuaPhatMa(): Order
     {
         $o = $this->order('vietqr');
         $this->later(31);
@@ -277,22 +257,20 @@ class TrialScenario
         return $o;
     }
 
-    private function vietqrTienDenSauHuy(): Order
+    private function sepayTienDenSauHuy(): Order
     {
-        $o = $this->order('vietqr');
-        $this->payments->startOnline($o, PaymentMethod::VietQr);
-        $this->later(5);
+        $o = $this->qrOrder();
         $req = $this->cancels->request($o->fresh(), $o->user, 'Không thanh toán được, xin hủy đơn');
         $this->cancels->approve($req, $this->admin);
         $this->later(20);
-        $this->payments->confirmTransfer($o->fresh(), $o->total_amount, 'TRIALLATE'.$o->id, 'Thử nghiệm: tiền đến sau khi hủy', $this->admin);
+        $this->webhook($o, $o->total_amount);
 
         return $o;
     }
 
-    private function doiMomoSangCod(): Order
+    private function doiQrSangCod(): Order
     {
-        $o = $this->order('momo');
+        $o = $this->order('vietqr');
         $this->payments->changeMethod($o, PaymentMethod::Cod, $o->user);
 
         return $o;
@@ -308,10 +286,9 @@ class TrialScenario
     }
 
     /** @return array<string,string|int> */
-    private function row(int $stt, string $name, int $lan, ?Order $o, bool $live, string $error): array
+    private function row(int $stt, string $name, int $lan, ?Order $o, string $error): array
     {
         $o = $o?->fresh();
-        $usesMomo = str_starts_with($name, 'momo') || $name === 'doi_momo_sang_cod';
 
         return [
             'stt' => $stt, 'kich_ban' => $name, 'lan' => $lan,
@@ -321,7 +298,7 @@ class TrialScenario
             'trang_thai_thanh_toan' => $o?->payment_status->value ?? '',
             'so_giao_dich_thanh_cong' => $o ? $o->payments()->where('status', TransactionStatus::Succeeded->value)->count() : 0,
             'ho_so_doi_soat' => $o ? $o->reconciliations()->count() : 0,
-            'goi_cong_that' => $live && $usesMomo && $name !== 'doi_momo_sang_cod' ? 'có' : 'không',
+            'qua_webhook' => str_contains(implode(' ', $this->notes), 'webhook') ? 'có' : 'không',
             'ghi_chu' => implode('; ', $this->notes),
             'loi' => $error,
         ];

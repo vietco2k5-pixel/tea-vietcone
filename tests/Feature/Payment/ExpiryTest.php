@@ -9,7 +9,6 @@ use App\Domain\Order\Enums\OrderStatus;
 use App\Domain\Order\Order;
 use App\Domain\Payment\ExpireOverduePayments;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Group;
@@ -45,10 +44,9 @@ class ExpiryTest extends TestCase
         return (int) StockLevel::query()->where('variant_id', $o->items()->first()->variant_id)->value('reserved');
     }
 
-    public function test_pay11_unpaid_momo_order_is_cancelled_and_released(): void
+    public function test_pay11_qr_never_opened_is_cancelled_and_released(): void
     {
-        $o = $this->placedOnline('momo');
-        $this->payment($o, ['status' => 'failed', 'invalidated_at' => now()]);
+        $o = $this->placedOnline('vietqr');
         Carbon::setTestNow('2026-12-24 10:31:00');
 
         $r = app(ExpireOverduePayments::class)->run();
@@ -72,10 +70,10 @@ class ExpiryTest extends TestCase
         $this->assertDatabaseHas('payment_reconciliations', ['order_id' => $o->id, 'reason' => 'expired_unverified', 'status' => 'pending']);
     }
 
-    public function test_momo_unknown_goes_to_verification(): void
+    public function test_legacy_momo_unfinished_goes_to_verification(): void
     {
-        Http::fake(fn () => throw new ConnectionException('timeout'));
-        $o = $this->placedOnline('momo');
+        Http::preventStrayRequests(); // MoMo đã ngừng: không còn gọi cổng nào
+        $o = $this->onlineOrder('momo');
         $this->payment($o, ['status' => 'pending']);
         Carbon::setTestNow('2026-12-24 10:31:00');
 
@@ -83,20 +81,25 @@ class ExpiryTest extends TestCase
         $this->assertSame(OrderStatus::PendingVerification, $o->fresh()->status);
     }
 
-    public function test_momo_paid_at_last_moment_is_recorded(): void
+    public function test_sepay_money_after_expiry_closes_verification(): void
     {
-        $o = $this->placedOnline('momo');
-        $this->payment($o, ['status' => 'pending']);
-        Http::fake(['*' => Http::response(['resultCode' => 0, 'amount' => $o->total_amount, 'transId' => 123])]);
+        config(['services.sepay.api_key' => 'khoa-thu']);
+        $o = $this->placedOnline('vietqr');
+        $this->actingAs($o->user)->postJson("/api/v1/orders/{$o->order_code}/payments", ['method' => 'vietqr'])->assertOk();
         Carbon::setTestNow('2026-12-24 10:31:00');
+        app(ExpireOverduePayments::class)->run();
+        $this->assertSame(OrderStatus::PendingVerification, $o->fresh()->status);
 
-        $this->assertSame(1, app(ExpireOverduePayments::class)->run()['paid']);
+        $this->withHeader('Authorization', 'Apikey khoa-thu')->postJson('/webhooks/sepay', [
+            'id' => 1, 'transferType' => 'in', 'transferAmount' => $o->total_amount, 'content' => $o->order_code, 'referenceCode' => 'FT1',
+        ])->assertOk()->assertExactJson(['success' => true]);
         $this->assertSame(OrderStatus::PendingConfirmation, $o->fresh()->status);
+        $this->assertDatabaseHas('payment_reconciliations', ['order_id' => $o->id, 'reason' => 'expired_unverified', 'status' => 'resolved', 'result' => 'paid']);
     }
 
     public function test_expiry_is_idempotent(): void
     {
-        $o = $this->placedOnline('momo');
+        $o = $this->placedOnline('vietqr');
         Carbon::setTestNow('2026-12-24 10:31:00');
         app(ExpireOverduePayments::class)->run();
         app(ExpireOverduePayments::class)->run();
@@ -108,7 +111,7 @@ class ExpiryTest extends TestCase
 
     public function test_not_yet_expired_is_untouched(): void
     {
-        $o = $this->placedOnline('momo');
+        $o = $this->placedOnline('vietqr');
         Carbon::setTestNow('2026-12-24 10:29:00');
         app(ExpireOverduePayments::class)->run();
         $this->assertSame(OrderStatus::PendingPayment, $o->fresh()->status);
@@ -116,8 +119,8 @@ class ExpiryTest extends TestCase
 
     public function test_pay13_verification_order_cannot_retry_or_change_method(): void
     {
-        $o = $this->onlineOrder('momo', ['status' => 'pending_verification', 'payment_status' => 'pending_verification']);
-        $this->actingAs($o->user)->postJson("/api/v1/orders/{$o->order_code}/payments", ['method' => 'momo'])->assertUnprocessable();
+        $o = $this->onlineOrder('vietqr', ['status' => 'pending_verification', 'payment_status' => 'pending_verification']);
+        $this->actingAs($o->user)->postJson("/api/v1/orders/{$o->order_code}/payments", ['method' => 'vietqr'])->assertUnprocessable();
         $this->actingAs($o->user)->postJson("/api/v1/orders/{$o->order_code}/payment-method", ['method' => 'cod'])->assertUnprocessable();
     }
 
@@ -135,7 +138,7 @@ class ExpiryTest extends TestCase
 
     public function test_lazy_expiry_on_order_view(): void
     {
-        $o = $this->placedOnline('momo');
+        $o = $this->placedOnline('vietqr');
         Carbon::setTestNow('2026-12-24 10:31:00');
         $this->actingAs($o->user)->getJson("/api/v1/orders/{$o->order_code}")->assertOk()->assertJsonPath('data.status', 'cancelled');
     }

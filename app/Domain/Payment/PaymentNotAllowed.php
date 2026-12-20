@@ -25,7 +25,7 @@ class PaymentNotAllowed extends RuntimeException
 
     public static function vietQrIssued(): self
     {
-        return new self('Mã chuyển khoản VietQR đã được tạo và vẫn có thể nhận tiền, nên không thể đổi phương thức.', 'vietqr_issued');
+        return new self('Mã QR chuyển khoản đã được tạo và vẫn có thể nhận tiền, nên không thể đổi phương thức.', 'vietqr_issued');
     }
 
     public static function notAllowed(string $message = 'Đơn hiện không thể thanh toán hoặc đổi phương thức.'): self

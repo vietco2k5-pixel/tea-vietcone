@@ -41,7 +41,7 @@ import Icon from '@/components/ui/Icon.vue';
     <div class="border-t border-white/10">
       <div class="container-page flex flex-col gap-2 py-5 text-xs text-paper/60 sm:flex-row sm:justify-between">
         <p>© 2026 Chè Việt Tân Cương. Website đồ án tốt nghiệp, dữ liệu sản phẩm và giao dịch là dữ liệu thử nghiệm.</p>
-        <p>Thanh toán: COD, MoMo, VietQR</p>
+        <p>Thanh toán: COD, chuyển khoản QR (SePay)</p>
       </div>
     </div>
   </footer>
