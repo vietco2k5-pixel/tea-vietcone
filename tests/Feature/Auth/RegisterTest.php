@@ -41,6 +41,19 @@ class RegisterTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_register_still_succeeds_when_mail_server_fails(): void
+    {
+        // Máy chủ SMTP từ chối đăng nhập (sai mật khẩu ứng dụng Gmail) không được làm hỏng việc đăng ký.
+        config(['mail.default' => 'failing']);
+        config(['mail.mailers.failing' => ['transport' => 'smtp', 'host' => '127.0.0.1', 'port' => 1, 'timeout' => 1]]);
+
+        $this->postJson('/api/v1/auth/register', $this->payload())
+            ->assertCreated()
+            ->assertJsonPath('data.email_verified', false);
+
+        $this->assertAuthenticatedAs(User::where('email', 'an@example.test')->firstOrFail());
+    }
+
     public function test_register_rejects_duplicate_email_case_insensitive(): void
     {
         User::factory()->create(['email' => 'a@x.test']);

@@ -58,9 +58,17 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->status === UserStatus::Locked;
     }
 
+    /**
+     * Lỗi gửi mail (SMTP sai mật khẩu, máy chủ mail chết...) chỉ được ghi log, không làm hỏng việc đăng ký:
+     * tài khoản đã được tạo và người dùng có thể bấm "Gửi lại email xác minh" sau khi sửa cấu hình mail.
+     */
     public function sendEmailVerificationNotification(): void
     {
-        $this->notify(new VerifyEmailVi);
+        try {
+            $this->notify(new VerifyEmailVi);
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     public function sendPasswordResetNotification($token): void
