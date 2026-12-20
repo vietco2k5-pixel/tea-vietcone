@@ -8,8 +8,6 @@ use App\Domain\Order\Enums\PaymentMethod;
 use App\Domain\Order\Enums\PaymentStatus;
 use App\Domain\Order\Order;
 use App\Domain\Order\OrderWorkflow;
-use App\Domain\Payment\Gateways\MomoGateway;
-use App\Domain\Payment\Gateways\MomoResult;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -20,12 +18,11 @@ class ExpireOverduePayments
 {
     public function __construct(
         private PaymentService $payments,
-        private MomoGateway $momo,
         private OrderWorkflow $workflow,
         private InventoryService $inventory,
     ) {}
 
-    /** @return array{cancelled:int, verification:int, paid:int} */
+    /** @return array{cancelled:int, verification:int, paid:int} paid luôn 0: tiền về đã được webhook SePay ghi nhận trước khi hết hạn. */
     public function run(?Order $only = null): array
     {
         $result = ['cancelled' => 0, 'verification' => 0, 'paid' => 0];
@@ -45,22 +42,9 @@ class ExpireOverduePayments
 
     private function expire(Order $order): ?string
     {
-        // Hỏi MoMo trước, ngoài khóa, để không giữ khóa trong lúc chờ mạng.
-        $unknown = false;
-        foreach ($order->payments()->where('method', PaymentMethod::Momo->value)->whereNull('invalidated_at')
-            ->where('status', '!=', TransactionStatus::Succeeded->value)->get() as $p) {
-            $r = $this->momo->query($p);
-            if ($r->state === 'succeeded' && $r->transId !== null && $r->amount !== null) {
-                $this->payments->recordSuccess($p, $r->amount, $r->transId, $r->raw);
-
-                return 'paid';
-            }
-            if ($r->state === 'failed') {
-                $this->payments->recordFailure($p, MomoResult::failureStatus($r->resultCode), $r->raw);
-            } else {
-                $unknown = true;
-            }
-        }
+        // Giao dịch MoMo cũ còn dở (từ trước khi ngừng MoMo) không còn cổng để hỏi: coi là chưa rõ kết quả.
+        $unknown = $order->payments()->where('method', PaymentMethod::Momo->value)->whereNull('invalidated_at')
+            ->where('status', '!=', TransactionStatus::Succeeded->value)->exists();
 
         return DB::transaction(function () use ($order, $unknown) {
             /** @var Order $locked */

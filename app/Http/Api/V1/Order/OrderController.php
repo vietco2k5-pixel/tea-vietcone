@@ -4,6 +4,7 @@ namespace App\Http\Api\V1\Order;
 
 use App\Domain\Invoice\InvoicePdf;
 use App\Domain\Order\Enums\OrderStatus;
+use App\Domain\Order\Enums\PaymentMethod;
 use App\Domain\Order\Order;
 use App\Domain\Order\PlaceOrder;
 use App\Domain\Payment\ExpireOverduePayments;
@@ -44,7 +45,7 @@ class OrderController
         }
         $d = $request->validate([
             'address_id' => ['required', 'integer'],
-            'payment_method' => ['required', Rule::in(['cod', 'momo', 'vietqr'])],
+            'payment_method' => ['required', Rule::in(PaymentMethod::selectableValues())],
             'variant_ids' => ['required', 'array', 'min:1', 'max:50'],
             'variant_ids.*' => ['integer'],
             'note' => ['nullable', 'string', 'max:500'],

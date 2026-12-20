@@ -25,8 +25,7 @@ const POLICIES: Record<string, { title: string; sections: { h: string; p: string
     title: 'Phương thức thanh toán',
     sections: [
       { h: 'Thanh toán khi nhận hàng (COD)', p: 'Bạn trả tiền mặt cho nhân viên giao hàng khi nhận.' },
-      { h: 'Ví MoMo', p: 'Thanh toán trực tuyến qua ví MoMo; đơn được xác nhận ngay khi giao dịch thành công.' },
-      { h: 'Chuyển khoản VietQR', p: 'Quét mã QR bằng ứng dụng ngân hàng; nội dung chuyển khoản có sẵn mã đơn để đối soát.' },
+      { h: 'Chuyển khoản QR (SePay)', p: 'Quét mã QR bằng ứng dụng ngân hàng; nội dung chuyển khoản có sẵn mã đơn. Đơn được xác nhận tự động khi SePay báo tiền về.' },
     ],
   },
   'bao-mat': {

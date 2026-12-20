@@ -66,7 +66,7 @@ trait OrderTestHelpers
     /** Đặt một đơn thật qua API (giữ kho), tùy chọn ghi nhận đã thanh toán trực tuyến. */
     protected function placedOrder(string $method = 'cod', int $stock = 5, int $qty = 2, bool $paid = false): Order
     {
-        config(['services.vietqr' => ['bank_id' => '970436', 'account_no' => '0123456789', 'account_name' => 'CHE VIET']]);
+        config(['services.sepay.bank' => '970436', 'services.sepay.account_no' => '0123456789', 'services.sepay.account_name' => 'CHE VIET']);
         $u = $this->customerWithAddress();
         $v = $this->stockedVariant($stock);
         $this->fillCart($u, [$v->id => $qty]);

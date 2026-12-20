@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/api/client';
 import { money } from '@/format';
@@ -7,7 +7,10 @@ import type { Order } from '@/types';
 import PaymentCountdown from '@/components/order/PaymentCountdown.vue';
 import { useUiStore } from '@/stores/ui';
 
-/** Thanh toán trực tuyến (UC-07). Không bao giờ coi là đã trả dựa trên trình duyệt (PAY-09). */
+/**
+ * Thanh toán chuyển khoản QR qua SePay (UC-07). Trình duyệt không bao giờ tự coi là đã trả (PAY-09):
+ * chỉ webhook SePay (máy chủ) hoặc quản trị viên ghi nhận; trang này chỉ hỏi lại trạng thái đơn.
+ */
 const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
@@ -17,6 +20,7 @@ const qrUrl = ref<string | null>(null);
 const error = ref('');
 const busy = ref(false);
 const expired = ref(false);
+let poll: ReturnType<typeof setInterval> | undefined;
 
 const detailUrl = computed(() => `/tai-khoan/don-hang/${code}`);
 
@@ -26,7 +30,25 @@ async function load() {
     router.replace(detailUrl.value);
     return;
   }
-  if (order.value.payment_method === 'vietqr') await start(); // phát (hoặc lấy lại) mã QR
+  if (order.value.payment_method === 'vietqr') {
+    await start(); // phát (hoặc lấy lại) mã QR
+    poll ??= setInterval(checkPaid, 5000);
+  }
+}
+
+/** Hỏi lại trạng thái đơn; khi webhook SePay đã ghi nhận tiền về thì chuyển sang trang đơn. */
+async function checkPaid() {
+  if (expired.value) return clearInterval(poll);
+  try {
+    const o = (await api.get<{ data: Order }>(`/orders/${encodeURIComponent(code)}`)).data;
+    if (o.status !== 'pending_payment') {
+      clearInterval(poll);
+      if (o.payment_status === 'paid') ui.toast('Đã nhận thanh toán. Cảm ơn bạn!');
+      router.replace(detailUrl.value);
+    }
+  } catch {
+    /* lỗi mạng tạm thời: thử lại ở lượt sau */
+  }
 }
 
 async function start() {
@@ -34,8 +56,7 @@ async function start() {
   busy.value = true;
   error.value = '';
   try {
-    const r = (await api.post<{ data: { pay_url: string | null; qr_url: string | null } }>(`/orders/${encodeURIComponent(code)}/payments`, { method: order.value.payment_method })).data;
-    if (r.pay_url) window.location.href = r.pay_url;
+    const r = (await api.post<{ data: { qr_url: string | null } }>(`/orders/${encodeURIComponent(code)}/payments`, { method: order.value.payment_method })).data;
     qrUrl.value = r.qr_url;
   } catch (e) {
     error.value = (e as Error).message;
@@ -50,6 +71,7 @@ async function copy(text: string, what: string) {
 }
 
 onMounted(() => load().catch((e) => (error.value = (e as Error).message)));
+onBeforeUnmount(() => clearInterval(poll));
 </script>
 
 <template>
@@ -74,12 +96,7 @@ onMounted(() => load().catch((e) => (error.value = (e as Error).message)));
         </div>
       </div>
 
-      <template v-if="order.payment_method === 'momo'">
-        <p class="mt-5">Bạn sẽ được chuyển sang trang MoMo để xác nhận thanh toán. Sau khi thanh toán xong, MoMo đưa bạn quay lại trang đơn hàng.</p>
-        <button type="button" class="btn-primary mt-6 w-full sm:w-auto" :disabled="busy || expired" data-test="pay-momo" @click="start">
-          {{ busy ? 'Đang kết nối MoMo…' : 'Thanh toán bằng MoMo' }}
-        </button>
-      </template>
+      <p v-if="order.payment_method === 'momo'" class="mt-5">Ví MoMo đã ngừng hỗ trợ. Hãy đổi sang chuyển khoản QR hoặc thanh toán khi nhận hàng ở trang chi tiết đơn.</p>
 
       <template v-else-if="order.payment_method === 'vietqr'">
         <div class="mt-6 grid gap-6 sm:grid-cols-[220px_1fr] sm:items-start">
@@ -98,7 +115,10 @@ onMounted(() => load().catch((e) => (error.value = (e as Error).message)));
             </div>
           </dl>
         </div>
-        <p class="mt-6 rounded-lg bg-leaf-50 p-4 text-sm">Cửa hàng xác nhận sau khi kiểm tra giao dịch trên sao kê ngân hàng. Bạn không cần ở lại trang này; trạng thái đơn sẽ cập nhật trong mục Đơn hàng.</p>
+        <p class="mt-6 rounded-lg bg-leaf-50 p-4 text-sm" data-test="sepay-note">
+          Đơn được xác nhận tự động vài giây sau khi tiền về tài khoản cửa hàng (qua SePay), trang này sẽ tự chuyển. Hãy giữ đúng nội dung chuyển khoản là mã đơn.
+          Bạn cũng có thể đóng trang; trạng thái đơn vẫn cập nhật trong mục Đơn hàng.
+        </p>
       </template>
 
       <p v-if="expired" class="mt-5 text-sm text-ink-muted">Đã hết thời gian thanh toán. Mở lại trang đơn hàng để xem trạng thái mới nhất.</p>

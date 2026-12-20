@@ -17,7 +17,7 @@ class PaymentController
 
     public function start(Request $request, string $code): JsonResponse
     {
-        $d = $request->validate(['method' => ['required', Rule::in(['momo', 'vietqr'])]]);
+        $d = $request->validate(['method' => ['required', Rule::in(['vietqr'])]]);
         $order = OrderController::ownOrFail($request, $code);
         $p = $this->payments->startOnline($order, PaymentMethod::from($d['method']));
 
@@ -31,7 +31,7 @@ class PaymentController
 
     public function changeMethod(Request $request, string $code): OrderResource
     {
-        $d = $request->validate(['method' => ['required', Rule::in(['cod', 'momo', 'vietqr'])]]);
+        $d = $request->validate(['method' => ['required', Rule::in(PaymentMethod::selectableValues())]]);
         $order = $this->payments->changeMethod(OrderController::ownOrFail($request, $code), PaymentMethod::from($d['method']), $request->user());
 
         return new OrderResource($order->load(['items', 'histories', 'payments']));

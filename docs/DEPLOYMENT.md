@@ -27,7 +27,7 @@
 | `SANCTUM_STATEFUL_DOMAINS` | `<tên-dự-án>.vercel.app` |
 | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | Gmail SMTP: `smtp`, `smtp.gmail.com`, `587`, địa chỉ Gmail, mật khẩu ứng dụng, địa chỉ Gmail |
 
-Các biến cho MoMo, VietQR, trợ lý AI (OrcaRouter), Viettel Post và cron xem mục 5.
+Các biến cho thanh toán SePay, trợ lý AI (OrcaRouter), Viettel Post và cron xem mục 5.
 
 4. Bấm **Deploy**. Mở `https://<tên-dự-án>.vercel.app/api/v1/health`, kết quả đúng là `{"status":"ok",...}`.
 
@@ -58,8 +58,13 @@ Mở http://localhost:8080. Compose dựng image giống hệt Vercel và một 
 
 - Tác vụ định kỳ (hết hạn thanh toán): `CRON_TOKEN` (chuỗi ngẫu nhiên dài, ví dụ `php -r "echo bin2hex(random_bytes(24));"`); để trống thì đường dẫn cron trả 404. Tạo job trên https://cron-job.org gọi `https://<tên-dự-án>.vercel.app/cron/payments/expire?token=<CRON_TOKEN>` mỗi 5 phút.
 - Thanh toán: `PAYMENT_TTL_MINUTES` (mặc định 30).
-- VietQR: `VIETQR_BANK_ID` (mã BIN ngân hàng, ví dụ 970436), `VIETQR_ACCOUNT_NO`, `VIETQR_ACCOUNT_NAME` (viết hoa không dấu). Thiếu một trong ba thì khách chọn VietQR sẽ nhận thông báo "chưa cấu hình", các phương thức khác vẫn chạy. VietQR không bao giờ tự xác nhận: quản trị viên đối chiếu sao kê rồi bấm xác nhận.
-- MoMo: `MOMO_ENDPOINT` = `https://payment.momo.vn` (production) hoặc `https://test-payment.momo.vn` (sandbox, mặc định), cùng `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY`. Sandbox để trống khóa thì dùng bộ khóa thử nghiệm công khai; production bắt buộc khóa thật từ tài khoản MoMo Business (M4B) đã xác minh, thiếu thì MoMo tự ẩn khỏi trang thanh toán. `APP_URL` phải là địa chỉ https thật của trang để MoMo gọi IPN `/payments/momo/ipn`.
+- Chuyển khoản QR qua SePay (thay MoMo; web chỉ nhận webhook, không gọi API nào của SePay):
+  - Tài khoản nhận tiền: `SEPAY_BANK` (short_name hoặc BIN ngân hàng, ví dụ `MBBank`, `Vietcombank`, `970422`), `SEPAY_ACCOUNT_NO`, `SEPAY_ACCOUNT_NAME` (viết hoa không dấu). Tài khoản này phải đã liên kết trong SePay. Thiếu một trong ba thì chuyển khoản QR bị ẩn ở trang đặt hàng. Biến cũ `VIETQR_*` vẫn được đọc nếu chưa đặt `SEPAY_*`.
+  - `SEPAY_API_KEY`: mã tự đặt (chuỗi ngẫu nhiên dài, ví dụ `php -r "echo bin2hex(random_bytes(24));"`).
+  - Trên my.sepay.vn → Webhooks → Thêm webhook: sự kiện "Có tiền vào", URL `https://<tên-dự-án>.vercel.app/webhooks/sepay`, kiểu xác thực "API Key" và dán đúng `SEPAY_API_KEY`, Content-Type `application/json`. SePay gửi header `Authorization: Apikey <SEPAY_API_KEY>`; sai hoặc thiếu thì web trả 401. Nên khai báo cấu trúc mã thanh toán tiền tố `CV` (mã đơn dạng `CV261220ABCD`); không khai báo thì web vẫn tự tìm mã đơn trong nội dung chuyển khoản.
+  - Tiền về đúng số tiền: đơn tự chuyển sang "Chờ xác nhận". Lệch số tiền, tiền đến sau khi hủy, chuyển thừa hoặc chuyển vào đơn COD: tạo hồ sơ ở trang Đối soát. SePay gửi lại cùng giao dịch không bị ghi nhận hai lần. Khi webhook chưa tới, quản trị viên vẫn bấm "Xác nhận chuyển khoản thủ công" được.
+  - Ảnh QR lấy từ `https://qr.sepay.vn/img` (đổi bằng `SEPAY_QR_URL`, mẫu `SEPAY_QR_TEMPLATE`, mặc định `compact`).
+- MoMo đã ngừng: đơn MoMo cũ trong dữ liệu mẫu chỉ còn để xem; không nhận đơn MoMo mới, các biến `MOMO_*` có thể xóa.
 - Trợ lý AI (OrcaRouter, chuẩn OpenAI): `ORCAROUTER_API_KEY` (khóa lấy trong tài khoản OrcaRouter), `ORCAROUTER_BASE_URL` (mặc định `https://api.orcarouter.ai/v1`), `ORCAROUTER_MODEL` (mặc định `orcarouter/free`), `ADVISOR_LLM_TIMEOUT` (giây, mặc định 8). Để trống khóa thì trợ lý vẫn chạy bằng bộ tư vấn theo luật; lỗi mạng, hết hạn mức hoặc quá thời gian chờ cũng tự chuyển sang luật. Số điện thoại, email và số thẻ trong câu hỏi được xóa trước khi gửi đi.
 
 - Viettel Post (chỉ môi trường Dev/Test): `VTP_BASE_URL` (mặc định `https://partnerdev.viettelpost.vn/v2`), `VTP_USERNAME`, `VTP_PASSWORD` (tài khoản đối tác Dev/Test), `VTP_SERVICE` (mã dịch vụ, mặc định `VCN`), `VTP_WEBHOOK_SECRET` (chuỗi ngẫu nhiên dài). Khi quản trị viên bấm "Bàn giao vận chuyển" mà không nhập mã, hệ thống tạo vận đơn trên Viettel Post; lỗi từ hãng hiện ngay và đơn giữ trạng thái "Đang chuẩn bị" để thử lại hoặc nhập mã tay. Phí khách trả vẫn theo khu vực cửa hàng cấu hình. Thiếu tài khoản thì dùng vận chuyển mô phỏng (mã `MP` + mã đơn) và quản trị viên bấm thử "giao thành công/không thành công" trên trang chi tiết đơn.

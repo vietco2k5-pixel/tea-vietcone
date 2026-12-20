@@ -4,12 +4,8 @@ namespace App\Domain\Order;
 
 use App\Domain\Inventory\InventoryService;
 use App\Domain\Order\Enums\OrderStatus;
-use App\Domain\Order\Enums\PaymentMethod;
 use App\Domain\Order\Enums\PaymentStatus;
-use App\Domain\Payment\Gateways\MomoGateway;
-use App\Domain\Payment\Gateways\MomoResult;
 use App\Domain\Payment\Payment;
-use App\Domain\Payment\PaymentService;
 use App\Domain\Payment\Refund;
 use App\Domain\Payment\TransactionStatus;
 use App\Models\User;
@@ -21,8 +17,6 @@ class CancellationService
     public function __construct(
         private OrderWorkflow $workflow,
         private InventoryService $inventory,
-        private PaymentService $payments,
-        private MomoGateway $momo,
     ) {}
 
     public function request(Order $o, User $user, string $reason): CancellationRequest
@@ -43,20 +37,6 @@ class CancellationService
 
     public function approve(CancellationRequest $r, User $admin): CancellationRequest
     {
-        // Hỏi MoMo trước (ngoài khóa) cho các giao dịch chưa kết thúc; chưa rõ thì phải đối soát trước (CAN-09).
-        $order = $r->order;
-        foreach ($order->payments()->where('method', PaymentMethod::Momo->value)->whereNull('invalidated_at')
-            ->where('status', '!=', TransactionStatus::Succeeded->value)->get() as $p) {
-            $res = $this->momo->query($p);
-            if ($res->state === 'succeeded' && $res->transId !== null && $res->amount !== null) {
-                $this->payments->recordSuccess($p, $res->amount, $res->transId, $res->raw);
-            } elseif ($res->state === 'failed') {
-                $this->payments->recordFailure($p, MomoResult::failureStatus($res->resultCode), $res->raw);
-            } else {
-                throw new OrderActionRefused('Chưa xác định được kết quả thanh toán MoMo. Hãy đối soát trước khi chấp nhận hủy.', 'reconcile_first');
-            }
-        }
-
         return DB::transaction(function () use ($r, $admin) {
             $req = $this->lockPending($r);
             /** @var Order $order */

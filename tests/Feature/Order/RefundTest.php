@@ -17,7 +17,7 @@ class RefundTest extends TestCase
     {
         $this->seedShipping();
         $admin = User::factory()->admin()->create();
-        $o = $this->placedOrder('momo', paid: true);
+        $o = $this->placedOrder('vietqr', paid: true);
         $o->update(['payment_status' => 'refund_pending']);
         $half = Refund::query()->create(['order_id' => $o->id, 'amount' => 100000, 'status' => 'pending', 'reason' => 'Hoàn một phần']);
         $rest = Refund::query()->create(['order_id' => $o->id, 'amount' => $o->total_amount - 100000, 'status' => 'pending', 'reason' => 'Hoàn phần còn lại']);
@@ -36,7 +36,7 @@ class RefundTest extends TestCase
     public function test_failed_refund_requires_note(): void
     {
         $this->seedShipping();
-        $o = $this->placedOrder('momo', paid: true);
+        $o = $this->placedOrder('vietqr', paid: true);
         $r = Refund::query()->create(['order_id' => $o->id, 'amount' => 1000, 'status' => 'pending', 'reason' => 'x']);
         $this->actingAs(User::factory()->admin()->create())->postJson("/api/v1/admin/refunds/{$r->id}/fail", [])->assertUnprocessable()->assertJsonValidationErrors('note');
     }

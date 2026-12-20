@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * FR-06/08/09/16/21: khách đặt COD và VietQR; quản trị viên xác nhận chuyển khoản rồi đưa đơn tới hoàn thành; khách tải phiếu PDF.
  * Cần tài khoản đã seed: E2E_CUSTOMER_EMAIL/PASSWORD (trùng SEED_E2E_CUSTOMER_*), E2E_ADMIN_EMAIL/PASSWORD,
- * và cửa hàng đã cấu hình VIETQR_* (nếu không, VietQR bị ẩn ở trang đặt hàng).
+ * và cửa hàng đã cấu hình SEPAY_* (nếu không, chuyển khoản QR bị ẩn ở trang đặt hàng).
  */
 const customer = { email: process.env.E2E_CUSTOMER_EMAIL, password: process.env.E2E_CUSTOMER_PASSWORD };
 const admin = { email: process.env.E2E_ADMIN_EMAIL, password: process.env.E2E_ADMIN_PASSWORD };

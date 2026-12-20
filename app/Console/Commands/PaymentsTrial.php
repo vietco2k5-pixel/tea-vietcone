@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 /** 24 giao dịch thanh toán thử nghiệm (12 kịch bản × 2 lần) cho chương 4. Không để lại dữ liệu: mọi thay đổi bị rollback. */
 class PaymentsTrial extends Command
 {
-    protected $signature = 'payments:trial {--out=bao-cao/so-lieu/thanh-toan.csv} {--live-momo : Gọi thật cổng MoMo sandbox khi tạo giao dịch} {--force : Cho phép chạy khi APP_ENV=production}';
+    protected $signature = 'payments:trial {--out=bao-cao/so-lieu/thanh-toan.csv} {--force : Cho phép chạy khi APP_ENV=production}';
 
     protected $description = 'Chạy 24 giao dịch thanh toán thử nghiệm đủ các trạng thái, ghi kết quả ra CSV';
 
@@ -20,17 +20,11 @@ class PaymentsTrial extends Command
 
             return self::FAILURE;
         }
-        $live = (bool) $this->option('live-momo');
-        if ($live && ! str_contains((string) config('momo.endpoint'), 'test-payment.momo.vn')) {
-            $this->error('--live-momo chỉ dùng với MoMo sandbox (MOMO_ENDPOINT=https://test-payment.momo.vn).');
-
-            return self::FAILURE;
-        }
 
         $started = now();
         DB::beginTransaction();
         try {
-            $rows = $trial->run($live);
+            $rows = $trial->run();
         } finally {
             DB::rollBack();
         }
@@ -48,8 +42,8 @@ class PaymentsTrial extends Command
         $errors = count(array_filter($rows, fn ($r) => $r['loi'] !== ''));
         $this->table(['STT', 'Kịch bản', 'Đơn', 'Thanh toán', 'GD thành công', 'Đối soát', 'Lỗi'],
             array_map(fn ($r) => [$r['stt'], $r['kich_ban'], $r['trang_thai_cuoi_don'], $r['trang_thai_thanh_toan'], $r['so_giao_dich_thanh_cong'], $r['ho_so_doi_soat'], $r['loi']], $rows));
-        $this->info(sprintf('%d giao dịch, %d lỗi. MoMo: %s. Bắt đầu %s, CSDL %s. CSV: %s',
-            count($rows), $errors, $live ? 'gọi thật sandbox' : 'không gọi cổng', $started->format('d/m/Y H:i'), DB::connection()->getDriverName(), $out));
+        $this->info(sprintf('%d giao dịch, %d lỗi. SePay: webhook mô phỏng qua route thật. Bắt đầu %s, CSDL %s. CSV: %s',
+            count($rows), $errors, $started->format('d/m/Y H:i'), DB::connection()->getDriverName(), $out));
 
         return $errors ? self::FAILURE : self::SUCCESS;
     }
