@@ -16,7 +16,9 @@ class EmailVerificationController
     {
         $status = $this->resolve($request, $id, $hash);
 
-        return redirect()->away(rtrim(config('app.url'), '/').'/xac-minh-email?trang-thai='.$status);
+        // Chuyển về cùng tên miền với liên kết trong email (không dùng APP_URL): nếu APP_URL trỏ sang một bản deploy
+        // đang bật Vercel Deployment Protection thì khách sẽ bị bắt đăng nhập Vercel.
+        return redirect('/xac-minh-email?trang-thai='.$status);
     }
 
     private function resolve(Request $request, int $id, string $hash): string

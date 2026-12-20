@@ -26,7 +26,7 @@ class RegisterTest extends TestCase
         ], $overrides);
     }
 
-    public function test_register_creates_unverified_customer_and_sends_verification(): void
+    public function test_register_creates_unverified_customer_sends_verification_and_does_not_log_in(): void
     {
         Notification::fake();
 
@@ -38,7 +38,8 @@ class RegisterTest extends TestCase
 
         $user = User::where('email', 'an@example.test')->firstOrFail();
         Notification::assertSentTo($user, VerifyEmailVi::class);
-        $this->assertAuthenticatedAs($user);
+        // Không tự đăng nhập: khách kích hoạt qua email rồi đăng nhập.
+        $this->assertGuest('web');
     }
 
     public function test_register_still_succeeds_when_mail_server_fails(): void
@@ -51,7 +52,7 @@ class RegisterTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.email_verified', false);
 
-        $this->assertAuthenticatedAs(User::where('email', 'an@example.test')->firstOrFail());
+        $this->assertDatabaseHas('users', ['email' => 'an@example.test']);
     }
 
     public function test_register_rejects_duplicate_email_case_insensitive(): void

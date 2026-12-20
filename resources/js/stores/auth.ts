@@ -26,10 +26,9 @@ export const useAuthStore = defineStore('auth', () => {
     await useCartStore().mergeGuest().catch(() => undefined);
   }
 
-  async function register(payload: Record<string, string>) {
-    user.value = (await api.post<{ data: User }>('/auth/register', payload)).data;
-    resetCsrf();
-    await useCartStore().mergeGuest().catch(() => undefined);
+  /** Đăng ký không tự đăng nhập: trả về email đã đăng ký để trang hiển thị nhắc kích hoạt. */
+  async function register(payload: Record<string, string>): Promise<User> {
+    return (await api.post<{ data: User }>('/auth/register', payload)).data;
   }
 
   async function logout() {

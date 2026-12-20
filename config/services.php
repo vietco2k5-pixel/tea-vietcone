@@ -50,4 +50,14 @@ return [
         'qr_template' => env('SEPAY_QR_TEMPLATE') ?: 'compact',
     ],
 
+    /*
+    | Đăng nhập nhanh bằng Google (OAuth). Tạo OAuth Client ID loại "Web application" trong Google Cloud Console,
+    | Authorized redirect URI = <APP_URL>/auth/google/callback. Để trống thì nút Google tự ẩn.
+    */
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI') ?: rtrim((string) env('APP_URL', 'http://localhost'), '/').'/auth/google/callback',
+    ],
+
 ];
