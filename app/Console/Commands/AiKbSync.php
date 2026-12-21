@@ -17,10 +17,15 @@ class AiKbSync extends Command
         if ($this->option('contextualize')) {
             config(['ai.kb.contextualize_llm' => true]);
         }
-        $r = $sync->run(embed: ! $this->option('no-embed'));
+        // CLI không giới hạn thời gian: chờ theo Retry-After cho tới khi embed xong.
+        $r = $sync->run(embed: ! $this->option('no-embed'), waitSeconds: 3600);
         $this->table(['Tài liệu', 'Đoạn', 'Đổi', 'Xóa', 'Đã embed', 'Model embedding'], [[
             $r['documents'], $r['chunks'], $r['changed'], $r['removed'], $r['embedded'], $r['embedding_model'] ?? '(tắt – chỉ BM25)',
         ]]);
+
+        if ($r['embedding_error']) {
+            $this->warn('Embedding dừng giữa chừng: '.$r['embedding_error'].' Còn '.$r['embedding_pending'].' đoạn, chạy lại lệnh để làm tiếp.');
+        }
 
         return self::SUCCESS;
     }

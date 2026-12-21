@@ -11,6 +11,7 @@ use App\Domain\Catalog\Product;
 use Database\Seeders\TeaKnowledgeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
@@ -119,6 +120,41 @@ class KnowledgeBaseTest extends TestCase
         // Đổi model thì đồng bộ lại tạo vector mới cho mọi đoạn.
         config(['ai.voyage.model' => 'voyage-4-lite']);
         $this->assertSame($r['chunks'], app(KbSync::class)->run()['embedded']);
+    }
+
+    public function test_voyage_rate_limit_keeps_progress_and_resumes(): void
+    {
+        config(['ai.voyage.api_key' => 'voyage-test', 'ai.voyage.base_url' => 'https://api.voyageai.com/v1', 'ai.kb.embedding_dimensions' => 3, 'ai.kb.embedding_batch_tokens' => 2000]);
+        $calls = 0;
+        Http::fake(['api.voyageai.com/v1/embeddings' => function (Request $r) use (&$calls) {
+            if (++$calls === 2) {
+                return Http::response(['detail' => 'You have exceeded the rate limit.'], 429, ['Retry-After' => '30']);
+            }
+
+            return Http::response(['data' => array_map(fn ($i) => ['index' => $i, 'embedding' => [0, 1, 0]], array_keys($r['input']))]);
+        }]);
+
+        $r = app(KbSync::class)->run();
+        $this->assertGreaterThan(0, $r['embedded']);
+        $this->assertGreaterThan(0, $r['embedding_pending']);
+        $this->assertSame($r['chunks'], $r['embedded'] + $r['embedding_pending']);
+        $this->assertSame(30, $r['retry_after']);
+        $this->assertSame($r['embedded'], KbChunk::query()->where('embedding_model', 'voyage:voyage-4:3')->count());
+
+        // Đang tạm nghỉ: câu hỏi của khách không gọi Voyage, vẫn trả lời bằng BM25.
+        $before = $calls;
+        $this->assertSame('policy:returns', app(HybridSearch::class)->search('trả hàng', ['policy'])[0]['source_key']);
+        $this->assertSame($before, $calls);
+        $again = app(KbSync::class)->run();
+        $this->assertSame(0, $again['embedded']);
+        $this->assertSame($before, $calls);
+
+        // Hết thời gian chờ: đồng bộ lần sau chỉ làm phần còn lại.
+        Cache::forget(Embedder::COOLDOWN_KEY);
+        $last = app(KbSync::class)->run();
+        $this->assertSame($r['embedding_pending'], $last['embedded']);
+        $this->assertSame(0, $last['embedding_pending']);
+        $this->assertNull($last['embedding_error']);
     }
 
     public function test_voyage_failure_falls_back_to_bm25(): void

@@ -21,8 +21,11 @@ class KbSync
         private readonly Embedder $embedder,
     ) {}
 
-    /** @return array{documents: int, chunks: int, changed: int, removed: int, embedded: int, embedding_model: ?string} */
-    public function run(bool $embed = true): array
+    /**
+     * @param  int  $waitSeconds  thời gian tối đa được chờ khi nhà cung cấp embedding trả 429 (CLI có thể chờ lâu)
+     * @return array{documents: int, chunks: int, changed: int, removed: int, embedded: int, embedding_model: ?string, embedding_pending: int, embedding_error: ?string, retry_after: ?int}
+     */
+    public function run(bool $embed = true, int $waitSeconds = 0): array
     {
         $docs = $this->catalog->documents();
         $max = (int) config('ai.kb.chunk_chars', 900);
@@ -48,14 +51,16 @@ class KbSync
         $removed = KbDocument::query()->whereNotIn('source_key', $keys)->count();
         KbDocument::query()->whereNotIn('source_key', $keys)->get()->each->delete();
 
-        $embedded = $embed ? $this->embedMissing() : 0;
+        $emb = $embed ? $this->embedMissing($waitSeconds) : ['done' => 0, 'error' => null, 'retry_after' => null];
         Setting::put(self::SYNCED_AT, now()->toIso8601String());
         Cache::forget(HybridSearch::CACHE_KEY);
 
         return [
             'documents' => KbDocument::query()->count(), 'chunks' => KbChunk::query()->count(),
-            'changed' => $changed, 'removed' => $removed, 'embedded' => $embedded,
+            'changed' => $changed, 'removed' => $removed, 'embedded' => $emb['done'],
             'embedding_model' => $this->embedder->enabled() ? $this->embedder->signature() : null,
+            'embedding_pending' => $this->embedder->enabled() ? KbChunk::query()->where(fn ($q) => $q->whereNull('embedding_model')->orWhere('embedding_model', '!=', $this->embedder->signature()))->count() : 0,
+            'embedding_error' => $emb['error'], 'retry_after' => $emb['retry_after'],
         ];
     }
 
@@ -101,27 +106,36 @@ class KbSync
         });
     }
 
-    /** Embed các đoạn chưa có vector (hoặc vector của model khác). */
-    private function embedMissing(): int
+    /**
+     * Embed các đoạn chưa có vector (hoặc vector của model khác), lưu sau mỗi lô để lần sau làm tiếp phần còn lại.
+     *
+     * @return array{done: int, error: ?string, retry_after: ?int}
+     */
+    private function embedMissing(int $waitSeconds): array
     {
+        $none = ['done' => 0, 'error' => null, 'retry_after' => null];
         if (! $this->embedder->enabled()) {
-            return 0;
+            return $none;
+        }
+        if (($cool = $this->embedder->coolingDown()) > 0 && $waitSeconds < $cool) {
+            return ['done' => 0, 'error' => 'Nhà cung cấp embedding đang giới hạn tốc độ.', 'retry_after' => $cool];
+        }
+        if ($cool > 0) {
+            sleep($cool);
         }
         $model = $this->embedder->signature();
         $todo = KbChunk::query()->with('document')
             ->where(fn ($q) => $q->whereNull('embedding')->orWhere('embedding_model', '!=', $model)->orWhereNull('embedding_model'))
-            ->orderBy('id')->get();
+            ->orderBy('id')->get()->values();
         if ($todo->isEmpty()) {
-            return 0;
+            return $none;
         }
-        $vectors = $this->embedder->embed($todo->map(fn (KbChunk $c) => $c->context."\n".$c->document->title.($c->heading ? ' – '.$c->heading : '')."\n".$c->content)->all(), 'document');
-        if ($vectors === null) {
-            return 0;
-        }
-        foreach ($todo->values() as $i => $chunk) {
-            $chunk->forceFill(['embedding' => json_encode($vectors[$i]), 'embedding_model' => $model])->save();
-        }
+        $texts = $todo->map(fn (KbChunk $c) => $c->context."\n".$c->document->title.($c->heading ? ' – '.$c->heading : '')."\n".$c->content)->all();
 
-        return $todo->count();
+        return $this->embedder->embedBatches($texts, 'document', function (array $vectors, int $offset) use ($todo, $model) {
+            foreach ($vectors as $i => $v) {
+                $todo[$offset + $i]->forceFill(['embedding' => json_encode($v), 'embedding_model' => $model])->save();
+            }
+        }, $waitSeconds);
     }
 }

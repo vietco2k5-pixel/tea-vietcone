@@ -17,6 +17,11 @@ return [
         // Chỉ dùng khi nhà cung cấp là orcarouter; trống thì tắt vector (chỉ BM25). Voyage dùng ai.voyage.model.
         'embedding_model' => env('AI_EMBEDDING_MODEL', ''),
         'embedding_dimensions' => (int) env('AI_EMBEDDING_DIMENSIONS', 512),
+        // Token ước tính tối đa mỗi lần gọi embedding (Voyage chưa thêm thanh toán: 10K token/phút, 3 lượt/phút).
+        'embedding_batch_tokens' => (int) env('AI_EMBEDDING_BATCH_TOKENS', 8000),
+        // Chờ khi bị 429 mà nhà cung cấp không gửi Retry-After; nút đồng bộ ở trang quản trị chờ tối đa embedding_http_wait giây.
+        'embedding_retry_seconds' => 21,
+        'embedding_http_wait' => (int) env('AI_EMBEDDING_HTTP_WAIT', 40),
         'contextualize_llm' => (bool) env('AI_KB_CONTEXTUALIZE_LLM', false),
         // Tự đồng bộ (delta) khi lần đồng bộ trước cũ hơn số phút này; 0 = chỉ đồng bộ tay.
         'auto_sync_minutes' => (int) env('AI_KB_AUTO_SYNC_MINUTES', 60),

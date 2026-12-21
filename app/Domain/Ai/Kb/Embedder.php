@@ -5,6 +5,7 @@ namespace App\Domain\Ai\Kb;
 use App\Domain\Advisor\Llm\LlmUnavailable;
 use App\Domain\Advisor\Llm\OrcaRouterClient;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -50,34 +51,114 @@ class Embedder
         return mb_substr($this->provider().':'.$this->model().':'.(int) config('ai.kb.embedding_dimensions'), 0, 80);
     }
 
+    public const COOLDOWN_KEY = 'ai.embedding.cooldown_until';
+
     /**
+     * Embed một lượt (dùng cho câu hỏi của khách). Đang bị nhà cung cấp giới hạn tốc độ thì bỏ qua ngay.
+     *
      * @param  list<string>  $texts
      * @param  string  $inputType  document (lúc đồng bộ kho) hoặc query (câu hỏi của khách)
-     * @return list<list<float>>|null null khi tắt hoặc lỗi
+     * @return list<list<float>>|null null khi tắt, đang tạm nghỉ do 429 hoặc lỗi
      */
     public function embed(array $texts, string $inputType = 'document'): ?array
     {
-        if (! $this->enabled() || $texts === []) {
+        if (! $this->enabled() || $texts === [] || $this->coolingDown() > 0) {
             return null;
         }
-        try {
-            $out = [];
-            $dims = (int) config('ai.kb.embedding_dimensions') ?: null;
-            foreach (array_chunk($texts, 64) as $batch) {
-                $vectors = $this->provider() === 'voyage'
-                    ? $this->voyage($batch, $inputType, $dims)
-                    : $this->orca->embed($batch, $this->model(), $dims);
-                foreach ($vectors as $v) {
-                    $out[] = self::normalize($v);
+        $out = [];
+        $r = $this->embedBatches($texts, $inputType, function (array $vectors) use (&$out) {
+            array_push($out, ...$vectors);
+        }, waitSeconds: 0);
+
+        return $r['error'] === null ? $out : null;
+    }
+
+    /**
+     * Embed theo từng lô (giới hạn số token ước tính mỗi lô), gọi $onBatch ngay khi có kết quả để lưu dần.
+     * Gặp 429 thì chờ theo Retry-After nếu còn trong $waitSeconds, không thì dừng và ghi thời điểm được gọi lại.
+     *
+     * @param  list<string>  $texts
+     * @param  callable(list<list<float>>, int): void  $onBatch  nhận vector của lô và vị trí bắt đầu trong $texts
+     * @return array{done: int, error: ?string, retry_after: ?int}
+     */
+    public function embedBatches(array $texts, string $inputType, callable $onBatch, int $waitSeconds = 40): array
+    {
+        $done = 0;
+        if (! $this->enabled() || $texts === []) {
+            return ['done' => 0, 'error' => null, 'retry_after' => null];
+        }
+        $deadline = microtime(true) + $waitSeconds;
+        $dims = (int) config('ai.kb.embedding_dimensions') ?: null;
+        foreach ($this->batches($texts) as $batch) {
+            while (true) {
+                try {
+                    $vectors = $this->provider() === 'voyage'
+                        ? $this->voyage($batch, $inputType, $dims)
+                        : $this->orca->embed($batch, $this->model(), $dims);
+                    break;
+                } catch (LlmUnavailable $e) {
+                    $retry = $e->getCode() === 429 ? $this->retryAfter($e) : null;
+                    if ($retry !== null && microtime(true) + $retry <= $deadline) {
+                        sleep($retry);
+
+                        continue;
+                    }
+                    if ($retry !== null) {
+                        Cache::put(self::COOLDOWN_KEY, time() + $retry, $retry);
+                    }
+                    Log::warning('ai.embedding_failed', ['provider' => $this->provider(), 'reason' => $e->getMessage(), 'done' => $done]);
+
+                    return ['done' => $done, 'error' => $e->getMessage(), 'retry_after' => $retry];
                 }
             }
-
-            return $out;
-        } catch (LlmUnavailable $e) {
-            Log::warning('ai.embedding_failed', ['provider' => $this->provider(), 'reason' => $e->getMessage()]);
-
-            return null;
+            $onBatch(array_map(fn ($v) => self::normalize($v), $vectors), $done);
+            $done += count($batch);
         }
+
+        return ['done' => $done, 'error' => null, 'retry_after' => null];
+    }
+
+    /** Số giây còn phải chờ trước khi gọi lại nhà cung cấp (sau lỗi 429). */
+    public function coolingDown(): int
+    {
+        return max(0, (int) Cache::get(self::COOLDOWN_KEY, 0) - time());
+    }
+
+    /**
+     * Chia lô theo số token ước tính (tiếng Việt ~2,5 ký tự/token) để không vượt hạn mức token mỗi phút
+     * của tài khoản Voyage chưa thêm phương thức thanh toán.
+     *
+     * @param  list<string>  $texts
+     * @return list<list<string>>
+     */
+    private function batches(array $texts): array
+    {
+        $budget = max(500, (int) config('ai.kb.embedding_batch_tokens', 8000));
+        $out = [];
+        $cur = [];
+        $tokens = 0;
+        foreach (array_values($texts) as $t) {
+            $n = (int) ceil(mb_strlen($t) / 2.5);
+            if ($cur !== [] && ($tokens + $n > $budget || count($cur) >= 128)) {
+                $out[] = $cur;
+                $cur = [];
+                $tokens = 0;
+            }
+            $cur[] = $t;
+            $tokens += $n;
+        }
+        if ($cur !== []) {
+            $out[] = $cur;
+        }
+
+        return $out;
+    }
+
+    private function retryAfter(LlmUnavailable $e): int
+    {
+        $s = $e instanceof EmbeddingRateLimited ? $e->retryAfter : null;
+
+        return max(1, min(120, $s ?? (int) config('ai.kb.embedding_retry_seconds', 21)));
     }
 
     /**
@@ -99,8 +180,12 @@ class Embedder
         } catch (ConnectionException $e) {
             throw new LlmUnavailable('Không kết nối được Voyage AI: '.$e->getMessage(), 0, $e);
         }
+        if ($res->status() === 429) {
+            $after = $res->header('Retry-After');
+            throw new EmbeddingRateLimited('Voyage AI giới hạn tốc độ (HTTP 429)', is_numeric($after) ? (int) ceil((float) $after) : null);
+        }
         if (! $res->successful()) {
-            throw new LlmUnavailable('Voyage AI trả HTTP '.$res->status(), $res->status());
+            throw new LlmUnavailable('Voyage AI trả HTTP '.$res->status().': '.mb_substr((string) $res->json('detail', ''), 0, 200), $res->status());
         }
         $rows = collect((array) $res->json('data'))->sortBy('index')->values();
         if ($rows->count() !== count($batch)) {

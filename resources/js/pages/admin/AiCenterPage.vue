@@ -71,8 +71,18 @@ async function loadLogs() {
 async function sync() {
   syncing.value = true;
   try {
-    const r = (await api.post<{ data: { documents: number; chunks: number; changed: number; embedded: number } }>('/admin/ai/kb/sync')).data;
-    ui.toast(`Đã đồng bộ ${r.documents} tài liệu, ${r.chunks} đoạn (${r.changed} tài liệu thay đổi, ${r.embedded} đoạn mới có vector).`);
+    const r = (
+      await api.post<{ data: { documents: number; chunks: number; changed: number; embedded: number; embedding_pending: number; embedding_error: string | null; retry_after: number | null } }>(
+        '/admin/ai/kb/sync',
+      )
+    ).data;
+    const msg = `Đã đồng bộ ${r.documents} tài liệu, ${r.chunks} đoạn (${r.changed} tài liệu thay đổi, ${r.embedded} đoạn mới có vector).`;
+    if (r.embedding_error && r.embedding_pending > 0) {
+      const wait = r.retry_after ? ` Bấm đồng bộ lại sau khoảng ${r.retry_after} giây để làm tiếp.` : '';
+      ui.toast(`${msg} Còn ${r.embedding_pending} đoạn chưa có vector: ${r.embedding_error}${wait}`, 'error');
+    } else {
+      ui.toast(msg);
+    }
     await loadOverview();
   } catch (e) {
     ui.toast(errorMessage(e), 'error');
