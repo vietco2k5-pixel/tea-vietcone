@@ -2,6 +2,7 @@
 
 use App\Http\Api\V1\Delivery\ViettelPostWebhookController;
 use App\Http\Api\V1\Payment\SepayWebhookController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CronController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +10,10 @@ use Illuminate\Support\Facades\Route;
 Route::post('webhooks/sepay', SepayWebhookController::class)->middleware('throttle:240,1,sepay-webhook');
 Route::post('webhooks/viettelpost', ViettelPostWebhookController::class)->middleware('throttle:240,1,vtp-webhook');
 Route::match(['get', 'post'], 'cron/payments/expire', [CronController::class, 'expirePayments'])->middleware('throttle:30,1,cron');
+
+// Đăng nhập nhanh bằng Google (cần phiên web nên đặt ở đây, không ở /api).
+Route::get('auth/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:20,1,google')->name('google.redirect');
+Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:20,1,google')->name('google.callback');
 
 /*
 | SPA Vue: mọi đường dẫn không thuộc API, tài nguyên tĩnh hay webhook đều trả

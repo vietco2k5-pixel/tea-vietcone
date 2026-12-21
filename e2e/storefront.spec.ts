@@ -39,7 +39,7 @@ test('fr04 đổi biến thể thì giá đổi, F5 tại trang chi tiết vẫn
   await expect(page.locator('[data-test="product-name"]')).toHaveText('Chè móc câu đặc biệt');
 });
 
-test('fr01 đăng ký tài khoản mới thấy trang kiểm tra email', async ({ page }) => {
+test('fr01 đăng ký tài khoản mới thấy nhắc kích hoạt qua email rồi sang đăng nhập', async ({ page }) => {
   const email = `e2e.${Date.now()}.${Math.floor(Math.random() * 1e6)}@example.com`;
   await page.goto('/dang-ky');
   await page.locator('[data-test="field-name"]').fill('Khách Kiểm Thử');
@@ -48,9 +48,20 @@ test('fr01 đăng ký tài khoản mới thấy trang kiểm tra email', async (
   await page.locator('[data-test="field-password"]').fill('matkhau123');
   await page.locator('[data-test="field-password_confirmation"]').fill('matkhau123');
   await page.locator('[data-test="register-submit"]').click();
-  await expect(page).toHaveURL(/\/xac-minh-email/);
   await expect(page.getByRole('heading', { name: 'Kiểm tra email của bạn' })).toBeVisible();
   await expect(page.getByText(email)).toBeVisible();
+  await page.locator('[data-test="go-login"]').click();
+  await expect(page).toHaveURL(/\/dang-nhap\?dang-ky=1/);
+  await expect(page.locator('[data-test="registered-notice"]')).toBeVisible();
+  await expect(page.locator('[data-test="field-email"]')).toHaveValue(email);
+});
+
+test('ô mật khẩu có nút con mắt để ẩn/hiện', async ({ page }) => {
+  await page.goto('/dang-nhap');
+  const pw = page.locator('[data-test="field-password"]');
+  await expect(pw).toHaveAttribute('type', 'password');
+  await page.locator('[data-test="toggle-password"]').click();
+  await expect(pw).toHaveAttribute('type', 'text');
 });
 
 test('trang không tồn tại hiển thị thông báo, không trắng trang', async ({ page }) => {

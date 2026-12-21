@@ -34,6 +34,20 @@ class EmailVerificationTest extends TestCase
         $this->assertNotNull($user->fresh()->email_verified_at);
     }
 
+    public function test_verify_link_works_without_login_and_stays_on_link_host(): void
+    {
+        // APP_URL có thể trỏ sang tên miền bị Vercel Deployment Protection chặn; trang kết quả phải ở cùng host với liên kết.
+        config(['app.url' => 'https://ten-mien-khac.example']);
+        $user = User::factory()->unverified()->create();
+
+        $res = $this->get($this->link($user));
+
+        $res->assertRedirect('/xac-minh-email?trang-thai=thanh-cong');
+        $this->assertStringNotContainsString('ten-mien-khac', $res->headers->get('Location'));
+        $this->assertGuest('web');
+        $this->assertNotNull($user->fresh()->email_verified_at);
+    }
+
     public function test_verify_link_for_other_user_is_rejected(): void
     {
         $a = User::factory()->unverified()->create();

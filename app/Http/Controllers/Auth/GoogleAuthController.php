@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Laravel\Socialite\Facades\Socialite;
+use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirect;
+use Throwable;
+
+/**
+ * Đăng nhập nhanh bằng Google.
+ * - Tài khoản đã liên kết Google (google_id) → đăng nhập.
+ * - Email Google chưa có trong hệ thống → tạo tài khoản khách hàng mới (email coi như đã xác minh) rồi đăng nhập.
+ * - Email đã có tài khoản đăng ký bằng mật khẩu → không tự gộp, yêu cầu đăng nhập bằng mật khẩu.
+ */
+class GoogleAuthController
+{
+    public static function enabled(): bool
+    {
+        return filled(config('services.google.client_id')) && filled(config('services.google.client_secret'));
+    }
+
+    public function redirect(): SymfonyRedirect|RedirectResponse
+    {
+        if (! self::enabled()) {
+            return $this->toLogin('chua-cau-hinh');
+        }
+
+        return Socialite::driver('google')->redirect();
+    }
+
+    public function callback(Request $request): RedirectResponse
+    {
+        if (! self::enabled()) {
+            return $this->toLogin('chua-cau-hinh');
+        }
+        if ($request->filled('error')) {
+            return $this->toLogin('da-huy');
+        }
+
+        try {
+            $google = Socialite::driver('google')->user();
+        } catch (Throwable $e) {
+            report($e);
+
+            return $this->toLogin('loi');
+        }
+
+        $email = mb_strtolower(trim((string) $google->getEmail()));
+        if ($email === '' || ($google->user['email_verified'] ?? true) === false) {
+            return $this->toLogin('email-chua-xac-minh');
+        }
+
+        $user = User::where('google_id', $google->getId())->first();
+        if (! $user) {
+            if (User::where('email', $email)->exists()) {
+                return $this->toLogin('email-da-ton-tai');
+            }
+            $user = new User([
+                'name' => Str::limit(trim((string) ($google->getName() ?: Str::before($email, '@'))), 100, ''),
+                'email' => $email,
+                'password' => Str::random(40),
+            ]);
+            $user->forceFill(['google_id' => $google->getId(), 'email_verified_at' => now()])->save();
+        }
+
+        if ($user->isLocked()) {
+            return redirect('/dang-nhap?khoa=1');
+        }
+
+        Auth::guard('web')->login($user, true);
+        $request->session()->regenerate();
+
+        return redirect($user->isAdmin() ? '/quan-tri' : '/');
+    }
+
+    private function toLogin(string $reason): RedirectResponse
+    {
+        return redirect('/dang-nhap?google='.$reason);
+    }
+}
