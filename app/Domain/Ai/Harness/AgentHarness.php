@@ -78,8 +78,8 @@ class AgentHarness
                 'id' => (string) ($c['id'] ?? "call_{$step}_{$i}"), 'type' => 'function',
                 'function' => ['name' => $c['function']['name'], 'arguments' => is_string($c['function']['arguments'] ?? null) ? $c['function']['arguments'] : json_encode($c['function']['arguments'] ?? new \stdClass)],
             ], $calls, array_keys($calls))]
-                // Model suy luận trên OpenRouter cần nhận lại reasoning_details của lượt gọi công cụ.
-                + (isset($msg['reasoning_details']) ? ['reasoning_details' => $msg['reasoning_details']] : []);
+                // Model suy luận cần nhận lại phần suy luận của lượt gọi công cụ (OpenRouter: reasoning_details, DeepSeek: reasoning_content).
+                + array_intersect_key($msg, array_flip(['reasoning_details', 'reasoning_content']));
             foreach ($calls as $i => $c) {
                 $r = $this->tools->call($c['function']['name'], $c['function']['arguments'] ?? null, $ctx);
                 $results[] = $r;

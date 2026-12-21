@@ -193,6 +193,21 @@ class AgentHarnessTest extends TestCase
         Http::assertSent(fn (Request $r) => count($r['messages']) > 2 && ($r['messages'][2]['reasoning_details'][0]['data'] ?? null) === 'abc');
     }
 
+    public function test_deepseek_provider_disables_thinking_and_keeps_reasoning_content(): void
+    {
+        config(['advisor.provider' => 'deepseek', 'advisor.base_url' => 'https://api.deepseek.com', 'advisor.model' => 'deepseek-flash',
+            'advisor.fallback_models' => '', 'advisor.extra' => ['thinking' => ['type' => 'disabled']]]);
+        $this->teaVariant('Chè móc câu thượng hạng', 'moc_cau', 180000, sku: 'TC101');
+        $call = self::toolCall('search_products', ['query' => 'chè móc câu']);
+        $call['choices'][0]['message']['reasoning_content'] = 'Khách hỏi chè móc câu.';
+        Http::fake(['api.deepseek.com/chat/completions' => Http::sequence()->push($call)->push(self::answer('Mình gợi ý **Chè móc câu thượng hạng**.'))]);
+
+        $this->ask('Có chè móc câu không?')->assertOk()->assertJsonPath('data.mode', 'agent');
+        Http::assertSent(fn (Request $r) => $r->url() === 'https://api.deepseek.com/chat/completions' && $r['model'] === 'deepseek-flash'
+            && $r['thinking'] === ['type' => 'disabled'] && $r->hasHeader('Authorization', 'Bearer test-key') && ! $r->hasHeader('X-Title'));
+        Http::assertSent(fn (Request $r) => ($r['messages'][2]['reasoning_content'] ?? null) === 'Khách hỏi chè móc câu.');
+    }
+
     public function test_pii_is_scrubbed_before_llm(): void
     {
         $this->fakeLlm(self::answer('Mình đã ghi nhận.'));
