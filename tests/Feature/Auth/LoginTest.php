@@ -3,7 +3,9 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use App\Notifications\VerifyEmailVi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
@@ -69,5 +71,43 @@ class LoginTest extends TestCase
 
         $this->postJson('/api/v1/auth/logout')->assertNoContent();
         $this->assertGuest('web');
+    }
+
+    public function test_unverified_account_cannot_login_until_activated(): void
+    {
+        $user = User::factory()->unverified()->create(['email' => 'an@example.test', 'password' => 'matkhau123']);
+
+        $this->postJson('/api/v1/auth/login', ['email' => 'an@example.test', 'password' => 'matkhau123'])
+            ->assertForbidden()
+            ->assertJsonPath('code', 'email_not_verified');
+        $this->assertGuest();
+
+        $user->markEmailAsVerified();
+        $this->postJson('/api/v1/auth/login', ['email' => 'an@example.test', 'password' => 'matkhau123'])->assertOk();
+    }
+
+    public function test_unverified_check_does_not_reveal_account_with_wrong_password(): void
+    {
+        User::factory()->unverified()->create(['email' => 'an@example.test', 'password' => 'matkhau123']);
+
+        $this->postJson('/api/v1/auth/login', ['email' => 'an@example.test', 'password' => 'sai12345'])
+            ->assertUnprocessable();
+    }
+
+    public function test_guest_can_resend_activation_email_without_revealing_accounts(): void
+    {
+        Notification::fake();
+        $unverified = User::factory()->unverified()->create(['email' => 'an@example.test']);
+        $verified = User::factory()->create(['email' => 'binh@example.test']);
+
+        $a = $this->postJson('/api/v1/auth/email/resend-guest', ['email' => 'AN@example.test'])->assertStatus(202)->json('message');
+        $b = $this->postJson('/api/v1/auth/email/resend-guest', ['email' => 'binh@example.test'])->assertStatus(202)->json('message');
+        $c = $this->postJson('/api/v1/auth/email/resend-guest', ['email' => 'khong-co@example.test'])->assertStatus(202)->json('message');
+        $this->postJson('/api/v1/auth/email/resend-guest', ['email' => 'an@example.test'])->assertStatus(202);
+
+        $this->assertSame($a, $b);
+        $this->assertSame($a, $c);
+        Notification::assertSentToTimes($unverified, VerifyEmailVi::class, 1);
+        Notification::assertNotSentTo($verified, VerifyEmailVi::class);
     }
 }

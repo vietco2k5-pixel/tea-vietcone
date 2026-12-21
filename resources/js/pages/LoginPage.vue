@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { api, ApiError } from '@/api/client';
 import { useAuthStore } from '@/stores/auth';
 import { useForm } from '@/composables/useForm';
 import AuthCard from '@/components/form/AuthCard.vue';
@@ -30,9 +32,33 @@ const safeRedirect = () => {
   return typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') ? r : '/';
 };
 
+/** Đăng nhập bị chặn vì chưa bấm liên kết kích hoạt trong email → cho gửi lại email kích hoạt. */
+const unverified = ref(false);
+const resendBusy = ref(false);
+const resendMessage = ref('');
+
+async function resendActivation() {
+  resendBusy.value = true;
+  resendMessage.value = '';
+  try {
+    resendMessage.value = (await api.post<{ message: string }>('/auth/email/resend-guest', { email: data.email })).message;
+  } catch (e) {
+    resendMessage.value = e instanceof ApiError ? e.message : 'Không gửi được email, vui lòng thử lại.';
+  } finally {
+    resendBusy.value = false;
+  }
+}
+
 async function onSubmit() {
+  unverified.value = false;
+  resendMessage.value = '';
   const ok = await submit(async (d) => {
-    await auth.login(d.email, d.password, d.remember);
+    try {
+      await auth.login(d.email, d.password, d.remember);
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'email_not_verified') unverified.value = true;
+      throw e;
+    }
     return true;
   });
   if (ok) router.replace(auth.isAdmin && safeRedirect() === '/' ? '/quan-tri' : safeRedirect());
@@ -61,7 +87,14 @@ async function onSubmit() {
         <label class="flex items-center gap-2"><input v-model="data.remember" type="checkbox" class="size-4 accent-tea-700" />Ghi nhớ đăng nhập</label>
         <RouterLink to="/quen-mat-khau" class="font-medium text-tea-700 hover:underline">Quên mật khẩu?</RouterLink>
       </div>
-      <p v-if="message" class="field-error" role="alert">{{ message }}</p>
+      <div v-if="unverified" class="rounded-xl bg-danger/10 p-3 text-sm text-danger" role="alert" data-test="unverified-notice">
+        <p>{{ message }}</p>
+        <button type="button" class="mt-2 font-semibold text-tea-700 hover:underline disabled:opacity-60" :disabled="resendBusy" data-test="resend-activation" @click="resendActivation">
+          {{ resendBusy ? 'Đang gửi…' : 'Gửi lại email kích hoạt' }}
+        </button>
+        <p v-if="resendMessage" class="mt-2 text-tea-900" role="status" data-test="resend-message">{{ resendMessage }}</p>
+      </div>
+      <p v-else-if="message" class="field-error" role="alert">{{ message }}</p>
       <button type="submit" class="btn-primary w-full py-3" :disabled="busy" data-test="login-submit">{{ busy ? 'Đang đăng nhập…' : 'Đăng nhập' }}</button>
     </form>
     <GoogleButton />

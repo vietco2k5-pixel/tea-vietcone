@@ -52,12 +52,13 @@ return [
 
     /*
     | Đăng nhập nhanh bằng Google (OAuth). Tạo OAuth Client ID loại "Web application" trong Google Cloud Console,
-    | Authorized redirect URI = <APP_URL>/auth/google/callback. Để trống thì nút Google tự ẩn.
+    | Authorized redirect URI = https://<tên-miền-web>/auth/google/callback (khai báo mọi tên miền dùng). Để trống thì nút Google tự ẩn.
     */
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-        'redirect' => env('GOOGLE_REDIRECT_URI') ?: rtrim((string) env('APP_URL', 'http://localhost'), '/').'/auth/google/callback',
+        // Để trống: dùng tên miền của request (https://<tên-miền>/auth/google/callback).
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
 ];

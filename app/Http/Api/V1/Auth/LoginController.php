@@ -42,6 +42,16 @@ class LoginController
             return response()->json(EnsureActiveAccount::lockedBody(), 403);
         }
 
+        // Tài khoản đăng ký bằng mật khẩu phải bấm liên kết kích hoạt trong email trước khi đăng nhập.
+        if (! $user->hasVerifiedEmail()) {
+            RateLimiter::clear($key);
+
+            return response()->json([
+                'message' => 'Tài khoản chưa được kích hoạt. Vui lòng mở email và bấm liên kết kích hoạt trước khi đăng nhập.',
+                'code' => 'email_not_verified',
+            ], 403);
+        }
+
         RateLimiter::clear($key);
         Auth::guard('web')->login($user, (bool) ($data['remember'] ?? false));
         $request->session()->regenerate();

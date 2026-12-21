@@ -26,6 +26,7 @@ class GoogleLoginTest extends TestCase
     {
         $g = (new SocialiteUser)->setRaw(['email_verified' => $verified])->map(['id' => $id, 'email' => $email, 'name' => $name]);
         $provider = Mockery::mock(GoogleProvider::class);
+        $provider->shouldReceive('redirectUrl')->andReturnSelf();
         $provider->shouldReceive('user')->andReturn($g);
         Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
     }
@@ -98,5 +99,23 @@ class GoogleLoginTest extends TestCase
     public function test_redirect_goes_to_google_when_configured(): void
     {
         $this->get('/auth/google/redirect')->assertRedirectContains('accounts.google.com');
+    }
+
+    public function test_redirect_uri_uses_the_host_the_customer_is_on(): void
+    {
+        config(['app.url' => 'https://ten-mien-cu.example', 'services.google.redirect' => null]);
+
+        $location = $this->get('https://shop-moi.example/auth/google/redirect')->headers->get('Location');
+
+        $this->assertStringContainsString('redirect_uri='.urlencode('https://shop-moi.example/auth/google/callback'), $location);
+    }
+
+    public function test_redirect_uri_env_overrides_host(): void
+    {
+        config(['services.google.redirect' => 'https://co-dinh.example/auth/google/callback']);
+
+        $location = $this->get('https://shop-moi.example/auth/google/redirect')->headers->get('Location');
+
+        $this->assertStringContainsString('redirect_uri='.urlencode('https://co-dinh.example/auth/google/callback'), $location);
     }
 }

@@ -53,6 +53,7 @@ Route::prefix('auth')->group(function () {
     Route::post('password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1,reset');
     Route::get('email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
         ->whereNumber('id')->name('verification.verify');
+    Route::post('email/resend-guest', [EmailVerificationController::class, 'resendGuest'])->middleware('throttle:6,1,verify-guest');
 
     Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('me', [SessionController::class, 'me']);
