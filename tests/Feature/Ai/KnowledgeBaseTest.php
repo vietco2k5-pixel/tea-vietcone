@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Ai;
 
+use App\Domain\Ai\Kb\Embedder;
 use App\Domain\Ai\Kb\HybridSearch;
 use App\Domain\Ai\Kb\KbChunk;
 use App\Domain\Ai\Kb\KbDocument;
@@ -25,7 +26,7 @@ class KnowledgeBaseTest extends TestCase
         Http::preventStrayRequests();
         $this->seedShipping();
         $this->seed(TeaKnowledgeSeeder::class);
-        config(['services.sepay.bank' => '970436', 'services.sepay.account_no' => '0123456789', 'services.sepay.account_name' => 'CHE VIET', 'ai.kb.embedding_model' => '']);
+        config(['services.sepay.bank' => '970436', 'services.sepay.account_no' => '0123456789', 'services.sepay.account_name' => 'CHE VIET', 'ai.kb.embedding_model' => '', 'ai.kb.embedding_provider' => '', 'ai.voyage.api_key' => null]);
     }
 
     public function test_sync_builds_documents_from_live_data_and_is_delta(): void
@@ -82,6 +83,54 @@ class KnowledgeBaseTest extends TestCase
         $this->assertSame('policy:returns', $hits[0]['source_key']);
         $this->assertNotNull($hits[0]['vector_rank']);
         Http::assertSent(fn (Request $req) => $req['dimensions'] === 3 && $req['model'] === 'openai/text-embedding-3-small');
+    }
+
+    public function test_voyage_embeddings_use_document_and_query_input_types(): void
+    {
+        config(['ai.voyage.api_key' => 'voyage-test', 'ai.voyage.base_url' => 'https://api.voyageai.com/v1', 'ai.voyage.model' => 'voyage-4', 'ai.kb.embedding_dimensions' => 256]);
+        $embedder = app(Embedder::class);
+        $this->assertSame('voyage', $embedder->provider());
+        $this->assertTrue($embedder->enabled());
+        $this->assertSame('voyage:voyage-4:256', $embedder->signature());
+
+        // Voyage trả data không theo thứ tự: phải sắp lại theo index.
+        Http::fake(['api.voyageai.com/v1/embeddings' => function (Request $r) {
+            $data = [];
+            foreach ($r['input'] as $i => $text) {
+                $data[] = ['object' => 'embedding', 'index' => $i, 'embedding' => str_contains($text, 'đổi trả') || str_contains($text, 'đổi ý') ? [1, 0, 0] : [0, 1, 0]];
+            }
+
+            return Http::response(['object' => 'list', 'data' => array_reverse($data), 'model' => 'voyage-4', 'usage' => ['total_tokens' => 10]]);
+        }]);
+
+        $r = app(KbSync::class)->run();
+        $this->assertSame($r['chunks'], $r['embedded']);
+        $this->assertSame($r['chunks'], KbChunk::query()->where('embedding_model', 'voyage:voyage-4:256')->count());
+
+        $hits = app(HybridSearch::class)->search('đổi ý thì sao', ['policy']);
+        $this->assertSame('policy:returns', $hits[0]['source_key']);
+        $this->assertNotNull($hits[0]['vector_rank']);
+
+        Http::assertSent(fn (Request $req) => $req->hasHeader('Authorization', 'Bearer voyage-test')
+            && $req['model'] === 'voyage-4' && $req['input_type'] === 'document' && $req['output_dimension'] === 256);
+        Http::assertSent(fn (Request $req) => $req['input_type'] === 'query' && $req['input'] === ['đổi ý thì sao']);
+        Http::assertNotSent(fn (Request $req) => str_contains($req->url(), 'orcarouter'));
+
+        // Đổi model thì đồng bộ lại tạo vector mới cho mọi đoạn.
+        config(['ai.voyage.model' => 'voyage-4-lite']);
+        $this->assertSame($r['chunks'], app(KbSync::class)->run()['embedded']);
+    }
+
+    public function test_voyage_failure_falls_back_to_bm25(): void
+    {
+        config(['ai.voyage.api_key' => 'voyage-test', 'ai.voyage.base_url' => 'https://api.voyageai.com/v1']);
+        Http::fake(['api.voyageai.com/*' => Http::response(['detail' => 'Provided API key is invalid.'], 401)]);
+
+        $r = app(KbSync::class)->run();
+        $this->assertSame(0, $r['embedded']);
+        $hit = app(HybridSearch::class)->search('trả hàng', ['policy'])[0];
+        $this->assertSame('policy:returns', $hit['source_key']);
+        $this->assertNull($hit['vector_rank']);
     }
 
     public function test_embedding_failure_falls_back_to_bm25(): void

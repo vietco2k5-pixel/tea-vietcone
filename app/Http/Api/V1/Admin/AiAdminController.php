@@ -41,6 +41,8 @@ class AiAdminController
                 'by_type' => KbDocument::query()->selectRaw('doc_type, count(*) as c')->groupBy('doc_type')->pluck('c', 'doc_type'),
                 'synced_at' => Setting::get(KbSync::SYNCED_AT),
                 'embedding_model' => $embedder->enabled() ? $embedder->model() : null,
+                'embedding_provider' => $embedder->enabled() ? $embedder->provider() : null,
+                'embedded_current' => $embedder->enabled() ? KbChunk::query()->where('embedding_model', $embedder->signature())->count() : 0,
                 'vector_enabled' => $embedder->enabled(),
             ],
             'llm' => ['configured' => $llm->enabled(), 'model' => config('advisor.model'), 'agent_enabled' => (bool) config('ai.harness.enabled')],

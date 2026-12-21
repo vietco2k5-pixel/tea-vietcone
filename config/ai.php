@@ -12,7 +12,9 @@ return [
     ],
 
     'kb' => [
-        // Trống thì tắt tìm kiếm vector, chỉ dùng BM25.
+        // voyage | orcarouter; bỏ trống = voyage nếu có VOYAGE_API_KEY, không thì orcarouter.
+        'embedding_provider' => env('AI_EMBEDDING_PROVIDER', ''),
+        // Chỉ dùng khi nhà cung cấp là orcarouter; trống thì tắt vector (chỉ BM25). Voyage dùng ai.voyage.model.
         'embedding_model' => env('AI_EMBEDDING_MODEL', ''),
         'embedding_dimensions' => (int) env('AI_EMBEDDING_DIMENSIONS', 512),
         'contextualize_llm' => (bool) env('AI_KB_CONTEXTUALIZE_LLM', false),
@@ -22,6 +24,13 @@ return [
         'rrf_k' => 40,
         'bm25_weight' => 1.2,
         'vector_weight' => 1.0,
+    ],
+
+    // Voyage AI (embedding). Model đa ngôn ngữ, hỗ trợ tiếng Việt; output_dimension 256/512/1024/2048.
+    'voyage' => [
+        'api_key' => env('VOYAGE_API_KEY'),
+        'base_url' => env('VOYAGE_BASE_URL', 'https://api.voyageai.com/v1'),
+        'model' => env('VOYAGE_EMBEDDING_MODEL', 'voyage-4'),
     ],
 
     'hitl' => [

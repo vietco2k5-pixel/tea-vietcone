@@ -16,7 +16,7 @@ trait AiTestHelpers
 
     protected function enableLlm(): void
     {
-        config(['advisor.api_key' => 'test-key', 'advisor.base_url' => 'https://api.orcarouter.ai/v1', 'advisor.model' => 'orcarouter/free', 'ai.kb.embedding_model' => '']);
+        config(['advisor.api_key' => 'test-key', 'advisor.base_url' => 'https://api.orcarouter.ai/v1', 'advisor.model' => 'orcarouter/free', 'ai.kb.embedding_model' => '', 'ai.kb.embedding_provider' => '', 'ai.voyage.api_key' => null]);
     }
 
     protected function teaVariant(string $name, string $type, int $price, int $stock = 10, string $sku = 'TC900', array $extra = []): ProductVariant
