@@ -2,6 +2,7 @@
 
 namespace App\Domain\Order;
 
+use App\Domain\Payment\Banks;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,6 +32,12 @@ class CancellationRequest extends Model
     public function processor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'processed_by');
+    }
+
+    /** "Vietcombank · 0123456789 · NGUYEN VAN A" hoặc null khi khách không khai (đơn chưa trả tiền). */
+    public function refundAccountText(): ?string
+    {
+        return $this->refund_account_no ? implode(' · ', array_filter([Banks::name($this->refund_bank), $this->refund_account_no, $this->refund_account_name])) : null;
     }
 
     public function statusLabel(): string

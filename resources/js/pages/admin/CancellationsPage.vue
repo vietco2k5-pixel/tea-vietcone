@@ -7,7 +7,7 @@ import Pager from '@/components/admin/Pager.vue';
 
 /** Yêu cầu hủy đơn (UC-23): duyệt thì hủy đơn, hoàn kho và tạo yêu cầu hoàn tiền nếu đã thanh toán; từ chối cần lý do. */
 interface Row {
-  id: number; reason: string; status: string; status_label: string; admin_note: string | null; created_at: string; processed_at: string | null;
+  id: number; reason: string; status: string; status_label: string; admin_note: string | null; created_at: string; processed_at: string | null; refund_account: string | null;
   customer: { name: string; email: string } | null;
   order: { order_code: string; status_label: string; payment_method: string; payment_status: string; total_amount: number } | null;
 }
@@ -49,6 +49,7 @@ async function confirm(reason: string) {
         <span v-else class="text-sm font-medium" :class="r.status === 'approved' ? 'text-tea-700' : 'text-ink-muted'">{{ r.status_label }}</span>
       </div>
       <p class="mt-3"><span class="text-ink-muted">Lý do: </span>{{ r.reason }}</p>
+      <p v-if="r.refund_account" class="mt-1 text-sm"><span class="text-ink-muted">Tài khoản nhận hoàn tiền: </span>{{ r.refund_account }}</p>
       <p v-if="r.admin_note" class="mt-1 text-sm"><span class="text-ink-muted">Phản hồi: </span>{{ r.admin_note }}</p>
     </li>
   </ul>

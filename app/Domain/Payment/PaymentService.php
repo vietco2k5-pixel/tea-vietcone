@@ -21,16 +21,16 @@ class PaymentService
 {
     public function __construct(private OrderWorkflow $workflow, private SepayGateway $sepay, private InventoryService $inventory) {}
 
-    /** Ghi nhận tiền về. Gọi từ IPN đã xác thực chữ ký hoặc từ quản trị viên xác nhận thủ công (PAY-09). */
-    public function recordSuccess(Payment $p, int $amount, string $transactionCode, array $raw, ?User $verifiedBy = null): void
+    /** Ghi nhận tiền về. Gọi từ webhook đã xác thực hoặc từ quản trị viên xác nhận thủ công (PAY-09). */
+    public function recordSuccess(Payment $p, int $amount, string $transactionCode, array $raw, ?User $verifiedBy = null): string
     {
-        DB::transaction(function () use ($p, $amount, $transactionCode, $raw, $verifiedBy) {
+        return DB::transaction(function () use ($p, $amount, $transactionCode, $raw, $verifiedBy) {
             /** @var Order $order */
             $order = Order::query()->lockForUpdate()->findOrFail($p->order_id);
             /** @var Payment $payment */
             $payment = Payment::query()->lockForUpdate()->findOrFail($p->id);
             if ($payment->status === TransactionStatus::Succeeded) {
-                return; // PAY-10: mỗi giao dịch thành công chỉ ghi nhận một lần
+                return 'duplicate'; // PAY-10: mỗi giao dịch thành công chỉ ghi nhận một lần
             }
 
             $payment->fill([
@@ -40,9 +40,14 @@ class PaymentService
             $p->setRawAttributes($payment->getAttributes(), true);
 
             if ($order->status === OrderStatus::Cancelled) {
-                $this->reconcile($order, $payment, 'paid_after_cancel', $transactionCode); // PAY-15
+                // PAY-15: tiền đến sau khi đơn đã hủy → không giao hàng nữa, tự tạo yêu cầu hoàn lại toàn bộ số tiền nhận.
+                $req = $order->cancellationRequests()->where('status', 'approved')->latest('id')->first();
+                Refund::query()->create(['order_id' => $order->id, 'payment_id' => $payment->id, 'kind' => 'order', 'amount' => $amount,
+                    'status' => 'pending', 'source_reference' => $transactionCode, 'reason' => 'Nhận tiền sau khi đơn đã hủy (mã giao dịch '.$transactionCode.')',
+                    'bank' => $req?->refund_bank, 'account_no' => $req?->refund_account_no, 'account_name' => $req?->refund_account_name]);
+                $order->update(['payment_status' => PaymentStatus::RefundPending]);
 
-                return;
+                return 'refund_created';
             }
             if ($amount !== $payment->expected_amount) {
                 $order->update(['payment_status' => PaymentStatus::PendingVerification]);
@@ -51,7 +56,7 @@ class PaymentService
                 }
                 $this->reconcile($order, $payment, 'amount_mismatch', $transactionCode); // PAY-16
 
-                return;
+                return 'reconciliation';
             }
 
             $order->update(['payment_status' => PaymentStatus::Paid]);
@@ -63,18 +68,23 @@ class PaymentService
             Reconciliation::query()->where('order_id', $order->id)->where('status', 'pending')->where('reason', 'expired_unverified')
                 ->update(['status' => 'resolved', 'result' => 'paid', 'verified_amount' => $amount, 'reference_code' => $transactionCode,
                     'note' => 'Tự đóng: đã nhận thanh toán đủ, mã giao dịch '.$transactionCode, 'processed_at' => now()]);
+
+            return 'paid';
         });
     }
 
     /**
-     * Webhook SePay báo có tiền chuyển vào (đã kiểm API Key). Gửi lại cùng giao dịch không ghi nhận hai lần (PAY-10);
-     * tiền đến sau khi hủy, lệch số tiền hay chuyển thừa đều đi vào đối soát thay vì bị bỏ qua.
+     * SePay báo có tiền chuyển vào (webhook đã xác thực hoặc API). Gửi lại cùng giao dịch không ghi nhận hai lần (PAY-10).
+     * Mã QR là ảnh tĩnh nên khách vẫn có thể quét trả lần nữa: tiền chuyển trùng/thừa cho đơn đã trả tự sinh yêu cầu hoàn tiền,
+     * tiền đến sau khi hủy cũng vậy; lệch số tiền đi vào đối soát.
+     *
+     * @return string paid | duplicate | refund_created | reconciliation
      */
-    public function recordBankTransfer(Order $order, int $amount, string $reference, array $raw): void
+    public function recordBankTransfer(Order $order, int $amount, string $reference, array $raw): string
     {
         $qr = fn () => $order->payments()->where('method', PaymentMethod::VietQr->value);
-        if ($qr()->where('transaction_code', $reference)->exists()) {
-            return; // SePay gửi lại webhook đã xử lý
+        if ($qr()->where('transaction_code', $reference)->exists() || Refund::query()->where('source_reference', $reference)->exists()) {
+            return 'duplicate'; // SePay gửi lại webhook đã xử lý
         }
         $payment = $qr()->where('status', '!=', TransactionStatus::Succeeded->value)->latest('id')->first();
         if (! $payment && $order->payment_method === PaymentMethod::VietQr && ! $qr()->exists()) {
@@ -84,16 +94,30 @@ class PaymentService
         }
         if (! $payment) {
             $paid = $qr()->where('status', TransactionStatus::Succeeded->value)->latest('id')->first();
-            $reason = $paid ? 'extra_transfer' : 'unexpected_transfer';
-            $this->reconcile($order, $paid, $reason, $reference, 'SePay báo nhận '.number_format($amount, 0, ',', '.').' đ');
-            Log::warning('SePay: tiền về không khớp giao dịch chờ thanh toán', ['order' => $order->order_code, 'reference' => $reference, 'reason' => $reason]);
+            if ($paid) {
+                // Đơn đã được trả rồi: khoản này là tiền thừa của khách, phải trả lại.
+                try {
+                    Refund::query()->create(['order_id' => $order->id, 'payment_id' => $paid->id, 'kind' => 'duplicate', 'amount' => $amount,
+                        'status' => 'pending', 'source_reference' => $reference,
+                        'reason' => 'Khách chuyển khoản trùng/thừa '.number_format($amount, 0, ',', '.').' đ (mã giao dịch '.$reference.') cho đơn đã thanh toán']);
+                } catch (UniqueConstraintViolationException) {
+                    return 'duplicate';
+                }
+                Log::warning('SePay: chuyển khoản trùng cho đơn đã thanh toán, đã tạo yêu cầu hoàn tiền', ['order' => $order->order_code, 'reference' => $reference]);
 
-            return;
+                return 'refund_created';
+            }
+            $this->reconcile($order, null, 'unexpected_transfer', $reference, 'SePay báo nhận '.number_format($amount, 0, ',', '.').' đ');
+            Log::warning('SePay: tiền về không khớp giao dịch chờ thanh toán', ['order' => $order->order_code, 'reference' => $reference]);
+
+            return 'reconciliation';
         }
         try {
-            $this->recordSuccess($payment, $amount, $reference, $raw);
+            return $this->recordSuccess($payment, $amount, $reference, $raw);
         } catch (UniqueConstraintViolationException) {
             Log::warning('SePay: mã tham chiếu đã dùng cho giao dịch khác', ['order' => $order->order_code, 'reference' => $reference]);
+
+            return 'duplicate';
         }
     }
 

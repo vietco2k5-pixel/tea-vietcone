@@ -298,6 +298,7 @@ class TrialScenario
             'trang_thai_thanh_toan' => $o?->payment_status->value ?? '',
             'so_giao_dich_thanh_cong' => $o ? $o->payments()->where('status', TransactionStatus::Succeeded->value)->count() : 0,
             'ho_so_doi_soat' => $o ? $o->reconciliations()->count() : 0,
+            'yeu_cau_hoan_tien' => $o ? $o->refunds()->count() : 0,
             'qua_webhook' => str_contains(implode(' ', $this->notes), 'webhook') ? 'có' : 'không',
             'ghi_chu' => implode('; ', $this->notes),
             'loi' => $error,

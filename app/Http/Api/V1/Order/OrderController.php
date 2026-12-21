@@ -34,7 +34,7 @@ class OrderController
             $order->refresh();
         }
 
-        return new OrderResource($order->load(['items', 'histories', 'payments', 'shipment.events']));
+        return new OrderResource($order->load(['items', 'histories', 'payments', 'refunds', 'shipment.events']));
     }
 
     public function store(Request $request, PlaceOrder $place): JsonResponse

@@ -87,8 +87,8 @@ class ConfirmTransferTest extends TestCase
         ])->assertForbidden();
     }
 
-    /** Rà soát cuối 4 (PAY-15): tiền VietQR về sau khi đơn đã hủy vẫn ghi nhận được, tạo đối soát hoàn tiền, không khôi phục đơn. */
-    public function test_late_vietqr_transfer_after_cancel_goes_to_reconciliation(): void
+    /** PAY-15: tiền VietQR về sau khi đơn đã hủy vẫn ghi nhận được, tự tạo yêu cầu hoàn tiền, không khôi phục đơn. */
+    public function test_late_vietqr_transfer_after_cancel_creates_refund(): void
     {
         [$o, $admin] = $this->issued();
         $req = app(CancellationService::class)->request($o->fresh(), $this->owner($o), 'Đổi ý');
@@ -99,7 +99,8 @@ class ConfirmTransferTest extends TestCase
         $this->actingAs($admin)->postJson("/api/v1/admin/orders/{$o->order_code}/confirm-transfer", [
             'amount' => $o->total_amount, 'reference_code' => 'FT-LATE', 'note' => 'Sao kê có tiền sau khi hủy',
         ])->assertOk()->assertJsonPath('data.status', 'cancelled');
-        $this->assertDatabaseHas('payment_reconciliations', ['order_id' => $o->id, 'reason' => 'paid_after_cancel', 'status' => 'pending']);
+        $this->assertDatabaseHas('refunds', ['order_id' => $o->id, 'kind' => 'order', 'amount' => $o->total_amount, 'status' => 'pending', 'source_reference' => 'FT-LATE']);
+        $this->assertSame('refund_pending', $o->fresh()->payment_status->value);
         $this->assertSame('FT-LATE', $o->payments()->sole()->transaction_code);
     }
 }

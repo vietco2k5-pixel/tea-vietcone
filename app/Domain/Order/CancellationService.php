@@ -19,9 +19,10 @@ class CancellationService
         private InventoryService $inventory,
     ) {}
 
-    public function request(Order $o, User $user, string $reason): CancellationRequest
+    /** @param  array{refund_bank?:string,refund_account_no?:string,refund_account_name?:string}  $refund */
+    public function request(Order $o, User $user, string $reason, ?string $reasonCode = null, array $refund = []): CancellationRequest
     {
-        return DB::transaction(function () use ($o, $user, $reason) {
+        return DB::transaction(function () use ($o, $user, $reason, $reasonCode, $refund) {
             /** @var Order $order */
             $order = Order::query()->lockForUpdate()->findOrFail($o->id);
             if (! in_array($order->status, [OrderStatus::PendingPayment, OrderStatus::PendingVerification, OrderStatus::PendingConfirmation], true)) {
@@ -31,7 +32,8 @@ class CancellationService
                 throw new OrderActionRefused('Đơn đã có một yêu cầu hủy đang chờ xử lý.', 'cancel_request_pending'); // CAN-02
             }
 
-            return CancellationRequest::query()->create(['order_id' => $order->id, 'user_id' => $user->id, 'reason' => $reason, 'status' => 'pending']);
+            return CancellationRequest::query()->create(['order_id' => $order->id, 'user_id' => $user->id, 'reason' => $reason,
+                'reason_code' => $reasonCode, 'status' => 'pending'] + $refund);
         });
     }
 
@@ -54,7 +56,8 @@ class CancellationService
             if ($order->payment_status === PaymentStatus::Paid) { // CAN-08
                 $paid = (int) $order->payments()->where('status', TransactionStatus::Succeeded->value)->sum('received_amount');
                 Refund::query()->create(['order_id' => $order->id, 'payment_id' => $order->payments()->where('status', 'succeeded')->value('id'),
-                    'amount' => $paid ?: $order->total_amount, 'status' => 'pending', 'reason' => 'Hủy đơn đã thanh toán: '.$req->reason]);
+                    'amount' => $paid ?: $order->total_amount, 'status' => 'pending', 'reason' => 'Hủy đơn đã thanh toán: '.$req->reason,
+                    'bank' => $req->refund_bank, 'account_no' => $req->refund_account_no, 'account_name' => $req->refund_account_name]);
                 $order->update(['payment_status' => PaymentStatus::RefundPending]);
             }
 

@@ -49,7 +49,7 @@ class CancellationAdminController
     {
         return [
             'id' => $c->id, 'reason' => $c->reason, 'status' => $c->status, 'status_label' => $c->statusLabel(), 'admin_note' => $c->admin_note,
-            'created_at' => $c->created_at?->toIso8601String(), 'processed_at' => $c->processed_at?->toIso8601String(),
+            'refund_account' => $c->refundAccountText(), 'created_at' => $c->created_at?->toIso8601String(), 'processed_at' => $c->processed_at?->toIso8601String(),
             'customer' => $c->user ? ['name' => $c->user->name, 'email' => $c->user->email] : null,
             'order' => $c->order ? ['order_code' => $c->order->order_code, 'status' => $c->order->status->value, 'status_label' => $c->order->status->label(),
                 'payment_method' => $c->order->payment_method->value, 'payment_status' => $c->order->payment_status->value, 'total_amount' => $c->order->total_amount] : null,

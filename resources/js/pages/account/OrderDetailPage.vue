@@ -7,7 +7,7 @@ import type { Order, PaymentMethod } from '@/types';
 import { useUiStore } from '@/stores/ui';
 import StatusBadge from '@/components/order/StatusBadge.vue';
 import OrderTimeline from '@/components/order/OrderTimeline.vue';
-import ConfirmDialog from '@/components/admin/ConfirmDialog.vue';
+import CancelOrderDialog, { type CancelPayload } from '@/components/order/CancelOrderDialog.vue';
 import NotFoundPage from '@/pages/NotFoundPage.vue';
 import ShipmentTrack from '@/components/order/ShipmentTrack.vue';
 
@@ -74,8 +74,8 @@ async function run(fn: () => Promise<unknown>, done: string) {
   }
 }
 
-const requestCancel = (reason: string) =>
-  run(() => api.post(`/orders/${encodeURIComponent(code)}/cancel-request`, { reason }), 'Đã gửi yêu cầu hủy. Cửa hàng sẽ phản hồi sớm.');
+const requestCancel = (payload: CancelPayload) =>
+  run(() => api.post(`/orders/${encodeURIComponent(code)}/cancel-request`, payload), 'Đã gửi yêu cầu hủy. Cửa hàng sẽ phản hồi sớm.');
 const changeMethod = (m: PaymentMethod) =>
   run(() => api.post(`/orders/${encodeURIComponent(code)}/payment-method`, { method: m }), `Đã đổi sang ${METHOD_LABEL[m]}.`);
 function openReturn() {
@@ -107,6 +107,7 @@ const submitReturn = () =>
 
     <p v-if="route.query.moi" class="mt-4 rounded-lg bg-leaf-50 p-4" role="status">Đặt hàng thành công. Cửa hàng sẽ gọi xác nhận trước khi giao.</p>
     <p v-if="justPaid && order.status === 'pending_payment'" class="mt-4 rounded-lg bg-bronze-200/60 p-4" role="status">Đang chờ ngân hàng báo tiền về qua SePay…</p>
+    <p v-if="order.pending_cancellation" class="mt-4 rounded-lg bg-bronze-200/60 p-4" role="status">Đơn đang có yêu cầu hủy chờ cửa hàng xử lý.</p>
     <p v-if="order.status === 'pending_verification'" class="mt-4 rounded-lg bg-bronze-200/60 p-4">Cửa hàng đang kiểm tra giao dịch thanh toán của đơn này. Bạn không cần thanh toán lại.</p>
 
     <div class="mt-6 flex flex-wrap gap-3">
@@ -188,11 +189,21 @@ const submitReturn = () =>
             <li v-for="p in order.payments" :key="p.id">{{ dateTime(p.created_at) }}: {{ p.status_label }}</li>
           </ul>
         </div>
+        <div v-if="order.refunds?.length" class="card p-5" data-test="refunds">
+          <h3 class="font-semibold">Hoàn tiền</h3>
+          <ul class="mt-2 space-y-3">
+            <li v-for="r in order.refunds" :key="r.id">
+              <p class="flex justify-between gap-2"><span>{{ r.kind_label }}</span><span class="font-semibold tabular-nums">{{ money(r.amount) }}</span></p>
+              <p :class="r.status === 'completed' ? 'text-tea-700' : 'text-ink-muted'">{{ r.status_label }}<template v-if="r.processed_at"> · {{ dateTime(r.processed_at) }}</template></p>
+              <p v-if="r.account" class="text-xs text-ink-muted">Về tài khoản {{ r.account }}</p>
+            </li>
+          </ul>
+        </div>
         <p v-if="order.cancel_reason" class="text-ink-muted">Lý do hủy: {{ order.cancel_reason }}</p>
       </aside>
     </div>
 
-    <ConfirmDialog :open="cancelOpen" title="Yêu cầu hủy đơn" message="Cửa hàng sẽ xem xét và phản hồi. Đơn chưa bị hủy cho đến khi cửa hàng chấp nhận."
-      confirm-label="Gửi yêu cầu" reason-label="Lý do hủy" danger :busy="busy" :error="error" @confirm="requestCancel" @cancel="cancelOpen = false" />
+    <CancelOrderDialog :open="cancelOpen" :paid="order.payment_status === 'paid'" :amount="order.total_amount" :busy="busy" :error="error"
+      @confirm="requestCancel" @cancel="cancelOpen = false" />
   </section>
 </template>

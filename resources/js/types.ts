@@ -151,7 +151,18 @@ export interface Order {
   items?: OrderItem[];
   history?: OrderHistory[];
   payments?: OrderPayment[];
+  refunds?: OrderRefund[];
+  pending_cancellation?: boolean;
   can: { cancel_request: boolean; change_method: boolean; pay: boolean; return_request: boolean; return_any_reason?: boolean; invoice: boolean };
+}
+export interface OrderRefund {
+  id: number;
+  amount: number;
+  status: string;
+  status_label: string;
+  kind_label: string;
+  account: string | null;
+  processed_at: string | null;
 }
 export interface ShippingQuote {
   zone_id: number;

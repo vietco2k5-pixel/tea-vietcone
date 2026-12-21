@@ -56,15 +56,13 @@ class ReconciliationTest extends TestCase
         $this->assertNotNull($p->fresh()->invalidated_at);
     }
 
-    public function test_paid_after_cancel_resolved_as_refund(): void
+    public function test_paid_after_cancel_creates_refund_without_reconciliation(): void
     {
         $o = $this->onlineOrder('momo', ['status' => 'cancelled']);
         $p = $this->payment($o);
-        app(PaymentService::class)->recordSuccess($p, $o->total_amount, 'TX9', []);
-        $r = Reconciliation::query()->firstOrFail();
-        $this->actingAs(User::factory()->admin()->create())->postJson("/api/v1/admin/reconciliations/{$r->id}/resolve", ['result' => 'refund', 'note' => 'Hoàn lại cho khách'])
-            ->assertOk();
-        $this->assertDatabaseHas('refunds', ['order_id' => $o->id, 'amount' => $o->total_amount, 'status' => 'pending']);
+        $this->assertSame('refund_created', app(PaymentService::class)->recordSuccess($p, $o->total_amount, 'TX9', []));
+        $this->assertDatabaseCount('payment_reconciliations', 0);
+        $this->assertDatabaseHas('refunds', ['order_id' => $o->id, 'amount' => $o->total_amount, 'status' => 'pending', 'source_reference' => 'TX9']);
         $this->assertSame('refund_pending', $o->fresh()->payment_status->value);
     }
 

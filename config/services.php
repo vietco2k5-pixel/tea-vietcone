@@ -43,6 +43,11 @@ return [
     */
     'sepay' => [
         'api_key' => env('SEPAY_API_KEY'),
+        // Webhook chọn xác thực HMAC-SHA256: dán Secret Key của webhook vào đây (header X-SePay-Signature).
+        'webhook_secret' => env('SEPAY_WEBHOOK_SECRET'),
+        // API Token (my.sepay.vn → Cấu hình công ty → API Access): web tự hỏi lịch sử giao dịch khi webhook không đến.
+        'api_token' => env('SEPAY_API_TOKEN'),
+        'api_url' => env('SEPAY_API_URL') ?: 'https://my.sepay.vn/userapi',
         'bank' => env('SEPAY_BANK') ?: env('VIETQR_BANK_ID'),
         'account_no' => env('SEPAY_ACCOUNT_NO') ?: env('VIETQR_ACCOUNT_NO'),
         'account_name' => env('SEPAY_ACCOUNT_NAME') ?: env('VIETQR_ACCOUNT_NAME'),
