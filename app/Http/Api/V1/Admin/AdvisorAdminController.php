@@ -13,7 +13,7 @@ class AdvisorAdminController
 {
     public function index(Request $r): JsonResponse
     {
-        $d = $r->validate(['mode' => ['nullable', 'in:llm,rules']]);
+        $d = $r->validate(['mode' => ['nullable', 'in:agent,llm,rules']]);
         $lastMode = ChatMessage::query()->select('mode')->whereColumn('chat_session_id', 'chat_sessions.id')
             ->where('role', 'assistant')->orderByDesc('id')->limit(1);
 

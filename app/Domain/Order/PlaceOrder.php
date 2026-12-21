@@ -28,7 +28,7 @@ class PlaceOrder
         private OrderNotifier $notifier,
     ) {}
 
-    /** @param array{address_id:int, payment_method:string, variant_ids:array<int,int>, note?:?string, expected_total:int} $input */
+    /** @param array{address_id:int, payment_method:string, variant_ids?:array<int,int>, items?:list<array{variant_id:int,quantity:int}>, note?:?string, expected_total:int} $input */
     public function handle(User $user, array $input, string $key): Order
     {
         if ($existing = $this->find($user, $key)) {
@@ -57,7 +57,9 @@ class PlaceOrder
     /** @param array<string,mixed> $input */
     private function create(User $user, Address $address, PaymentMethod $method, array $input, string $key): Order
     {
-        $lines = $this->checkout->lines($user, $input['variant_ids']);
+        // Đơn do trợ lý AI soạn mang sẵn danh sách "items" (không đụng giỏ); đơn thường lấy từ giỏ.
+        $fromItems = isset($input['items']);
+        $lines = $fromItems ? $this->checkout->linesFor($input['items']) : $this->checkout->lines($user, $input['variant_ids']);
         $subtotal = $this->checkout->subtotal($lines);
         $quote = $this->checkout->quote($address->province_code, $subtotal);
         if (! in_array($method->value, $this->checkout->methods($quote), true)) {
@@ -114,7 +116,9 @@ class PlaceOrder
         }
 
         $this->workflow->record($order, null, $status, $user, 'Khách đặt hàng');
-        $this->cart->removeVariants($user, array_keys($stock));
+        if (! $fromItems || ! empty($input['clear_cart'])) {
+            $this->cart->removeVariants($user, array_keys($stock));
+        }
         $this->notifier->placed($order);
 
         return $order;

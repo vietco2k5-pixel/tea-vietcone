@@ -6,7 +6,7 @@ import { useUiStore } from '@/stores/ui';
 import type { ProductCard } from '@/stores/advisor';
 import Icon from '@/components/ui/Icon.vue';
 
-const props = defineProps<{ card: ProductCard }>();
+const props = withDefaults(defineProps<{ card: ProductCard; quantity?: number }>(), { quantity: 1 });
 const cart = useCartStore();
 const ui = useUiStore();
 const adding = ref(false);
@@ -14,8 +14,8 @@ const adding = ref(false);
 async function add() {
   adding.value = true;
   try {
-    await cart.add(props.card.variant_id, 1);
-    ui.toast(`Đã thêm ${props.card.name} vào giỏ.`);
+    await cart.add(props.card.variant_id, props.quantity);
+    ui.toast(`Đã thêm ${props.quantity > 1 ? props.quantity + ' × ' : ''}${props.card.name} vào giỏ.`);
   } catch {
     ui.toast('Không thêm được vào giỏ, thử lại sau.', 'error');
   } finally {

@@ -18,6 +18,7 @@ const menu = [
   { label: 'Sản phẩm', to: '/quan-tri/san-pham', icon: 'box' },
   { label: 'Tồn kho', to: '/quan-tri/ton-kho', icon: 'list' },
   { label: 'Kiến thức chè', to: '/quan-tri/kien-thuc', icon: 'leaf' },
+  { label: 'Trung tâm AI', to: '/quan-tri/tro-ly-ai', icon: 'shield' },
   { label: 'Hội thoại AI', to: '/quan-tri/hoi-thoai-ai', icon: 'chat' },
   { label: 'Khách hàng', to: '/quan-tri/khach-hang', icon: 'users' },
   { label: 'Tin nhắn liên hệ', to: '/quan-tri/lien-he', icon: 'mail' },
