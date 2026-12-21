@@ -147,6 +147,36 @@ class AgentHarnessTest extends TestCase
         Http::assertSent(fn (Request $r) => str_contains($r['messages'][0]['content'], 'quote_shipping') && str_contains($r['messages'][0]['content'], 'không bao giờ chép dòng này'));
     }
 
+    public function test_rate_limited_model_falls_back_to_next_model(): void
+    {
+        config(['advisor.model' => 'deepseek/deepseek-v4.1-flash-1214-free', 'advisor.fallback_models' => 'orcarouter/free']);
+        $models = [];
+        Http::fake(['api.orcarouter.ai/v1/chat/completions' => function (Request $r) use (&$models) {
+            $models[] = $r['model'];
+
+            return $r['model'] === 'orcarouter/free'
+                ? Http::response(self::answer('Chào bạn, mình có thể giúp gì về chè?'))
+                : Http::response(['error' => ['message' => 'Rate limit exceeded: free-models-per-min']], 429, ['Retry-After' => '60']);
+        }]);
+
+        $this->ask('Xin chào')->assertOk()->assertJsonPath('data.mode', 'agent');
+        $this->assertSame(['deepseek/deepseek-v4.1-flash-1214-free', 'orcarouter/free'], $models);
+
+        // Model chính đang tạm nghỉ: lượt sau đi thẳng tới model dự phòng.
+        $this->ask('Có chè móc câu không?')->assertOk()->assertJsonPath('data.mode', 'agent');
+        $this->assertSame('orcarouter/free', end($models));
+        $this->assertCount(3, $models);
+    }
+
+    public function test_all_models_rate_limited_falls_back_to_rules(): void
+    {
+        config(['advisor.model' => 'a/free', 'advisor.fallback_models' => 'b/free']);
+        Http::fake(['api.orcarouter.ai/v1/chat/completions' => Http::response(['error' => ['message' => 'Rate limit exceeded']], 429)]);
+
+        $this->ask('Xin chào')->assertOk()->assertJsonPath('data.mode', 'rules');
+        Http::assertSentCount(2);
+    }
+
     public function test_pii_is_scrubbed_before_llm(): void
     {
         $this->fakeLlm(self::answer('Mình đã ghi nhận.'));
