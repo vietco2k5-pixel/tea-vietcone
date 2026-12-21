@@ -77,7 +77,9 @@ class AgentHarness
             $messages[] = ['role' => 'assistant', 'content' => $msg['content'] ?? null, 'tool_calls' => array_map(fn ($c, $i) => [
                 'id' => (string) ($c['id'] ?? "call_{$step}_{$i}"), 'type' => 'function',
                 'function' => ['name' => $c['function']['name'], 'arguments' => is_string($c['function']['arguments'] ?? null) ? $c['function']['arguments'] : json_encode($c['function']['arguments'] ?? new \stdClass)],
-            ], $calls, array_keys($calls))];
+            ], $calls, array_keys($calls))]
+                // Model suy luận trên OpenRouter cần nhận lại reasoning_details của lượt gọi công cụ.
+                + (isset($msg['reasoning_details']) ? ['reasoning_details' => $msg['reasoning_details']] : []);
             foreach ($calls as $i => $c) {
                 $r = $this->tools->call($c['function']['name'], $c['function']['arguments'] ?? null, $ctx);
                 $results[] = $r;

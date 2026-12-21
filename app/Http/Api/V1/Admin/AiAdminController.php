@@ -45,7 +45,7 @@ class AiAdminController
                 'embedded_current' => $embedder->enabled() ? KbChunk::query()->where('embedding_model', $embedder->signature())->count() : 0,
                 'vector_enabled' => $embedder->enabled(),
             ],
-            'llm' => ['configured' => $llm->enabled(), 'model' => config('advisor.model'), 'agent_enabled' => (bool) config('ai.harness.enabled')],
+            'llm' => ['configured' => $llm->enabled(), 'provider' => config('advisor.provider'), 'model' => config('advisor.model'), 'agent_enabled' => (bool) config('ai.harness.enabled')],
             'usage_7d' => [
                 'replies' => (clone $assistant)->count(),
                 'agent' => (clone $assistant)->where('mode', 'agent')->count(),

@@ -22,7 +22,7 @@ type Row = ActionCard & {
 interface Overview {
   actions: { awaiting_admin: number; awaiting_confirmation: number; executed_7d: number; orders_7d: number };
   kb: { documents: number; chunks: number; embedded: number; by_type: Record<string, number>; synced_at: string | null; embedding_model: string | null; embedding_provider: string | null; embedded_current: number; vector_enabled: boolean };
-  llm: { configured: boolean; model: string; agent_enabled: boolean };
+  llm: { configured: boolean; provider: string; model: string; agent_enabled: boolean };
   usage_7d: { replies: number; agent: number; rules: number; guarded: number; avg_latency_ms: number; tool_calls: number; blocked: number };
   hitl: { max_total: number; cod_max_total: number; line_quantity: number; total_quantity: number };
 }
@@ -34,7 +34,7 @@ const STATUS: [string, string][] = [
   ['rejected', 'Đã từ chối'], ['failed', 'Lỗi'], ['expired', 'Hết hạn'], ['dismissed', 'Khách bỏ qua'], ['', 'Tất cả'],
 ];
 const DOC_TYPES: Record<string, string> = { product: 'sản phẩm', knowledge: 'kiến thức', policy: 'chính sách' };
-const PROVIDERS: Record<string, string> = { voyage: 'Voyage AI', orcarouter: 'OrcaRouter' };
+const PROVIDERS: Record<string, string> = { voyage: 'Voyage AI', orcarouter: 'OrcaRouter', openrouter: 'OpenRouter' };
 const LOG_STATUS: Record<string, string> = { ok: 'OK', login_required: 'Cần đăng nhập', denied: 'Từ chối', invalid: 'Sai tham số', blocked: 'Chặn', error: 'Lỗi' };
 
 const ui = useUiStore();
@@ -157,7 +157,7 @@ onMounted(() => Promise.all([loadOverview(), loadActions(), loadLogs()]));
       <h2 class="text-xl">Hoạt động 7 ngày</h2>
       <dl class="mt-4 grid grid-cols-2 gap-2 text-sm">
         <dt class="text-ink-muted">Mô hình</dt>
-        <dd>{{ ov.llm.configured ? ov.llm.model : 'Chưa có khóa OrcaRouter (chạy theo luật)' }}</dd>
+        <dd>{{ ov.llm.configured ? `${PROVIDERS[ov.llm.provider] ?? ov.llm.provider} · ${ov.llm.model}` : 'Chưa có khóa LLM (chạy theo luật)' }}</dd>
         <dt class="text-ink-muted">Câu trả lời</dt>
         <dd>{{ ov.usage_7d.replies }} ({{ agentShare }}% do agent)</dd>
         <dt class="text-ink-muted">Lần gọi công cụ</dt>
