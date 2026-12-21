@@ -183,6 +183,8 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
     Route::delete('shipping-zones/{zone}', [ShippingAdminController::class, 'destroy']);
     Route::get('shipping-settings', [ShippingAdminController::class, 'settings']);
     Route::put('shipping-settings', [ShippingAdminController::class, 'updateSettings']);
+    Route::get('carrier', [ShippingAdminController::class, 'carrier']);
+    Route::post('carrier/check', [ShippingAdminController::class, 'checkCarrier'])->middleware('throttle:10,1');
 
     Route::get('contact-messages', [ContactMessageAdminController::class, 'index']);
     Route::post('contact-messages/{message}/handled', [ContactMessageAdminController::class, 'handled']);

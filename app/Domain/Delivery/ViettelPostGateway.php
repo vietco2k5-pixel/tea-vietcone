@@ -23,7 +23,14 @@ class ViettelPostGateway implements CarrierGateway
 
     public static function configured(): bool
     {
-        return (string) config('viettelpost.username') !== '' && (string) config('viettelpost.password') !== '';
+        return (string) config('viettelpost.token') !== ''
+            || ((string) config('viettelpost.username') !== '' && (string) config('viettelpost.password') !== '');
+    }
+
+    /** Môi trường thử nghiệm (Dev): không có bưu tá thật nên cho phép mô phỏng hành trình. */
+    public static function sandbox(): bool
+    {
+        return (bool) config('viettelpost.sandbox');
     }
 
     public function createShipment(Order $o): array
@@ -31,7 +38,7 @@ class ViettelPostGateway implements CarrierGateway
         $o->loadMissing('items.variant');
         $payload = $this->payload($o);
         $res = $this->post('/order/createOrderNlp', $payload, $this->token());
-        if ($res->status() === 401) {
+        if ($res->status() === 401 && (string) config('viettelpost.token') === '') {
             Cache::forget(self::TOKEN_KEY);
             $res = $this->post('/order/createOrderNlp', $payload, $this->token());
         }
@@ -45,16 +52,45 @@ class ViettelPostGateway implements CarrierGateway
         return ['tracking_code' => (string) $body['data']['ORDER_NUMBER'], 'fee' => is_numeric($fee) ? (int) $fee : null, 'raw' => $body['data']];
     }
 
+    /**
+     * Kiểm tra kết nối cho trang quản trị: lấy được token là thông tin đăng nhập đúng.
+     *
+     * @return array{ok: bool, message: string}
+     */
+    public function check(): array
+    {
+        Cache::forget(self::TOKEN_KEY);
+        try {
+            $this->token();
+
+            return ['ok' => true, 'message' => 'Kết nối Viettel Post thành công.'];
+        } catch (CarrierError $e) {
+            return ['ok' => false, 'message' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Token gửi kèm header "Token". Ưu tiên VTP_TOKEN; nếu không có thì đăng nhập rồi đổi sang token dài hạn (ownerconnect),
+     * đổi không được thì dùng tạm token đăng nhập.
+     */
     private function token(): string
     {
+        $fixed = (string) config('viettelpost.token');
+        if ($fixed !== '') {
+            return $fixed;
+        }
+
         return Cache::remember(self::TOKEN_KEY, now()->addHours(12), function () {
-            $res = $this->post('/user/Login', ['USERNAME' => config('viettelpost.username'), 'PASSWORD' => config('viettelpost.password')]);
+            $cred = ['USERNAME' => config('viettelpost.username'), 'PASSWORD' => config('viettelpost.password')];
+            $res = $this->post('/user/Login', $cred);
             $token = $res->json('data.token');
             if (! $res->successful() || $res->json('error') || ! is_string($token) || $token === '') {
                 throw new CarrierError('Không đăng nhập được Viettel Post: '.($res->json('message') ?? 'HTTP '.$res->status()));
             }
+            $long = $this->post('/user/ownerconnect', $cred, $token);
+            $longToken = $long->json('data.token');
 
-            return $token;
+            return $long->successful() && ! $long->json('error') && is_string($longToken) && $longToken !== '' ? $longToken : $token;
         });
     }
 
@@ -103,6 +139,10 @@ class ViettelPostGateway implements CarrierGateway
             'ORDER_SERVICE_ADD' => '',
             'ORDER_NOTE' => (string) ($o->note ?? ''),
             'MONEY_COLLECTION' => $cod ? (int) $o->total_amount : 0,
+            ...array_filter([
+                'GROUPADDRESS_ID' => is_numeric(config('viettelpost.group_address_id')) ? (int) config('viettelpost.group_address_id') : null,
+                'CUS_ID' => is_numeric(config('viettelpost.cus_id')) ? (int) config('viettelpost.cus_id') : null,
+            ]),
             'LIST_ITEM' => $items->map(fn (OrderItem $i) => [
                 'PRODUCT_NAME' => $i->product_name.' '.$i->variant_label,
                 'PRODUCT_PRICE' => (int) $i->unit_price,

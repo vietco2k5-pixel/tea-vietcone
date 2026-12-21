@@ -52,6 +52,7 @@ class ShipmentTest extends TestCase
     {
         Http::fake([
             self::BASE.'/user/Login' => Http::response(['status' => 200, 'error' => false, 'data' => ['token' => 'tok-123']]),
+            self::BASE.'/user/ownerconnect' => Http::response(['status' => 200, 'error' => false, 'data' => ['token' => 'tok-long']]),
             self::BASE.'/order/createOrderNlp' => Http::response($create),
         ]);
     }
@@ -79,7 +80,7 @@ class ShipmentTest extends TestCase
                 return false;
             }
 
-            return $r->header('Token')[0] === 'tok-123' && $r['ORDER_NUMBER'] === $o->order_code && $r['ORDER_PAYMENT'] === 3
+            return $r->header('Token')[0] === 'tok-long' && $r['ORDER_NUMBER'] === $o->order_code && $r['ORDER_PAYMENT'] === 3
                 && $r['MONEY_COLLECTION'] === $o->total_amount && $r['PRODUCT_PRICE'] === $o->subtotal && $r['ORDER_SERVICE'] === 'VCN'
                 && $r['RECEIVER_FULLNAME'] === $o->recipient_name && $r['RECEIVER_PHONE'] === $o->recipient_phone
                 && str_contains($r['RECEIVER_ADDRESS'], $o->shipping_address) && $r['PRODUCT_WEIGHT'] > 0 && $r['PRODUCT_QUANTITY'] === 2;
@@ -99,6 +100,7 @@ class ShipmentTest extends TestCase
     {
         Http::fake([
             self::BASE.'/user/Login' => Http::response(['status' => 200, 'error' => false, 'data' => ['token' => 'tok-123']]),
+            self::BASE.'/user/ownerconnect' => Http::response(['status' => 500]),
             self::BASE.'/order/createOrderNlp' => Http::sequence()
                 ->push(['status' => 200, 'error' => false, 'data' => ['ORDER_NUMBER' => 'VTP0001']])
                 ->push(['status' => 200, 'error' => false, 'data' => ['ORDER_NUMBER' => 'VTP0002']]),
@@ -144,7 +146,7 @@ class ShipmentTest extends TestCase
         $this->ship($o)->assertOk();
         $this->ship($o)->assertStatus(422);
         $this->assertDatabaseCount('shipments', 1);
-        Http::assertSentCount(2);
+        Http::assertSentCount(3); // đăng nhập, đổi token dài hạn, tạo vận đơn
     }
 
     public function test_webhook_delivered_completes_order_and_records_cod_payment(): void
@@ -201,7 +203,7 @@ class ShipmentTest extends TestCase
         $this->postJson('/webhooks/viettelpost', $payload)->assertOk();
         $this->travel(5)->minutes();
         $this->postJson('/webhooks/viettelpost', $payload)->assertOk();
-        $this->assertDatabaseCount('shipment_events', 1);
+        $this->assertDatabaseCount('shipment_events', 2);
     }
 
     public function test_late_event_does_not_rewind_status(): void
@@ -211,7 +213,7 @@ class ShipmentTest extends TestCase
         $this->ship($o)->assertOk();
         $this->webhook('VTP0001', 501, date: '20/12/2026 10:00:00')->assertOk();
         $this->webhook('VTP0001', 500, date: '20/12/2026 09:00:00')->assertOk();
-        $this->assertDatabaseCount('shipment_events', 2);
+        $this->assertDatabaseCount('shipment_events', 3);
         $this->assertSame('501', (string) $o->fresh()->shipment->status_code);
     }
 
@@ -234,7 +236,7 @@ class ShipmentTest extends TestCase
         $this->ship($o)->assertOk();
         $this->webhook('VTP0001', 200)->assertOk();
         $this->webhook('VTP0001', 200)->assertOk();
-        $this->assertDatabaseCount('shipment_events', 1);
+        $this->assertDatabaseCount('shipment_events', 2);
     }
 
     #[Group('security')]
@@ -254,7 +256,7 @@ class ShipmentTest extends TestCase
         // Đơn đã hoàn thành: báo "giao không thành công" sau đó chỉ ghi sự kiện.
         $this->webhook('VTP0001', 505, date: '20/12/2026 11:00:00')->assertOk();
         $this->assertSame(OrderStatus::Completed, $o->fresh()->status);
-        $this->assertDatabaseCount('shipment_events', 2);
+        $this->assertDatabaseCount('shipment_events', 3); // tạo vận đơn + 2 sự kiện hãng
         // Mã vận đơn lạ: bỏ qua, không lỗi.
         $this->webhook('KHONGCO', 501)->assertOk();
     }
@@ -286,6 +288,67 @@ class ShipmentTest extends TestCase
             ->assertJsonPath('data.shipment.tracking_code', 'MP'.$o->order_code)
             ->assertJsonPath('data.shipment.simulated', true)
             ->assertJsonPath('data.shipment.carrier_label', 'Viettel Post (mô phỏng)')
-            ->assertJsonPath('data.shipment.events.0.status_code', '505');
+            ->assertJsonPath('data.shipment.events.0.status_code', '100')
+            ->assertJsonPath('data.shipment.events.1.status_code', '505');
+    }
+
+    private function simulate(Order $o, string $code)
+    {
+        return $this->actingAs($this->admin)->postJson("/api/v1/admin/orders/{$o->order_code}/shipment/simulate", ['status_code' => $code]);
+    }
+
+    public function test_fixed_token_skips_login(): void
+    {
+        config(['viettelpost.token' => 'tok-dai-han', 'viettelpost.username' => null, 'viettelpost.password' => null]);
+        Http::fake([self::BASE.'/order/createOrderNlp' => Http::response(['status' => 200, 'error' => false, 'data' => ['ORDER_NUMBER' => 'VTP0009']])]);
+        $this->ship($this->processingOrder())->assertOk()->assertJsonPath('data.tracking_code', 'VTP0009');
+        Http::assertSentCount(1);
+        Http::assertSent(fn (Request $r) => $r->header('Token')[0] === 'tok-dai-han');
+    }
+
+    public function test_sandbox_viettelpost_shipment_can_walk_the_journey(): void
+    {
+        config(['viettelpost.sandbox' => true]);
+        $this->fakeVtp();
+        $o = $this->processingOrder('cod');
+        $this->ship($o)->assertOk()->assertJsonPath('data.shipment_admin.simulation.next.code', '105')
+            ->assertJsonPath('data.shipment.sandbox', true)->assertJsonPath('data.carrier.code', 'viettelpost');
+        foreach (['105', '200', '300', '400', '500'] as $code) {
+            $this->simulate($o, 'next')->assertOk()->assertJsonPath('data.shipment.status_code', $code)->assertJsonPath('data.status', 'shipping');
+        }
+        $this->simulate($o, 'next')->assertOk()->assertJsonPath('data.status', 'completed')
+            ->assertJsonPath('data.shipment.status_name', 'Phát thành công')->assertJsonPath('data.payment_status', 'paid');
+    }
+
+    public function test_simulation_refused_for_real_viettelpost_environment(): void
+    {
+        config(['viettelpost.sandbox' => false]);
+        $this->fakeVtp();
+        $o = $this->processingOrder();
+        $this->ship($o)->assertOk()->assertJsonPath('data.shipment_admin.simulation', null);
+        $this->simulate($o, '501')->assertStatus(422)->assertJsonPath('code', 'not_simulated');
+    }
+
+    public function test_carrier_return_moves_order_to_returning_and_redeliver_resumes(): void
+    {
+        config(['viettelpost.username' => null]);
+        $o = $this->processingOrder('cod');
+        $this->ship($o)->assertOk();
+        $this->simulate($o, '506')->assertOk()->assertJsonPath('data.status', 'delivery_failed');
+        $this->simulate($o, '508')->assertOk()->assertJsonPath('data.status', 'shipping');
+        $this->simulate($o, '504')->assertOk()->assertJsonPath('data.status', 'returning')
+            ->assertJsonPath('data.actions', ['receive-return']);
+        $this->assertSame(['redeliver', 'return'], $o->deliveryFailures()->pluck('decision')->all());
+    }
+
+    public function test_admin_sees_carrier_setup_and_can_check_connection(): void
+    {
+        $this->actingAs($this->admin)->getJson('/api/v1/admin/carrier')->assertOk()
+            ->assertJsonPath('data.configured', true)->assertJsonPath('data.auth', 'password')
+            ->assertJsonPath('data.webhook_url', url('/webhooks/viettelpost'))->assertJsonMissingPath('data.password');
+        Http::fake([self::BASE.'/user/Login' => Http::response(['status' => 200, 'error' => true, 'message' => 'Sai mật khẩu'])]);
+        $this->actingAs($this->admin)->postJson('/api/v1/admin/carrier/check')->assertOk()
+            ->assertJsonPath('data.ok', false)->assertJsonPath('data.message', fn ($m) => str_contains($m, 'Sai mật khẩu'));
+        $this->actingAs(User::factory()->create())->getJson('/api/v1/admin/carrier')->assertForbidden();
     }
 }

@@ -54,19 +54,27 @@ class OrderAdminController
         return $this->done($r, 'order.shipped', app(ShipmentService::class)->handover($this->find($code), $r->user(), $d['tracking_code'] ?? null), $d);
     }
 
-    /** Thử trạng thái vận chuyển cho đơn dùng vận chuyển mô phỏng. */
+    /**
+     * Mô phỏng hành trình vận chuyển: đơn dùng vận chuyển mô phỏng, hoặc vận đơn Viettel Post ở môi trường thử nghiệm
+     * (Dev không có bưu tá thật nên trạng thái không tự đổi). Đi qua đúng đường xử lý webhook của hãng.
+     * status_code = "next" để đi bước kế tiếp trên hành trình giao thành công.
+     */
     public function simulateShipment(Request $r, string $code): AdminOrderResource
     {
-        $d = $r->validate(['status_code' => ['required', Rule::in(array_keys(config('viettelpost.simulate_codes')))]], attributes: ['status_code' => 'trạng thái']);
+        $d = $r->validate(['status_code' => ['required', Rule::in([...config('viettelpost.simulate_codes'), 'next'])]], attributes: ['status_code' => 'trạng thái']);
         $order = $this->find($code);
         $shipment = $order->shipment;
-        if (! $shipment || $shipment->carrier !== 'simulated') {
-            throw new OrderActionRefused('Chỉ mô phỏng được đơn dùng vận chuyển mô phỏng.', 'not_simulated');
+        if (! ShipmentService::canSimulate($shipment)) {
+            throw new OrderActionRefused('Chỉ mô phỏng được đơn dùng vận chuyển mô phỏng hoặc vận đơn Viettel Post môi trường thử nghiệm.', 'not_simulated');
         }
         $status = (string) $d['status_code'];
-        app(ShipmentService::class)->applyEvent($shipment->tracking_code, $status, config("viettelpost.simulate_codes.{$status}"), 'Mô phỏng từ trang quản trị', now());
+        if ($status === 'next') {
+            $status = ShipmentService::nextSimulatedCode($shipment)
+                ?? throw new OrderActionRefused('Vận đơn đã đi hết hành trình.', 'simulation_finished');
+        }
+        app(ShipmentService::class)->applyEvent($shipment->tracking_code, $status, ShipmentService::statusName($status), 'Mô phỏng từ trang quản trị', now());
 
-        return $this->done($r, 'shipment.simulated', $order->fresh(), $d);
+        return $this->done($r, 'shipment.simulated', $order->fresh(), ['status_code' => $status]);
     }
 
     public function deliver(Request $r, string $code): AdminOrderResource

@@ -2,6 +2,7 @@
 
 namespace App\Http\Api\V1\Admin;
 
+use App\Domain\Delivery\ViettelPostGateway;
 use App\Domain\Audit\Audit;
 use App\Domain\Settings\Setting;
 use App\Domain\Shipping\ShippingZone;
@@ -79,6 +80,29 @@ class ShippingAdminController
     }
 
     /** @param list<string> $codes */
+    /** Trạng thái kết nối Viettel Post để trang Vận chuyển hướng dẫn cấu hình. Không trả mật khẩu hay token. */
+    public function carrier(): JsonResponse
+    {
+        return response()->json(['data' => [
+            'configured' => ViettelPostGateway::configured(),
+            'auth' => (string) config('viettelpost.token') !== '' ? 'token' : ((string) config('viettelpost.username') !== '' ? 'password' : null),
+            'sandbox' => ViettelPostGateway::sandbox(),
+            'base_url' => config('viettelpost.base_url'),
+            'service' => config('viettelpost.service'),
+            'webhook_url' => url('/webhooks/viettelpost'),
+            'webhook_secret_set' => (string) config('viettelpost.webhook_secret') !== '',
+        ]]);
+    }
+
+    public function checkCarrier(): JsonResponse
+    {
+        if (! ViettelPostGateway::configured()) {
+            return response()->json(['data' => ['ok' => false, 'message' => 'Chưa cấu hình VTP_TOKEN hoặc VTP_USERNAME/VTP_PASSWORD.']]);
+        }
+
+        return response()->json(['data' => app(ViettelPostGateway::class)->check()]);
+    }
+
     private function syncProvinces(ShippingZone $zone, array $codes): void
     {
         $zone->provinces()->delete();

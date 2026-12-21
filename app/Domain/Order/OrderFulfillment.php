@@ -96,7 +96,7 @@ class OrderFulfillment
         });
     }
 
-    public function returnToStock(Order $o, User $admin): Order
+    public function returnToStock(Order $o, ?User $admin): Order
     {
         return $this->locked($o, function (Order $order) use ($admin) {
             $this->workflow->transition($order, OrderStatus::Returning, $admin, 'Hoàn hàng về kho');
@@ -154,7 +154,7 @@ class OrderFulfillment
 
     private function decide(Order $order, string $decision): void
     {
-        $order->deliveryFailures()->whereNull('decision')->latest('id')->limit(1)->update(['decision' => $decision]);
+        $order->deliveryFailures()->whereNull('decision')->reorder('id', 'desc')->limit(1)->update(['decision' => $decision]);
     }
 
     /** @param callable(Order):Order $fn */
