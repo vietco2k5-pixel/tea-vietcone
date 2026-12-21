@@ -34,7 +34,7 @@ const STATUS: [string, string][] = [
   ['rejected', 'Đã từ chối'], ['failed', 'Lỗi'], ['expired', 'Hết hạn'], ['dismissed', 'Khách bỏ qua'], ['', 'Tất cả'],
 ];
 const DOC_TYPES: Record<string, string> = { product: 'sản phẩm', knowledge: 'kiến thức', policy: 'chính sách' };
-const PROVIDERS: Record<string, string> = { voyage: 'Voyage AI', orcarouter: 'OrcaRouter', openrouter: 'OpenRouter' };
+const PROVIDERS: Record<string, string> = { voyage: 'Voyage AI', orcarouter: 'OrcaRouter', openrouter: 'OpenRouter', deepseek: 'DeepSeek' };
 const LOG_STATUS: Record<string, string> = { ok: 'OK', login_required: 'Cần đăng nhập', denied: 'Từ chối', invalid: 'Sai tham số', blocked: 'Chặn', error: 'Lỗi' };
 
 const ui = useUiStore();

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
-/** Gọi LLM tương thích OpenAI (OrcaRouter hoặc OpenRouter, theo config advisor.provider) qua chat/completions. Gặp 429 thì chuyển sang model dự phòng (OPENROUTER_|ORCAROUTER_FALLBACK_MODELS). */
+/** Gọi LLM tương thích OpenAI (DeepSeek, OpenRouter hoặc OrcaRouter, theo config advisor.provider) qua chat/completions. Gặp 429 thì chuyển sang model dự phòng (OPENROUTER_|ORCAROUTER_FALLBACK_MODELS). */
 class OrcaRouterClient implements LlmClient
 {
     public function enabled(): bool
@@ -68,7 +68,7 @@ class OrcaRouterClient implements LlmClient
             if ($left < 2) {
                 break;
             }
-            $res = $this->send(['model' => $model] + $payload, '/chat/completions', $left);
+            $res = $this->send(['model' => $model] + $payload + (array) config('advisor.extra', []), '/chat/completions', $left);
             if ($res->status() === 429) {
                 // Model miễn phí bị giới hạn: tạm bỏ qua model này theo Retry-After rồi thử model dự phòng.
                 $after = $res->header('Retry-After');
@@ -143,7 +143,11 @@ class OrcaRouterClient implements LlmClient
 
     private function label(): string
     {
-        return config('advisor.provider') === 'openrouter' ? 'OpenRouter' : 'OrcaRouter';
+        return match (config('advisor.provider')) {
+            'deepseek' => 'DeepSeek',
+            'openrouter' => 'OpenRouter',
+            default => 'OrcaRouter',
+        };
     }
 
     private static function cooldownKey(string $model): string
