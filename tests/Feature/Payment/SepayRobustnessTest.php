@@ -62,6 +62,24 @@ class SepayRobustnessTest extends TestCase
         $this->assertDatabaseHas('sepay_transactions', ['order_code' => $o->order_code, 'source' => 'webhook', 'outcome' => 'paid']);
     }
 
+    /** Đúng thân webhook ACB/VA mà SePay đã gửi thật (code null, mã đơn nằm giữa nội dung "QR - <mã> GD ..."). */
+    public function test_real_acb_va_payload_matches_order(): void
+    {
+        config(['services.sepay.api_key' => 'Vietcone']);
+        $o = $this->issued();
+        $o->update(['total_amount' => 45000]);
+        $o->payments()->update(['expected_amount' => 45000]);
+        $this->withHeaders(['Authorization' => 'Apikey Vietcone'])->postJson('/webhooks/sepay', [
+            'gateway' => 'ACB', 'transactionDate' => '2026-12-21 12:40:46', 'accountNumber' => '322048', 'subAccount' => 'LOCSPAY000343457', 'code' => null,
+            'content' => 'QR - '.$o->order_code.' GD 6355ICBVC2EHDB76 211226-12:40:46', 'transferType' => 'in',
+            'description' => 'BankAPINotify QR - '.$o->order_code.' GD 6355ICBVC2EHDB76 211226-12:40:46',
+            'transferAmount' => 45000, 'referenceCode' => '2604', 'accumulated' => 0, 'id' => 109237827,
+        ])->assertOk()->assertExactJson(['success' => true]);
+
+        $this->assertSame('paid', $o->fresh()->payment_status->value);
+        $this->assertSame(OrderStatus::PendingConfirmation, $o->fresh()->status);
+    }
+
     public function test_bad_or_stale_hmac_is_rejected(): void
     {
         $o = $this->issued();
