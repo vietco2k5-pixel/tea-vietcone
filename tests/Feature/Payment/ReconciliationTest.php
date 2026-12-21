@@ -31,7 +31,7 @@ class ReconciliationTest extends TestCase
         ])->assertOk()->assertJsonPath('data.status', 'resolved');
 
         $o->refresh();
-        $this->assertSame(OrderStatus::PendingConfirmation, $o->status);
+        $this->assertSame(OrderStatus::Confirmed, $o->status);
         $this->assertSame('paid', $o->payment_status->value);
         $this->assertSame($admin->id, $p->fresh()->verified_by);
         $this->assertDatabaseHas('audit_logs', ['action' => 'reconciliation.resolved', 'actor_id' => $admin->id]);
@@ -83,7 +83,7 @@ class ReconciliationTest extends TestCase
 
         $this->assertSame('resolved', $r->fresh()->status);
         $this->assertSame('paid', $r->fresh()->result);
-        $this->assertSame(OrderStatus::PendingConfirmation, $o->fresh()->status);
+        $this->assertSame(OrderStatus::Confirmed, $o->fresh()->status);
     }
 
     /** Rà soát cuối 3b/3c: đã có tiền về thì không được kết luận "chưa thanh toán". */

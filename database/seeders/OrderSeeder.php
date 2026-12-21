@@ -53,6 +53,8 @@ class OrderSeeder extends Seeder
 
     public function run(): void
     {
+        // Dữ liệu mẫu mô tả lịch sử có sẵn (mỗi đơn đi đúng trạng thái đích), không để đơn trả trước tự xác nhận.
+        config(['shop.auto_confirm_paid' => false]);
         $orders = json_decode(file_get_contents(database_path('data/orders.json')), true);
         $customers = collect(json_decode(file_get_contents(database_path('data/customers.json')), true))->keyBy('code');
         $variants = ProductVariant::query()->pluck('id', 'sku');

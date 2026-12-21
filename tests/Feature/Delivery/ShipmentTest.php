@@ -40,7 +40,9 @@ class ShipmentTest extends TestCase
     {
         $o = $this->placedOrder($method, paid: $method !== 'cod');
         $flow = app(OrderFulfillment::class);
-        $flow->confirm($o, $this->admin);
+        if ($o->fresh()->status === OrderStatus::PendingConfirmation) {
+            $flow->confirm($o, $this->admin); // đơn trả trước đã tự xác nhận khi nhận tiền
+        }
         $flow->process($o, $this->admin);
 
         return $o->fresh();

@@ -78,6 +78,16 @@ class Order extends Model
         return $this->hasMany(CancellationRequest::class)->orderBy('id');
     }
 
+    /**
+     * Khách còn gửi được yêu cầu hủy (CAN-01): trước khi cửa hàng xác nhận; đơn trả trước được hệ thống tự xác nhận khi nhận tiền
+     * nên vẫn xin hủy được cho tới khi cửa hàng bắt đầu chuẩn bị hàng.
+     */
+    public function cancelRequestOpen(): bool
+    {
+        return in_array($this->status, [OrderStatus::PendingPayment, OrderStatus::PendingVerification, OrderStatus::PendingConfirmation], true)
+            || ($this->status === OrderStatus::Confirmed && $this->payment_method->isOnline());
+    }
+
     public function hasPendingCancellation(): bool
     {
         return $this->cancellationRequests()->where('status', 'pending')->exists();
@@ -125,8 +135,7 @@ class Order extends Model
         $s = $this->status;
 
         return [
-            'cancel_request' => in_array($s, [OrderStatus::PendingPayment, OrderStatus::PendingVerification, OrderStatus::PendingConfirmation], true)
-                && ! $this->hasPendingCancellation(),
+            'cancel_request' => $this->cancelRequestOpen() && ! $this->hasPendingCancellation(),
             'change_method' => in_array($s, [OrderStatus::PendingPayment, OrderStatus::PendingConfirmation], true)
                 && in_array($this->payment_status, [PaymentStatus::Unpaid, PaymentStatus::Pending], true)
                 && ! $this->paymentExpired() && ! $this->hasLivePayment(),

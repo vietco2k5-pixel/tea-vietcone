@@ -31,7 +31,7 @@ class ConfirmTransferTest extends TestCase
 
         $this->actingAs($admin)->postJson("/api/v1/admin/orders/{$o->order_code}/confirm-transfer", [
             'amount' => $o->total_amount, 'reference_code' => 'FT2612240002', 'note' => 'Sao kê 10:05 đúng nội dung',
-        ])->assertOk()->assertJsonPath('data.status', 'pending_confirmation')->assertJsonPath('data.actions', ['confirm']);
+        ])->assertOk()->assertJsonPath('data.status', 'confirmed')->assertJsonPath('data.actions', ['process']);
 
         $o->refresh();
         $this->assertSame('paid', $o->payment_status->value);

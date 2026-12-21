@@ -93,7 +93,7 @@ class ExpiryTest extends TestCase
         $this->withHeader('Authorization', 'Apikey khoa-thu')->postJson('/webhooks/sepay', [
             'id' => 1, 'transferType' => 'in', 'transferAmount' => $o->total_amount, 'content' => $o->order_code, 'referenceCode' => 'FT1',
         ])->assertOk()->assertExactJson(['success' => true]);
-        $this->assertSame(OrderStatus::PendingConfirmation, $o->fresh()->status);
+        $this->assertSame(OrderStatus::Confirmed, $o->fresh()->status);
         $this->assertDatabaseHas('payment_reconciliations', ['order_id' => $o->id, 'reason' => 'expired_unverified', 'status' => 'resolved', 'result' => 'paid']);
     }
 

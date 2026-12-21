@@ -36,7 +36,13 @@ class OrderFulfillment
 
     public function process(Order $o, User $admin): Order
     {
-        return $this->locked($o, fn (Order $order) => $this->workflow->transition($order, OrderStatus::Processing, $admin, 'Bắt đầu chuẩn bị hàng'));
+        return $this->locked($o, function (Order $order) use ($admin) {
+            if ($order->hasPendingCancellation()) {
+                throw new OrderActionRefused('Đơn có yêu cầu hủy đang chờ. Hãy xử lý yêu cầu hủy trước.', 'cancel_request_pending');
+            }
+
+            return $this->workflow->transition($order, OrderStatus::Processing, $admin, 'Bắt đầu chuẩn bị hàng');
+        });
     }
 
     /** Bàn giao vận chuyển: xuất kho đúng một lần (INV-13). */

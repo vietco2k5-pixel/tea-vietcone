@@ -58,7 +58,7 @@ class SepayRobustnessTest extends TestCase
         $raw = json_encode($this->body($o));
         $this->call('POST', '/webhooks/sepay', [], [], [], $this->signed($raw), $raw)->assertOk()->assertExactJson(['success' => true]);
 
-        $this->assertSame(OrderStatus::PendingConfirmation, $o->fresh()->status);
+        $this->assertSame(OrderStatus::Confirmed, $o->fresh()->status);
         $this->assertDatabaseHas('sepay_transactions', ['order_code' => $o->order_code, 'source' => 'webhook', 'outcome' => 'paid']);
     }
 
@@ -77,7 +77,7 @@ class SepayRobustnessTest extends TestCase
         ])->assertOk()->assertExactJson(['success' => true]);
 
         $this->assertSame('paid', $o->fresh()->payment_status->value);
-        $this->assertSame(OrderStatus::PendingConfirmation, $o->fresh()->status);
+        $this->assertSame(OrderStatus::Confirmed, $o->fresh()->status);
     }
 
     public function test_bad_or_stale_hmac_is_rejected(): void
@@ -114,7 +114,7 @@ class SepayRobustnessTest extends TestCase
         $this->assertSame('completed', $refund->fresh()->status);
         $this->assertStringContainsString('FT26355003', $refund->fresh()->note);
         $this->assertSame('paid', $o->fresh()->payment_status->value); // trả lại tiền trùng không làm đơn thành "đã hoàn"
-        $this->assertSame(OrderStatus::PendingConfirmation, $o->fresh()->status);
+        $this->assertSame(OrderStatus::Confirmed, $o->fresh()->status);
     }
 
     public function test_out_transfer_with_other_amount_does_not_complete_refund(): void
@@ -142,7 +142,7 @@ class SepayRobustnessTest extends TestCase
         $this->fakeApi($o, [['id' => '7000', 'amount_in' => '50000.00', 'amount_out' => '0.00', 'transaction_content' => 'tien an trua', 'reference_number' => 'X1']]);
 
         $this->actingAs($this->owner($o))->postJson("/api/v1/orders/{$o->order_code}/payments/check")->assertOk()
-            ->assertJsonPath('data.payment_status', 'paid')->assertJsonPath('data.status', 'pending_confirmation');
+            ->assertJsonPath('data.payment_status', 'paid')->assertJsonPath('data.status', 'confirmed');
         Http::assertSent(fn ($r) => $r->hasHeader('Authorization', 'Bearer token-sepay') && str_contains($r->url(), '/userapi/transactions/list')
             && str_contains($r->url(), 'account_number=0123456789'));
         $this->assertDatabaseHas('payments', ['order_id' => $o->id, 'status' => 'succeeded', 'transaction_code' => 'FT26355777']);
@@ -173,7 +173,7 @@ class SepayRobustnessTest extends TestCase
         $this->fakeApi($o);
         $this->get('/cron/payments/expire?token=cron-thu')->assertOk()->assertJsonPath('sepay_sync.handled.paid', 1);
 
-        $this->assertSame(OrderStatus::PendingConfirmation, $o->fresh()->status);
+        $this->assertSame(OrderStatus::Confirmed, $o->fresh()->status);
         $this->assertDatabaseCount('payment_reconciliations', 0);
     }
 

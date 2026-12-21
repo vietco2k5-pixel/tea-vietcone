@@ -46,9 +46,37 @@ class SepayWebhookTest extends TestCase
             ->assertOk()->assertExactJson(['success' => true]);
 
         $o->refresh();
-        $this->assertSame(OrderStatus::PendingConfirmation, $o->status);
+        $this->assertSame(OrderStatus::Confirmed, $o->status);
         $this->assertSame('paid', $o->payment_status->value);
         $this->assertDatabaseHas('payments', ['order_id' => $o->id, 'status' => 'succeeded', 'transaction_code' => 'FT26358001', 'received_amount' => $o->total_amount]);
+    }
+
+    public function test_paid_order_is_auto_confirmed_with_history(): void
+    {
+        $o = $this->issued();
+        $this->hook(['content' => $o->order_code, 'transferAmount' => $o->total_amount])->assertOk();
+
+        $this->assertSame(['pending_confirmation', 'confirmed'], $o->histories()->orderBy('id')->pluck('to_status')->map(fn ($s) => $s->value ?? $s)->all());
+        $this->assertSame('Tự xác nhận: đã nhận đủ tiền thanh toán', $o->histories()->where('to_status', 'confirmed')->value('note'));
+        $this->assertNotNull($o->fresh()->confirmed_at);
+    }
+
+    public function test_paid_order_with_pending_cancel_request_waits_for_admin(): void
+    {
+        $o = $this->issued();
+        \App\Domain\Order\CancellationRequest::query()->create(['order_id' => $o->id, 'user_id' => $o->user_id, 'reason' => 'x', 'status' => 'pending']);
+        $this->hook(['content' => $o->order_code, 'transferAmount' => $o->total_amount])->assertOk();
+
+        $this->assertSame(OrderStatus::PendingConfirmation, $o->fresh()->status);
+    }
+
+    public function test_auto_confirm_can_be_turned_off(): void
+    {
+        config(['shop.auto_confirm_paid' => false]);
+        $o = $this->issued();
+        $this->hook(['content' => $o->order_code, 'transferAmount' => $o->total_amount])->assertOk();
+
+        $this->assertSame(OrderStatus::PendingConfirmation, $o->fresh()->status);
     }
 
     public function test_wrong_or_missing_api_key_is_rejected(): void
@@ -101,7 +129,7 @@ class SepayWebhookTest extends TestCase
         $o = $this->onlineOrder('vietqr');
         $this->hook(['content' => 'chuyen tien '.$o->order_code, 'transferAmount' => $o->total_amount, 'referenceCode' => ''])->assertOk();
 
-        $this->assertSame(OrderStatus::PendingConfirmation, $o->fresh()->status);
+        $this->assertSame(OrderStatus::Confirmed, $o->fresh()->status);
         $this->assertDatabaseHas('payments', ['order_id' => $o->id, 'method' => 'vietqr', 'status' => 'succeeded', 'transaction_code' => 'SEPAY92704']);
     }
 
@@ -145,6 +173,6 @@ class SepayWebhookTest extends TestCase
         $o = $this->issued();
         $this->hook(['code' => $o->order_code, 'content' => 'IBFT khong ro noi dung', 'transferAmount' => $o->total_amount])->assertOk();
 
-        $this->assertSame(OrderStatus::PendingConfirmation, $o->fresh()->status);
+        $this->assertSame(OrderStatus::Confirmed, $o->fresh()->status);
     }
 }

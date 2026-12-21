@@ -25,7 +25,7 @@ class CancellationService
         return DB::transaction(function () use ($o, $user, $reason, $reasonCode, $refund) {
             /** @var Order $order */
             $order = Order::query()->lockForUpdate()->findOrFail($o->id);
-            if (! in_array($order->status, [OrderStatus::PendingPayment, OrderStatus::PendingVerification, OrderStatus::PendingConfirmation], true)) {
+            if (! $order->cancelRequestOpen()) {
                 throw new OrderActionRefused('Đơn đã được xác nhận nên không thể gửi yêu cầu hủy. Vui lòng liên hệ cửa hàng.', 'cancel_not_allowed'); // CAN-01
             }
             if ($order->hasPendingCancellation()) {
