@@ -3,12 +3,21 @@
  * Bảng dữ liệu quản trị: cột khai báo, ô tùy biến qua slot `cell-<key>`, trạng thái tải và rỗng.
  * Trên điện thoại mỗi dòng hiện thành một thẻ (cột đầu làm tiêu đề, các cột còn lại dạng nhãn: giá trị) để không phải cuộn ngang.
  */
+import { onBeforeUnmount, ref } from 'vue';
+
 defineProps<{ columns: { key: string; label: string; align?: 'right' | 'left' }[]; rows: T[]; loading?: boolean; empty?: string; rowKey?: string }>();
+
+// Chỉ dựng một kiểu hiển thị (bảng hoặc thẻ) để mỗi ô, nút và data-test chỉ có một bản trong trang.
+const mq = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(max-width: 639px)') : null;
+const mobile = ref(mq?.matches ?? false);
+const onChange = (e: MediaQueryListEvent) => (mobile.value = e.matches);
+mq?.addEventListener?.('change', onChange);
+onBeforeUnmount(() => mq?.removeEventListener?.('change', onChange));
 </script>
 
 <template>
   <div>
-    <div class="card hidden overflow-x-auto ring-1 ring-paper-200 sm:block">
+    <div v-if="!mobile" class="card overflow-x-auto ring-1 ring-paper-200">
       <table class="w-full min-w-[640px] text-sm">
         <thead class="border-b border-paper-200 bg-leaf-50 text-left text-ink-muted">
           <tr>
@@ -27,7 +36,7 @@ defineProps<{ columns: { key: string; label: string; align?: 'right' | 'left' }[
       </table>
     </div>
 
-    <ul class="space-y-3 sm:hidden" data-test="table-cards">
+    <ul v-else class="space-y-3" data-test="table-cards">
       <li v-if="loading && !rows.length" class="card p-6 text-center text-sm text-ink-muted ring-1 ring-paper-200">Đang tải…</li>
       <li v-else-if="!rows.length" class="card p-6 text-center text-sm text-ink-muted ring-1 ring-paper-200">{{ empty ?? 'Chưa có dữ liệu.' }}</li>
       <li v-for="(row, i) in rows" :key="rowKey ? row[rowKey] : i" class="card p-4 text-sm ring-1 ring-paper-200">
