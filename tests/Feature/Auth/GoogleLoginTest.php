@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Domain\Account\Enums\UserStatus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GoogleProvider;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -55,14 +56,29 @@ class GoogleLoginTest extends TestCase
         $this->assertSame(1, User::count());
     }
 
-    public function test_existing_password_account_is_not_taken_over(): void
+    public function test_existing_password_account_is_linked_and_logged_in(): void
     {
-        User::factory()->create(['email' => 'binh@gmail.com']);
-        $this->fakeGoogle('g-999', 'binh@gmail.com');
+        $user = User::factory()->unverified()->create(['email' => 'binh@gmail.com', 'password' => 'matkhau123']);
+        $this->fakeGoogle('g-999', 'Binh@gmail.com');
 
-        $this->get('/auth/google/callback?code=abc')->assertRedirect('/dang-nhap?google=email-da-ton-tai');
+        $this->get('/auth/google/callback?code=abc')->assertRedirect('/');
+        $this->assertAuthenticatedAs($user, 'web');
+        $user->refresh();
+        $this->assertSame('g-999', $user->google_id);
+        $this->assertNotNull($user->email_verified_at);
+        $this->assertSame(1, User::count());
+        $this->assertTrue(Hash::check('matkhau123', $user->password));
+    }
+
+    public function test_account_linked_to_another_google_id_is_refused(): void
+    {
+        $user = User::factory()->create(['email' => 'binh@gmail.com']);
+        $user->forceFill(['google_id' => 'g-cu'])->save();
+        $this->fakeGoogle('g-moi', 'binh@gmail.com');
+
+        $this->get('/auth/google/callback?code=abc')->assertRedirect('/dang-nhap?google=google-khac');
         $this->assertGuest('web');
-        $this->assertNull(User::where('email', 'binh@gmail.com')->value('google_id'));
+        $this->assertSame('g-cu', $user->refresh()->google_id);
     }
 
     public function test_unverified_google_email_is_rejected(): void

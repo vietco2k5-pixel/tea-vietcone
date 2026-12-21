@@ -16,7 +16,7 @@ use Throwable;
  * Đăng nhập nhanh bằng Google.
  * - Tài khoản đã liên kết Google (google_id) → đăng nhập.
  * - Email Google chưa có trong hệ thống → tạo tài khoản khách hàng mới (email coi như đã xác minh) rồi đăng nhập.
- * - Email đã có tài khoản đăng ký bằng mật khẩu → không tự gộp, yêu cầu đăng nhập bằng mật khẩu.
+ * - Email đã có tài khoản đăng ký bằng mật khẩu → liên kết Google vào tài khoản đó rồi đăng nhập (vẫn dùng được mật khẩu).
  */
 class GoogleAuthController
 {
@@ -69,17 +69,27 @@ class GoogleAuthController
             return $this->toLogin('email-chua-xac-minh');
         }
 
-        $user = User::where('google_id', $google->getId())->first();
-        if (! $user) {
-            if (User::where('email', $email)->exists()) {
-                return $this->toLogin('email-da-ton-tai');
+        $googleId = (string) $google->getId();
+        $user = User::where('google_id', $googleId)->first();
+        if (! $user && ($existing = User::where('email', $email)->first())) {
+            // Email đã có tài khoản (đăng ký bằng mật khẩu): Google đã xác minh chủ email nên liên kết Google vào
+            // tài khoản đó và đăng nhập luôn; coi như email đã kích hoạt. Tài khoản đã gắn Google khác thì từ chối.
+            if (filled($existing->google_id)) {
+                return $this->toLogin('google-khac');
             }
+            $existing->forceFill([
+                'google_id' => $googleId,
+                'email_verified_at' => $existing->email_verified_at ?? now(),
+            ])->save();
+            $user = $existing;
+        }
+        if (! $user) {
             $user = new User([
                 'name' => Str::limit(trim((string) ($google->getName() ?: Str::before($email, '@'))), 100, ''),
                 'email' => $email,
                 'password' => Str::random(40),
             ]);
-            $user->forceFill(['google_id' => $google->getId(), 'email_verified_at' => now()])->save();
+            $user->forceFill(['google_id' => $googleId, 'email_verified_at' => now()])->save();
         }
 
         if ($user->isLocked()) {

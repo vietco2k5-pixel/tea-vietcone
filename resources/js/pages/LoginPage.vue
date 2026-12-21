@@ -19,7 +19,7 @@ const { data, errors, message, busy, submit } = useForm({
 
 /** Thông báo khi quay về từ Google (/auth/google/callback chuyển về /dang-nhap?google=...). */
 const googleMessages: Record<string, string> = {
-  'email-da-ton-tai': 'Email Google này đã có tài khoản đăng ký bằng mật khẩu. Vui lòng đăng nhập bằng email và mật khẩu.',
+  'google-khac': 'Tài khoản với email này đã liên kết với một tài khoản Google khác. Vui lòng đăng nhập bằng email và mật khẩu.',
   'email-chua-xac-minh': 'Email Google chưa được Google xác minh nên không dùng để đăng nhập được.',
   'da-huy': 'Bạn đã hủy đăng nhập bằng Google.',
   'chua-cau-hinh': 'Đăng nhập bằng Google chưa được bật trên cửa hàng.',
