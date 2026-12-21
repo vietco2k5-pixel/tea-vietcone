@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Payment;
 
+use App\Domain\Order\CancellationRequest;
 use App\Domain\Order\Enums\OrderStatus;
 use App\Domain\Order\Order;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -64,7 +65,7 @@ class SepayWebhookTest extends TestCase
     public function test_paid_order_with_pending_cancel_request_waits_for_admin(): void
     {
         $o = $this->issued();
-        \App\Domain\Order\CancellationRequest::query()->create(['order_id' => $o->id, 'user_id' => $o->user_id, 'reason' => 'x', 'status' => 'pending']);
+        CancellationRequest::query()->create(['order_id' => $o->id, 'user_id' => $o->user_id, 'reason' => 'x', 'status' => 'pending']);
         $this->hook(['content' => $o->order_code, 'transferAmount' => $o->total_amount])->assertOk();
 
         $this->assertSame(OrderStatus::PendingConfirmation, $o->fresh()->status);

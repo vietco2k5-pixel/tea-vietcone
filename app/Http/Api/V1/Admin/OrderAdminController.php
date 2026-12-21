@@ -29,7 +29,11 @@ class OrderAdminController
             $q->where(fn ($w) => $w->where('order_code', 'like', "%{$s}%")->orWhere('recipient_name', 'like', "%{$s}%")->orWhere('recipient_phone', 'like', "%{$s}%"));
         }
 
-        return AdminOrderResource::collection($q->latest('id')->paginate(20)->withQueryString());
+        // Số đơn theo trạng thái cho các thẻ lọc, kèm số đơn đang có yêu cầu hủy chờ xử lý.
+        $counts = Order::query()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status')->map(fn ($n) => (int) $n);
+
+        return AdminOrderResource::collection($q->with('shipment')->latest('id')->paginate(20)->withQueryString())
+            ->additional(['counts' => $counts]);
     }
 
     public function show(string $code): AdminOrderResource

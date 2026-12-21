@@ -61,14 +61,15 @@ test('fr06 fr08 fr16 đặt COD và VietQR, xác nhận chuyển khoản, giao x
   await ap.locator('[data-test="transfer-ref"]').fill('FT' + Date.now().toString().slice(-10));
   await ap.locator('[data-test="transfer-note"]').fill('Sao kê có giao dịch đúng nội dung (kiểm thử tự động)');
   await ap.locator('[data-test="transfer-submit"]').click();
-  await expect(ap.locator('[data-test="status-badge"]')).toHaveText('Chờ xác nhận');
+  // Nhận đủ tiền thì đơn tự xác nhận, không chờ quản trị duyệt
+  await expect(ap.locator('[data-test="status-badge"]')).toHaveText('Đã xác nhận');
 
   await page.goto(`/tai-khoan/don-hang/${code}`);
-  await expect(page.locator('[data-test="status-badge"]')).toHaveText('Chờ xác nhận');
+  await expect(page.locator('[data-test="status-badge"]')).toHaveText('Đã xác nhận');
   await expect(page.locator('[data-test="invoice"]')).toHaveCount(0);
 
-  // Xác nhận → chuẩn bị → bàn giao → giao thành công
-  for (const action of ['confirm', 'process', 'ship', 'deliver']) {
+  // Chuẩn bị → bàn giao → giao thành công
+  for (const action of ['process', 'ship', 'deliver']) {
     await ap.locator(`[data-test="action-${action}"]`).click();
     await expect(ap.locator(`[data-test="action-${action}"]`)).toHaveCount(0);
   }
