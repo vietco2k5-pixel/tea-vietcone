@@ -69,6 +69,8 @@ class AgentHarness
             $calls = array_slice(array_values(array_filter((array) ($msg['tool_calls'] ?? []), fn ($c) => is_array($c) && isset($c['function']['name']))), 0, 4);
             if ($calls === []) {
                 $final = is_string($msg['content'] ?? null) ? trim($msg['content']) : '';
+                // Model yếu đôi khi chép lại ghi chú nội bộ từ lịch sử: bỏ đi trước khi trả cho khách.
+                $final = trim((string) preg_replace('/\[Thẻ sản phẩm đã hiện:[^\]]*\]|variant_id\s*=\s*\d+/u', '', $final));
                 break;
             }
 
