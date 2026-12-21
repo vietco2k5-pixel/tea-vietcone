@@ -90,7 +90,8 @@ class AiAdminController
 
     public function syncKb(KbSync $sync): JsonResponse
     {
-        return response()->json(['data' => $sync->run()]);
+        // Chờ tối đa ~40 giây nếu Voyage trả 429 (tài khoản chưa thêm thanh toán bị giới hạn rất thấp); phần còn lại bấm đồng bộ tiếp.
+        return response()->json(['data' => $sync->run(waitSeconds: (int) config('ai.kb.embedding_http_wait', 40))]);
     }
 
     public function toolLogs(Request $r): JsonResponse

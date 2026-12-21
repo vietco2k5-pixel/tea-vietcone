@@ -34,7 +34,8 @@ class HybridSearch
 
         $vecRank = [];
         $sims = [];
-        if ($this->embedder->enabled() && ($q = $this->embedder->embed([$query], 'query')) !== null) {
+        // Chưa có vector nào thì không gọi embedding cho câu hỏi (tiết kiệm lượt gọi khi nhà cung cấp giới hạn tốc độ).
+        if ($this->embedder->enabled() && $this->vector(0) === null && count($this->vectors) > 1 && ($q = $this->embedder->embed([$query], 'query')) !== null) {
             foreach ($index as $id => $c) {
                 if (($v = $this->vector($id)) !== null) {
                     $sims[$id] = Embedder::cosine($q[0], $v);
