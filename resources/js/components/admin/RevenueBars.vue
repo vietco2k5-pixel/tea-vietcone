@@ -40,7 +40,7 @@ const focusable = computed(() => props.data.length <= 62);
 
 <template>
   <div class="overflow-x-auto">
-  <figure class="relative min-w-[560px]">
+  <figure class="relative min-w-[340px] sm:min-w-[560px]">
     <svg :viewBox="`0 0 ${W} ${H}`" class="w-full" role="img" :aria-label="`${ariaLabel}, tổng ${money(total)}`" @mouseleave="hover = null">
       <g class="text-[11px]" fill="currentColor">
         <g v-for="t in ticks" :key="t">

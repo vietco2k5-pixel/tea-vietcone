@@ -31,7 +31,7 @@ const stock = (r: Row) => r.variants.reduce((s, v) => s + v.available, 0);
 
 <template>
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-3xl">Sản phẩm</h1>
+    <h1 class="text-2xl sm:text-3xl">Sản phẩm</h1>
     <RouterLink to="/quan-tri/san-pham/moi" class="btn-primary" data-test="product-new"><Icon name="plus" :size="18" />Thêm sản phẩm</RouterLink>
   </div>
   <form class="mt-6 flex flex-wrap gap-3" @submit.prevent="apply">

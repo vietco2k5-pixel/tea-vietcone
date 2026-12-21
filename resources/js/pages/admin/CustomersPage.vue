@@ -57,7 +57,7 @@ async function unlock(c: Customer) {
 </script>
 
 <template>
-  <h1 class="text-3xl">Khách hàng</h1>
+  <h1 class="text-2xl sm:text-3xl">Khách hàng</h1>
   <form class="mt-6 flex flex-wrap gap-3" @submit.prevent="apply">
     <input v-model="q" type="search" class="field max-w-xs" placeholder="Tên, email hoặc số điện thoại" aria-label="Tìm khách hàng" />
     <select v-model="status" class="field w-auto" aria-label="Trạng thái" @change="apply">

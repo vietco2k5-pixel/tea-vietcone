@@ -28,7 +28,7 @@ const summary = (c: Record<string, unknown> | null) => (c ? Object.entries(c).ma
 </script>
 
 <template>
-  <h1 class="text-3xl">Nhật ký thao tác</h1>
+  <h1 class="text-2xl sm:text-3xl">Nhật ký thao tác</h1>
   <div class="mt-6">
     <select v-model="action" class="field w-auto" aria-label="Lọc theo nhóm thao tác">
       <option value="">Mọi thao tác</option>

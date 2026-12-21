@@ -35,9 +35,8 @@ onMounted(load);
 </script>
 
 <template>
-  <h1 class="text-3xl">Hội thoại AI</h1>
-  <p class="mt-1 text-sm text-ink-muted">Xem lại câu hỏi của khách đã đăng nhập và câu trả lời của trợ lý để đánh giá chất lượng. Khách vãng lai không được lưu.</p>
-
+  <h1 class="text-2xl sm:text-3xl">Hội thoại AI</h1>
+  
   <div class="mt-6 flex items-end gap-3">
     <div>
       <label for="mode" class="label">Chế độ trả lời cuối</label>

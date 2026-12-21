@@ -8,7 +8,7 @@ const items = [
 </script>
 
 <template>
-  <section class="container-page py-20" aria-labelledby="review-title">
+  <section class="container-page py-12 sm:py-20" aria-labelledby="review-title">
     <h2 id="review-title" class="text-3xl sm:text-4xl">Khách hàng nói gì</h2>
     <ul class="mt-10 grid gap-6 md:grid-cols-3">
       <li v-for="r in items" :key="r.name">

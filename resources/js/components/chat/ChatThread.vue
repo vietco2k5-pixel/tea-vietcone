@@ -14,13 +14,8 @@ const advisor = useAdvisorStore();
 const input = ref('');
 const textarea = ref<HTMLTextAreaElement | null>(null);
 const list = ref<HTMLElement | null>(null);
-const suggestions = [
-  'Chè biếu bố mẹ khoảng 500 nghìn',
-  'Chè uống hằng ngày, vị đậm, dưới 100 nghìn',
-  'Pha chè móc câu thế nào cho ngon?',
-  'Phí ship về Hà Nội bao nhiêu?',
-  'Đơn hàng của tôi đến đâu rồi?',
-];
+// Ba câu mẫu ngắn, đủ cho khách biết trợ lý làm được gì (chọn chè, cách pha, theo dõi đơn).
+const suggestions = ['Chè uống hằng ngày, vị đậm, dưới 100 nghìn', 'Pha chè móc câu thế nào cho ngon?', 'Đơn hàng của tôi đến đâu rồi?'];
 const MODE_LABEL: Record<string, string> = { agent: 'Trợ lý AI', llm: 'Có hỗ trợ AI', rules: 'Trả lời theo dữ liệu cửa hàng' };
 
 watch(
@@ -120,7 +115,7 @@ function fromVoice(text: string) {
         rows="1"
         maxlength="500"
         class="field max-h-32 resize-none rounded-2xl"
-        placeholder="Bạn cần tìm chè như thế nào?"
+        placeholder="Nhập câu hỏi…"
         @keydown.enter.exact.prevent="send()"
       />
       <VoiceButton @result="fromVoice" />

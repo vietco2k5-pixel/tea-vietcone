@@ -19,18 +19,18 @@ async function logout() {
 </script>
 
 <template>
-  <div class="container-page py-10">
-    <h1 class="text-3xl sm:text-4xl">Tài khoản của tôi</h1>
+  <div class="container-page py-6 sm:py-10">
+    <h1 class="text-2xl sm:text-4xl">Tài khoản của tôi</h1>
     <div v-if="auth.user && !auth.isVerified" class="mt-5 rounded-xl bg-bronze-200/60 p-4 text-sm">
       Email của bạn chưa được xác minh. <RouterLink to="/xac-minh-email" class="font-semibold underline">Xác minh ngay</RouterLink> để có thể đặt hàng.
     </div>
-    <div class="mt-8 grid gap-8 lg:grid-cols-[220px_1fr]">
-      <nav aria-label="Mục tài khoản">
-        <ul class="flex gap-2 overflow-x-auto lg:flex-col">
+    <div class="mt-5 grid gap-5 sm:mt-8 lg:grid-cols-[220px_1fr] lg:gap-8">
+      <nav aria-label="Mục tài khoản" class="-mx-4 min-w-0 px-4 sm:mx-0 sm:px-0">
+        <ul class="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col">
           <li v-for="l in links" :key="l.to">
             <RouterLink
               :to="l.to"
-              class="flex items-center gap-2.5 rounded-full px-4 py-2.5 text-sm font-medium whitespace-nowrap hover:bg-leaf-100"
+              class="flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap ring-1 ring-paper-200 hover:bg-leaf-100 lg:ring-0"
               active-class="bg-tea-900 text-paper hover:bg-tea-900"
             >
               <Icon :name="l.icon" :size="18" />{{ l.label }}
@@ -43,7 +43,7 @@ async function logout() {
           </li>
         </ul>
       </nav>
-      <div class="card p-6 sm:p-8"><RouterView /></div>
+      <div class="card min-w-0 p-4 sm:p-8"><RouterView /></div>
     </div>
   </div>
 </template>

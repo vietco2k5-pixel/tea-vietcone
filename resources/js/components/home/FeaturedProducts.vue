@@ -16,7 +16,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="bg-white py-20" aria-labelledby="featured-title">
+  <section class="bg-white py-12 sm:py-20" aria-labelledby="featured-title">
     <div class="container-page">
       <h2 id="featured-title" class="text-3xl sm:text-4xl">Được chọn mua nhiều</h2>
       <p class="mt-3 max-w-xl text-ink-muted">Những loại khách quen đặt lại nhiều lần, xếp theo số lượng đã bán.</p>

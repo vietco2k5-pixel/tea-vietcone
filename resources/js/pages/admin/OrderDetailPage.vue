@@ -9,7 +9,7 @@ import StatusBadge from '@/components/order/StatusBadge.vue';
 import OrderTimeline from '@/components/order/OrderTimeline.vue';
 import ConfirmDialog from '@/components/admin/ConfirmDialog.vue';
 import ShipmentTrack from '@/components/order/ShipmentTrack.vue';
-import OrderProgress from '@/components/admin/OrderProgress.vue';
+import OrderProgress from '@/components/order/OrderProgress.vue';
 import Icon from '@/components/ui/Icon.vue';
 
 /**
@@ -74,7 +74,7 @@ const hint = computed(() => {
       return `Đóng gói xong thì bàn giao vận chuyển: hệ thống tạo vận đơn trên ${o.carrier.label}.`;
     case 'shipping':
       return viaCarrier.value && o.shipment_admin?.simulation
-        ? 'Đơn đang giao. Môi trường thử nghiệm không có bưu tá thật: dùng khung "Mô phỏng hành trình" để đi từng bước, đơn tự cập nhật như khi hãng báo về.'
+        ? 'Đơn đang giao. Dùng khung "Mô phỏng hành trình" bên dưới để đi từng bước.'
         : viaCarrier.value
           ? 'Đơn đang giao. Trạng thái tự cập nhật khi Viettel Post báo về; chỉ ghi nhận tay khi cần.'
           : 'Đơn đang giao bằng mã vận đơn nhập tay. Ghi nhận kết quả giao khi có thông tin.';
@@ -219,7 +219,7 @@ const submitReceive = () =>
 
           <div v-if="order.shipment_admin?.simulation" class="mt-5 rounded-xl border border-dashed border-tea-300 p-4" data-test="simulation">
             <p class="font-semibold">Mô phỏng hành trình</p>
-            <p class="mt-1 text-sm text-ink-muted">Ghi trạng thái bằng đúng mã của Viettel Post và xử lý như khi hãng gửi webhook: 501 hoàn thành đơn (đơn COD ghi nhận đã thu tiền), 505–507 giao không thành công, 508 phát tiếp, 504 chuyển hoàn.</p>
+            <p class="mt-1 text-sm text-ink-muted">Môi trường thử nghiệm không có bưu tá thật. Mỗi bước được xử lý như khi Viettel Post báo về.</p>
             <div class="mt-3 flex flex-wrap items-center gap-2">
               <button v-if="order.shipment_admin.simulation.next" type="button" class="btn-primary px-4 py-2" :disabled="busy" data-test="simulate-next" @click="simulate('next')">
                 Bước tiếp theo: {{ order.shipment_admin.simulation.next.name }}

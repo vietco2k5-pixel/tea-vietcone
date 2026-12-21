@@ -45,7 +45,7 @@ async function confirmDelete() {
 <template>
   <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
     <h1 class="text-4xl">Tư vấn chọn chè</h1>
-    <p class="mt-2 max-w-2xl text-ink-muted">Kể cho trợ lý nghe bạn mua chè để làm gì, ngân sách bao nhiêu, thích vị thế nào. Gợi ý chỉ lấy từ hàng còn trong kho, giá đúng như trên cửa hàng.</p>
+    <p class="mt-2 max-w-2xl text-ink-muted">Cho trợ lý biết bạn mua chè để làm gì, ngân sách và khẩu vị.</p>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-[280px_1fr]">
       <aside class="order-2 lg:order-1" aria-label="Lịch sử trò chuyện">

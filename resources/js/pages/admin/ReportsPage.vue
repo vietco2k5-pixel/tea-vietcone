@@ -50,7 +50,7 @@ onMounted(load);
 <template>
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-      <h1 class="text-3xl">Thống kê</h1>
+      <h1 class="text-2xl sm:text-3xl">Thống kê</h1>
       <p class="mt-1 text-sm text-ink-muted">Doanh thu chỉ tính đơn hoàn thành, theo ngày hoàn thành. Tối đa 366 ngày mỗi lần xem.</p>
     </div>
     <a :href="exportUrl" class="btn-ghost border border-paper-200" data-test="report-export"><Icon name="download" :size="18" />Xuất CSV</a>

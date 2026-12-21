@@ -78,7 +78,7 @@ async function saveSettings() {
 
 <template>
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-3xl">Vận chuyển</h1>
+    <h1 class="text-2xl sm:text-3xl">Vận chuyển</h1>
     <button class="btn-primary" @click="edit(null)">Thêm khu vực</button>
   </div>
   <p class="mt-1 text-ink-muted">Phí giao hàng tính theo tỉnh/thành của địa chỉ nhận. Tỉnh chưa thuộc khu vực nào thì khách không đặt hàng được.</p>

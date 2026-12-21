@@ -25,8 +25,7 @@ async function confirm(reason: string) {
 </script>
 
 <template>
-  <h1 class="text-3xl">Yêu cầu hủy đơn</h1>
-  <p class="mt-1 text-ink-muted">Khách chỉ gửi yêu cầu khi đơn đã thanh toán hoặc đang chờ xác minh; đơn chưa xác nhận khác được khách tự hủy.</p>
+  <h1 class="text-2xl sm:text-3xl">Yêu cầu hủy đơn</h1>
   <select v-model="q.status.value" class="field mt-6 w-auto" aria-label="Trạng thái" @change="q.filter">
     <option value="">Mọi trạng thái</option><option value="pending">Chờ xử lý</option><option value="approved">Đã duyệt</option>
     <option value="rejected">Đã từ chối</option><option value="closed">Đã đóng</option>

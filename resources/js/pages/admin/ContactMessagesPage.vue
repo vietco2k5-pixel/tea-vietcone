@@ -17,7 +17,7 @@ async function handled(m: Msg) {
 </script>
 
 <template>
-  <h1 class="text-3xl">Tin nhắn liên hệ</h1>
+  <h1 class="text-2xl sm:text-3xl">Tin nhắn liên hệ</h1>
   <p v-if="loading" class="mt-6 text-ink-muted">Đang tải…</p>
   <p v-else-if="!rows.length" class="mt-6 text-ink-muted">Chưa có tin nhắn nào.</p>
   <ul class="mt-6 space-y-3">

@@ -54,7 +54,7 @@ async function confirm(note: string) {
 </script>
 
 <template>
-  <h1 class="text-3xl">Tồn kho</h1>
+  <h1 class="text-2xl sm:text-3xl">Tồn kho</h1>
   <form class="mt-6 flex flex-wrap items-center gap-3" @submit.prevent="apply">
     <input v-model="q" type="search" class="field max-w-xs" placeholder="SKU hoặc tên sản phẩm" aria-label="Tìm biến thể" />
     <label class="flex items-center gap-2 text-sm"><input v-model="lowOnly" type="checkbox" class="size-4 accent-tea-700" @change="apply" />Chỉ hiện sắp hết hàng</label>

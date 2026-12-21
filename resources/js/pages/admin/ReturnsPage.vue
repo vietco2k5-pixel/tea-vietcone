@@ -34,8 +34,7 @@ async function receive(r: Row) {
 </script>
 
 <template>
-  <h1 class="text-3xl">Trả hàng</h1>
-  <p class="mt-1 text-ink-muted">Khách gửi yêu cầu trong 3 ngày sau khi nhận hàng; lỗi do cửa hàng (sai hàng, hỏng, thiếu) được nhận sau thời hạn.</p>
+  <h1 class="text-2xl sm:text-3xl">Trả hàng</h1>
   <select v-model="q.status.value" class="field mt-6 w-auto" aria-label="Trạng thái" @change="q.filter">
     <option value="">Mọi trạng thái</option><option value="pending">Chờ duyệt</option><option value="approved">Chờ nhận hàng</option>
     <option value="received">Đã nhận hàng trả</option><option value="rejected">Từ chối</option>
