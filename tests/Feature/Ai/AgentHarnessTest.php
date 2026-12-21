@@ -138,6 +138,15 @@ class AgentHarnessTest extends TestCase
         $this->assertSame(0, AiToolLog::query()->count());
     }
 
+    public function test_internal_product_note_is_never_shown_to_customer(): void
+    {
+        $this->fakeLlm(self::answer('Bạn muốn đặt mấy gói ạ? [Thẻ sản phẩm đã hiện: variant_id=12 Chè móc câu (100g)] variant_id=12'));
+
+        $reply = $this->ask('Cái đó còn không?')->assertOk()->json('data.reply');
+        $this->assertSame('Bạn muốn đặt mấy gói ạ?', $reply);
+        Http::assertSent(fn (Request $r) => str_contains($r['messages'][0]['content'], 'quote_shipping') && str_contains($r['messages'][0]['content'], 'không bao giờ chép dòng này'));
+    }
+
     public function test_pii_is_scrubbed_before_llm(): void
     {
         $this->fakeLlm(self::answer('Mình đã ghi nhận.'));
