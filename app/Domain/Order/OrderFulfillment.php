@@ -36,7 +36,13 @@ class OrderFulfillment
 
     public function process(Order $o, User $admin): Order
     {
-        return $this->locked($o, fn (Order $order) => $this->workflow->transition($order, OrderStatus::Processing, $admin, 'Bắt đầu chuẩn bị hàng'));
+        return $this->locked($o, function (Order $order) use ($admin) {
+            if ($order->hasPendingCancellation()) {
+                throw new OrderActionRefused('Đơn có yêu cầu hủy đang chờ. Hãy xử lý yêu cầu hủy trước.', 'cancel_request_pending');
+            }
+
+            return $this->workflow->transition($order, OrderStatus::Processing, $admin, 'Bắt đầu chuẩn bị hàng');
+        });
     }
 
     /** Bàn giao vận chuyển: xuất kho đúng một lần (INV-13). */
@@ -90,7 +96,7 @@ class OrderFulfillment
         });
     }
 
-    public function returnToStock(Order $o, User $admin): Order
+    public function returnToStock(Order $o, ?User $admin): Order
     {
         return $this->locked($o, function (Order $order) use ($admin) {
             $this->workflow->transition($order, OrderStatus::Returning, $admin, 'Hoàn hàng về kho');
@@ -148,7 +154,7 @@ class OrderFulfillment
 
     private function decide(Order $order, string $decision): void
     {
-        $order->deliveryFailures()->whereNull('decision')->latest('id')->limit(1)->update(['decision' => $decision]);
+        $order->deliveryFailures()->whereNull('decision')->reorder('id', 'desc')->limit(1)->update(['decision' => $decision]);
     }
 
     /** @param callable(Order):Order $fn */

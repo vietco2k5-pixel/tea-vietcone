@@ -8,7 +8,6 @@ use App\Domain\Ai\Harness\Tool;
 use App\Domain\Ai\Harness\ToolContext;
 use App\Domain\Ai\Harness\ToolResult;
 use App\Domain\Order\CancelReason;
-use App\Domain\Order\Enums\OrderStatus;
 use App\Domain\Order\Enums\PaymentStatus;
 use App\Domain\Order\Order;
 
@@ -59,7 +58,7 @@ class ProposeCancelOrder implements Tool
         if ($reason === CancelReason::OTHER && mb_strlen($note) < 5) {
             return ToolResult::denied('Lý do "Khác" cần khách ghi rõ (ít nhất 5 ký tự).', 'invalid');
         }
-        if (! in_array($order->status, [OrderStatus::PendingPayment, OrderStatus::PendingVerification, OrderStatus::PendingConfirmation], true)) {
+        if (! $order->cancelRequestOpen()) {
             return ToolResult::ok(['cancellable' => false, 'status' => $order->status->label()], "Đơn {$code} đang ở trạng thái \"{$order->status->label()}\" nên không gửi yêu cầu hủy được. Bạn liên hệ cửa hàng nhé.");
         }
         if ($order->hasPendingCancellation()) {

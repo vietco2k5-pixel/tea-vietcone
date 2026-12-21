@@ -58,7 +58,7 @@ class PaymentsTrialTest extends TestCase
         $this->assertSame('completed', $by('cod_giao_thanh_cong')[0]['trang_thai_cuoi_don']);
         $this->assertSame('paid', $by('cod_giao_thanh_cong')[0]['trang_thai_thanh_toan']);
         $this->assertSame('returned', $by('cod_giao_that_bai_hoan_kho')[0]['trang_thai_cuoi_don']);
-        $this->assertSame('pending_confirmation', $by('sepay_webhook_thanh_cong')[0]['trang_thai_cuoi_don']);
+        $this->assertSame('confirmed', $by('sepay_webhook_thanh_cong')[0]['trang_thai_cuoi_don']);
         $this->assertSame('có', $by('sepay_webhook_thanh_cong')[0]['qua_webhook']);
         $this->assertSame('pending_verification', $by('sepay_webhook_thieu_tien')[0]['trang_thai_cuoi_don']);
         $this->assertSame('1', $by('sepay_webhook_thieu_tien')[0]['ho_so_doi_soat']);
@@ -67,7 +67,7 @@ class PaymentsTrialTest extends TestCase
         $this->assertStringContainsString('HTTP 401', $by('sepay_webhook_sai_api_key')[0]['ghi_chu']);
         $this->assertSame('pending_verification', $by('sepay_qua_han_chua_co_tien')[0]['trang_thai_cuoi_don']);
         $this->assertSame('pending_verification', $by('sepay_qua_han_chua_co_tien')[0]['trang_thai_thanh_toan']);
-        $this->assertSame('pending_confirmation', $by('sepay_admin_xac_nhan_thu_cong')[0]['trang_thai_cuoi_don']);
+        $this->assertSame('confirmed', $by('sepay_admin_xac_nhan_thu_cong')[0]['trang_thai_cuoi_don']);
         $this->assertSame('cancelled', $by('sepay_qua_han_chua_phat_ma')[0]['trang_thai_cuoi_don']);
         $this->assertSame('1', $by('sepay_tien_den_sau_huy')[0]['yeu_cau_hoan_tien']);
         $this->assertSame('cod', $by('doi_qr_sang_cod')[0]['phuong_thuc']);

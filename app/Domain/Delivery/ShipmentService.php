@@ -66,13 +66,38 @@ class ShipmentService
             } catch (UniqueConstraintViolationException) {
                 throw new OrderActionRefused('Mã vận đơn đã được dùng cho đơn khác hoặc đơn đã có vận đơn.', 'tracking_taken');
             }
+            if ($carrier !== 'manual') {
+                $note = $carrier === 'viettelpost' ? 'Tạo vận đơn qua API Viettel Post'.(ViettelPostGateway::sandbox() ? ' (môi trường thử nghiệm)' : '') : 'Tạo vận đơn mô phỏng';
+                $this->record($shipment, '100', null, $note, now());
+            }
         }
 
         return $this->fulfillment->ship($o, $admin, $shipment->tracking_code);
     }
 
-    /** Ghi một sự kiện hành trình (mỗi nội dung đúng một lần) và cập nhật đơn nếu mã trạng thái có ý nghĩa với đơn. */
+    /** Vận đơn được bấm mô phỏng hành trình: đơn mô phỏng, hoặc vận đơn Viettel Post ở môi trường thử nghiệm. */
+    public static function canSimulate(?Shipment $s): bool
+    {
+        return $s !== null && ($s->carrier === 'simulated' || ($s->carrier === 'viettelpost' && ViettelPostGateway::sandbox()));
+    }
+
+    /** Mã kế tiếp trên hành trình giao thành công, null khi đã tới cuối. */
+    public static function nextSimulatedCode(Shipment $s): ?string
+    {
+        $path = config('viettelpost.simulate_path');
+        $i = array_search((string) $s->status_code, $path, true);
+
+        return $i === false ? $path[0] : ($path[$i + 1] ?? null);
+    }
+
+    public static function statusName(string $code): string
+    {
+        return (string) (config("viettelpost.status_names.{$code}") ?? "Trạng thái {$code}");
+    }
+
     /**
+     * Ghi một sự kiện hành trình (mỗi nội dung đúng một lần) và cập nhật đơn nếu mã trạng thái có ý nghĩa với đơn.
+     *
      * @param  string|null  $rawDate  chuỗi ngày hãng gửi; dùng để nhận ra lần gửi lại khi ngày không đọc được (khi đó $at là thời điểm nhận).
      */
     public function applyEvent(string $trackingCode, string $statusCode, ?string $statusName, ?string $note, CarbonInterface $at, array $raw = [], ?string $rawDate = null): ?Shipment
@@ -83,17 +108,15 @@ class ShipmentService
 
             return null;
         }
-        $hash = hash('sha256', implode('|', [$trackingCode, $statusCode, $rawDate ?? $at->format('Y-m-d H:i:s'), (string) $note]));
-        try {
-            ShipmentEvent::query()->create([
-                'shipment_id' => $shipment->id, 'status_code' => $statusCode, 'status_name' => $statusName,
-                'note' => $note !== null ? mb_substr($note, 0, 500) : null, 'occurred_at' => $at, 'payload_hash' => $hash,
-            ]);
-        } catch (UniqueConstraintViolationException) {
+        $statusName = $statusName !== null && $statusName !== '' ? $statusName : self::statusName($statusCode);
+        $hash = $this->record($shipment, $statusCode, $statusName, $note, $at, $rawDate);
+        if ($hash === null) {
             return $shipment; // Hãng gửi lại cùng sự kiện: bỏ qua.
         }
         // Sự kiện đến muộn (thời điểm cũ hơn sự kiện đã có) chỉ được ghi vào hành trình, không kéo lùi trạng thái hiện tại.
-        $newer = ShipmentEvent::query()->where('shipment_id', $shipment->id)->where('payload_hash', '!=', $hash)->where('occurred_at', '>', $at)->exists();
+        // Mốc "tạo vận đơn" (100) ghi theo giờ máy chủ nên không dùng để so (giờ của hãng có thể lệch).
+        $newer = ShipmentEvent::query()->where('shipment_id', $shipment->id)->where('payload_hash', '!=', $hash)
+            ->where('status_code', '!=', '100')->where('occurred_at', '>', $at)->exists();
         if ($newer) {
             return $shipment->fresh();
         }
@@ -105,6 +128,8 @@ class ShipmentService
             match ($action) {
                 'deliver' => $this->carrierDelivered($order),
                 'delivery_failed' => $this->fulfillment->deliveryFailed($order, null, $statusName ?: "Hãng báo giao không thành công (mã {$statusCode})"),
+                'redeliver' => $order->fresh()->status === OrderStatus::DeliveryFailed ? $this->fulfillment->redeliver($order, null) : null,
+                'return' => $this->carrierReturning($order, $statusName),
                 default => null,
             };
         } catch (InvalidOrderTransition $e) {
@@ -112,6 +137,39 @@ class ShipmentService
         }
 
         return $shipment->fresh();
+    }
+
+    /** @return string|null mã băm của sự kiện mới, null nếu sự kiện đã có */
+    private function record(Shipment $shipment, string $statusCode, ?string $statusName, ?string $note, CarbonInterface $at, ?string $rawDate = null): ?string
+    {
+        $statusName ??= self::statusName($statusCode);
+        $hash = hash('sha256', implode('|', [$shipment->tracking_code, $statusCode, $rawDate ?? $at->format('Y-m-d H:i:s'), (string) $note]));
+        try {
+            ShipmentEvent::query()->create([
+                'shipment_id' => $shipment->id, 'status_code' => $statusCode, 'status_name' => mb_substr($statusName, 0, 150),
+                'note' => $note !== null ? mb_substr($note, 0, 500) : null, 'occurred_at' => $at, 'payload_hash' => $hash,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            return null;
+        }
+        if ($statusCode === '100') {
+            $shipment->update(['status_code' => $statusCode, 'status_name' => $statusName]);
+        }
+
+        return $hash;
+    }
+
+    /** Hãng chuyển hoàn: đơn đang giao thì ghi giao thất bại rồi chuyển "Đang hoàn hàng"; kiểm hàng nhập kho vẫn do admin làm. */
+    private function carrierReturning(Order $order, ?string $statusName): void
+    {
+        $status = $order->fresh()->status;
+        if ($status === OrderStatus::Shipping) {
+            $this->fulfillment->deliveryFailed($order, null, $statusName ?: 'Hãng chuyển hoàn');
+            $status = OrderStatus::DeliveryFailed;
+        }
+        if ($status === OrderStatus::DeliveryFailed) {
+            $this->fulfillment->returnToStock($order, null);
+        }
     }
 
     /** Hãng báo đã giao sau một lần báo thất bại: hãng đã tự giao lại, nên ghi giao lại rồi hoàn thành. */

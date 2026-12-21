@@ -24,7 +24,7 @@ class PaymentCoreTest extends TestCase
         $svc->recordSuccess($p->fresh(), $o->total_amount, 'TX1', ['a' => 1]);
 
         $o->refresh();
-        $this->assertSame(OrderStatus::PendingConfirmation, $o->status);
+        $this->assertSame(OrderStatus::Confirmed, $o->status);
         $this->assertSame(PaymentStatus::Paid, $o->payment_status);
         $this->assertSame(1, $o->histories()->where('to_status', 'pending_confirmation')->count());
         $this->assertSame('succeeded', $p->fresh()->status->value);

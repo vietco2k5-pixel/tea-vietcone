@@ -64,6 +64,7 @@ class PaymentService
                 $this->workflow->transition($order, OrderStatus::PendingConfirmation, $verifiedBy,
                     "Đã nhận thanh toán {$payment->method->label()}, mã giao dịch {$transactionCode}");
             }
+            $this->autoConfirmPaid($order, $verifiedBy);
             // Hồ sơ "hết hạn chưa rõ kết quả" đã có câu trả lời: đóng lại để không ai kết luận ngược.
             Reconciliation::query()->where('order_id', $order->id)->where('status', 'pending')->where('reason', 'expired_unverified')
                 ->update(['status' => 'resolved', 'result' => 'paid', 'verified_amount' => $amount, 'reference_code' => $transactionCode,
@@ -325,6 +326,20 @@ class PaymentService
         if (in_array($order->status, [OrderStatus::PendingPayment, OrderStatus::PendingVerification], true)) {
             $this->workflow->transition($order, OrderStatus::PendingConfirmation, $admin, 'Đối soát: xác nhận đã nhận thanh toán');
         }
+        $this->autoConfirmPaid($order, $admin);
+    }
+
+    /**
+     * Đơn trả trước đã nhận đủ tiền thì không cần admin duyệt lại: tự chuyển "Đã xác nhận" để vào hàng chuẩn bị hàng.
+     * Giữ ở "Chờ xác nhận" khi khách đang xin hủy (CAN-03) hoặc khi tắt AUTO_CONFIRM_PAID.
+     */
+    private function autoConfirmPaid(Order $order, ?User $actor): void
+    {
+        if (! config('shop.auto_confirm_paid', true) || $order->status !== OrderStatus::PendingConfirmation
+            || $order->payment_status !== PaymentStatus::Paid || $order->hasPendingCancellation()) {
+            return;
+        }
+        $this->workflow->transition($order, OrderStatus::Confirmed, $actor, 'Tự xác nhận: đã nhận đủ tiền thanh toán');
     }
 
     private function resolveUnpaid(Order $order, User $admin, string $note): void

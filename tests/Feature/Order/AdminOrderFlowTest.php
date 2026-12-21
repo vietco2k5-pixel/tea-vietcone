@@ -33,7 +33,9 @@ class AdminOrderFlowTest extends TestCase
 
     private function toShipping($o): void
     {
-        $this->act($o->order_code, 'confirm')->assertOk();
+        if ($o->fresh()->status->value === 'pending_confirmation') {
+            $this->act($o->order_code, 'confirm')->assertOk(); // đơn trả trước đã tự xác nhận khi nhận tiền
+        }
         $this->act($o->order_code, 'process')->assertOk();
         $this->act($o->order_code, 'ship', ['tracking_code' => 'VTP123'])->assertOk()->assertJsonPath('data.status', 'shipping');
     }
@@ -142,5 +144,14 @@ class AdminOrderFlowTest extends TestCase
     {
         $o = $this->placedOrder('cod');
         $this->actingAs($o->user)->postJson("/api/v1/admin/orders/{$o->order_code}/confirm")->assertForbidden();
+    }
+
+    public function test_order_list_returns_counts_per_status(): void
+    {
+        $this->placedOrder('cod');
+        $paid = $this->placedOrder('vietqr', paid: true);
+        $this->actingAs($this->admin)->getJson('/api/v1/admin/orders')->assertOk()
+            ->assertJsonPath('counts.pending_confirmation', 1)
+            ->assertJsonPath('counts.'.$paid->fresh()->status->value, $paid->fresh()->status->value === 'pending_confirmation' ? 2 : 1);
     }
 }

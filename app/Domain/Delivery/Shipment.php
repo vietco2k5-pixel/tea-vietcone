@@ -35,6 +35,7 @@ class Shipment extends Model
             'carrier' => $this->carrier,
             'carrier_label' => self::LABELS[$this->carrier] ?? $this->carrier,
             'simulated' => $this->carrier === 'simulated',
+            'sandbox' => $this->carrier === 'viettelpost' && ViettelPostGateway::sandbox(),
             'tracking_code' => $this->tracking_code,
             'status_code' => $this->status_code,
             'status_name' => $this->status_name,

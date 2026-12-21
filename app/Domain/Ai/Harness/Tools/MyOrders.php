@@ -6,7 +6,6 @@ use App\Domain\Ai\Actions\ActionPresenter;
 use App\Domain\Ai\Harness\Tool;
 use App\Domain\Ai\Harness\ToolContext;
 use App\Domain\Ai\Harness\ToolResult;
-use App\Domain\Order\Enums\OrderStatus;
 use App\Domain\Order\Order;
 use App\Support\Money;
 
@@ -64,7 +63,7 @@ class MyOrders implements Tool
                 'placed_at' => $o->created_at?->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i'),
                 'items' => $o->items->map(fn ($i) => "{$i->quantity} × {$i->product_name} ({$i->variant_label})")->all(),
                 'tracking_code' => $o->shipment?->tracking_code,
-                'can_request_cancel' => in_array($o->status, [OrderStatus::PendingPayment, OrderStatus::PendingVerification, OrderStatus::PendingConfirmation], true) && ! $o->hasPendingCancellation(),
+                'can_request_cancel' => $o->cancelRequestOpen() && ! $o->hasPendingCancellation(),
             ];
             $cards[] = ['type' => 'order'] + ActionPresenter::order($o) + ['placed_at' => $o->created_at?->toIso8601String(), 'items_count' => $o->items->sum('quantity')];
             $lines[] = "• Đơn {$o->order_code}: {$o->status->label()}, {$o->payment_status->label()}, ".Money::vnd($o->total_amount);

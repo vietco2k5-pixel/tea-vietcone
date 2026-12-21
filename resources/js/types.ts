@@ -120,6 +120,8 @@ export interface Shipment {
   carrier: 'viettelpost' | 'simulated' | 'manual';
   carrier_label: string;
   simulated: boolean;
+  /** Vận đơn Viettel Post tạo trên môi trường thử nghiệm (hành trình được mô phỏng). */
+  sandbox?: boolean;
   tracking_code: string;
   status_code: string | null;
   status_name: string | null;

@@ -4,6 +4,7 @@ import { api, errorMessage } from '@/api/client';
 import { money } from '@/format';
 import { useUiStore } from '@/stores/ui';
 import ConfirmDialog from '@/components/admin/ConfirmDialog.vue';
+import CarrierPanel from '@/components/admin/CarrierPanel.vue';
 
 /** FR-25: khu vực giao hàng (tỉnh/thành, phí, COD) và ngưỡng miễn phí vận chuyển. Đơn đã đặt giữ phí cũ. */
 interface Zone { id: number; name: string; shipping_fee: number; cod_enabled: boolean; is_active: boolean; province_codes: string[] }
@@ -81,6 +82,8 @@ async function saveSettings() {
     <button class="btn-primary" @click="edit(null)">Thêm khu vực</button>
   </div>
   <p class="mt-1 text-ink-muted">Phí giao hàng tính theo tỉnh/thành của địa chỉ nhận. Tỉnh chưa thuộc khu vực nào thì khách không đặt hàng được.</p>
+
+  <CarrierPanel />
 
   <form class="card mt-6 flex flex-wrap items-end gap-4 p-5 ring-1 ring-paper-200" @submit.prevent="saveSettings">
     <label class="flex items-center gap-2 pb-2.5 font-medium"><input v-model="settings.free_shipping_enabled" type="checkbox" />Miễn phí vận chuyển cho đơn từ</label>

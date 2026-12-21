@@ -2,6 +2,8 @@
 
 namespace App\Http\Api\V1\Admin;
 
+use App\Domain\Delivery\ShipmentService;
+use App\Domain\Delivery\ViettelPostGateway;
 use App\Domain\Order\CancellationRequest;
 use App\Domain\Order\Order;
 use App\Domain\Payment\Reconciliation;
@@ -32,7 +34,28 @@ class AdminOrderResource extends OrderResource
                 'id' => $r->id, 'reason_label' => $r->reasonLabel(), 'status' => $r->status, 'result' => $r->result,
             ])->values()),
             'actions' => $this->adminActions(),
+            'carrier' => $this->carrierInfo(),
+            'shipment_admin' => $this->whenLoaded('shipment', fn () => $this->shipment ? [
+                'carrier_fee' => $this->shipment->fee,
+                'voided' => in_array((string) $this->shipment->status_code, config('viettelpost.void_codes'), true),
+                'simulation' => ShipmentService::canSimulate($this->shipment) && in_array($this->status->value, ['shipping', 'delivery_failed'], true) ? [
+                    'next' => ($n = ShipmentService::nextSimulatedCode($this->shipment)) ? ['code' => $n, 'name' => ShipmentService::statusName($n)] : null,
+                    'options' => array_map(fn ($c) => ['code' => $c, 'name' => ShipmentService::statusName($c)], config('viettelpost.simulate_codes')),
+                ] : null,
+            ] : null),
         ]);
+    }
+
+    /** Hãng sẽ dùng khi bàn giao, để trang quản trị nói rõ vận đơn thật hay mô phỏng. @return array{code:string, label:string, sandbox:bool} */
+    private function carrierInfo(): array
+    {
+        if (ViettelPostGateway::configured()) {
+            $sandbox = ViettelPostGateway::sandbox();
+
+            return ['code' => 'viettelpost', 'label' => 'Viettel Post'.($sandbox ? ' (môi trường thử nghiệm)' : ''), 'sandbox' => $sandbox];
+        }
+
+        return ['code' => 'simulated', 'label' => 'Vận chuyển mô phỏng (chưa cấu hình Viettel Post)', 'sandbox' => true];
     }
 
     /** Thao tác quản trị hợp lệ ở trạng thái hiện tại, để giao diện chỉ hiện nút đúng. @return list<string> */
