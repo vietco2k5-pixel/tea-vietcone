@@ -67,4 +67,31 @@ class EmailVerificationController
 
         return response()->json(['message' => 'Đã gửi lại email xác minh.'], 202);
     }
+
+    /**
+     * Gửi lại email kích hoạt khi CHƯA đăng nhập (đăng nhập bị chặn vì chưa kích hoạt).
+     * Luôn trả cùng một câu để không lộ email nào đã có tài khoản.
+     */
+    public function resendGuest(Request $request): JsonResponse
+    {
+        $data = $request->validate(['email' => ['required', 'string', 'email']]);
+        $generic = response()->json(['message' => 'Nếu email này có tài khoản chưa kích hoạt, chúng tôi đã gửi lại liên kết kích hoạt. Vui lòng kiểm tra hộp thư (cả mục Spam).'], 202);
+
+        $user = User::where('email', mb_strtolower(trim($data['email'])))->first();
+        if (! $user || $user->hasVerifiedEmail()) {
+            return $generic;
+        }
+
+        $minuteKey = 'verify-resend-min:'.$user->id;
+        $hourKey = 'verify-resend-hour:'.$user->id;
+        if (RateLimiter::tooManyAttempts($minuteKey, 1) || RateLimiter::tooManyAttempts($hourKey, 6)) {
+            return $generic;
+        }
+
+        RateLimiter::hit($minuteKey, 60);
+        RateLimiter::hit($hourKey, 3600);
+        $user->sendEmailVerificationNotification();
+
+        return $generic;
+    }
 }

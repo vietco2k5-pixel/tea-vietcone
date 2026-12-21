@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\AbstractProvider;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirect;
 use Throwable;
 
@@ -30,7 +31,20 @@ class GoogleAuthController
             return $this->toLogin('chua-cau-hinh');
         }
 
-        return Socialite::driver('google')->redirect();
+        return $this->driver()->redirect();
+    }
+
+    /**
+     * Google so khớp redirect_uri từng ký tự. Khi không đặt GOOGLE_REDIRECT_URI, dùng đúng tên miền khách đang mở
+     * (không dùng APP_URL) để nút Google chạy trên mọi tên miền của project, miễn tên miền đó đã khai báo trong Google Cloud.
+     */
+    private function driver(): AbstractProvider
+    {
+        /** @var AbstractProvider $driver */
+        $driver = Socialite::driver('google');
+        $configured = config('services.google.redirect');
+
+        return $driver->redirectUrl(filled($configured) ? $configured : url('/auth/google/callback'));
     }
 
     public function callback(Request $request): RedirectResponse
@@ -43,7 +57,7 @@ class GoogleAuthController
         }
 
         try {
-            $google = Socialite::driver('google')->user();
+            $google = $this->driver()->user();
         } catch (Throwable $e) {
             report($e);
 

@@ -54,6 +54,11 @@ test('fr01 đăng ký tài khoản mới thấy nhắc kích hoạt qua email r�
   await expect(page).toHaveURL(/\/dang-nhap\?dang-ky=1/);
   await expect(page.locator('[data-test="registered-notice"]')).toBeVisible();
   await expect(page.locator('[data-test="field-email"]')).toHaveValue(email);
+  // Chưa bấm liên kết kích hoạt thì chưa đăng nhập được, có nút gửi lại email kích hoạt.
+  await page.locator('[data-test="field-password"]').fill('matkhau123');
+  await page.locator('[data-test="login-submit"]').click();
+  await expect(page.locator('[data-test="unverified-notice"]')).toBeVisible();
+  await expect(page).toHaveURL(/\/dang-nhap/);
 });
 
 test('ô mật khẩu có nút con mắt để ẩn/hiện', async ({ page }) => {
