@@ -36,12 +36,16 @@ async function load() {
   }
 }
 
-/** Hỏi lại trạng thái đơn; khi webhook SePay đã ghi nhận tiền về thì chuyển sang trang đơn. */
+/**
+ * Hỏi lại trạng thái đơn. Máy chủ tự hỏi lịch sử giao dịch SePay nếu webhook chưa đến, nên tiền về là trang chuyển ngay;
+ * khi đã trả xong, mã QR biến mất để khách không quét trả lần nữa.
+ */
 async function checkPaid() {
   if (expired.value) return clearInterval(poll);
   try {
-    const o = (await api.get<{ data: Order }>(`/orders/${encodeURIComponent(code)}`)).data;
+    const o = (await api.post<{ data: { status: string; payment_status: string } }>(`/orders/${encodeURIComponent(code)}/payments/check`)).data;
     if (o.status !== 'pending_payment') {
+      qrUrl.value = null;
       clearInterval(poll);
       if (o.payment_status === 'paid') ui.toast('Đã nhận thanh toán. Cảm ơn bạn!');
       router.replace(detailUrl.value);
@@ -98,7 +102,7 @@ onBeforeUnmount(() => clearInterval(poll));
 
       <p v-if="order.payment_method === 'momo'" class="mt-5">Ví MoMo đã ngừng hỗ trợ. Hãy đổi sang chuyển khoản QR hoặc thanh toán khi nhận hàng ở trang chi tiết đơn.</p>
 
-      <template v-else-if="order.payment_method === 'vietqr'">
+      <template v-else-if="order.payment_method === 'vietqr' && !expired">
         <div class="mt-6 grid gap-6 sm:grid-cols-[220px_1fr] sm:items-start">
           <img v-if="qrUrl" :src="qrUrl" alt="Mã QR chuyển khoản" width="220" height="220" class="mx-auto w-[220px] rounded-xl border border-paper-200 bg-white" />
           <div v-else class="mx-auto h-[220px] w-[220px] animate-pulse rounded-xl bg-leaf-100" />
@@ -118,6 +122,9 @@ onBeforeUnmount(() => clearInterval(poll));
         <p class="mt-6 rounded-lg bg-leaf-50 p-4 text-sm" data-test="sepay-note">
           Đơn được xác nhận tự động vài giây sau khi tiền về tài khoản cửa hàng (qua SePay), trang này sẽ tự chuyển. Hãy giữ đúng nội dung chuyển khoản là mã đơn.
           Bạn cũng có thể đóng trang; trạng thái đơn vẫn cập nhật trong mục Đơn hàng.
+        </p>
+        <p class="mt-3 text-sm font-medium text-bronze-600" data-test="pay-once">
+          Chỉ chuyển khoản một lần cho mỗi đơn. Nếu lỡ chuyển trùng, cửa hàng sẽ tự ghi nhận và hoàn lại khoản thừa.
         </p>
       </template>
 

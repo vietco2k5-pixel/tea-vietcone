@@ -52,7 +52,7 @@ class PaymentCoreTest extends TestCase
 
         $this->assertSame(OrderStatus::Cancelled, $o->fresh()->status);
         $this->assertSame('succeeded', $p->fresh()->status->value);
-        $this->assertDatabaseHas('payment_reconciliations', ['order_id' => $o->id, 'reason' => 'paid_after_cancel']);
+        $this->assertDatabaseHas('refunds', ['order_id' => $o->id, 'amount' => $o->total_amount, 'status' => 'pending', 'kind' => 'order']);
     }
 
     public function test_legacy_momo_order_cannot_start_payment(): void

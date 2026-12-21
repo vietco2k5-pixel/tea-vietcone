@@ -29,7 +29,7 @@ class IdorTest extends TestCase
         $deny($this->actingAs($b)->get("/api/v1/orders/{$order->order_code}/invoice.pdf"));
         $deny($this->actingAs($b)->patchJson("/api/v1/account/addresses/{$addressId}", ['street' => 'Đổi trộm']));
         $deny($this->actingAs($b)->deleteJson("/api/v1/account/addresses/{$addressId}"));
-        $deny($this->actingAs($b)->postJson("/api/v1/orders/{$order->order_code}/cancel-request", ['reason' => 'Không cần nữa']));
+        $deny($this->actingAs($b)->postJson("/api/v1/orders/{$order->order_code}/cancel-request", ['reason_code' => 'khong_con_nhu_cau']));
         $deny($this->actingAs($b)->postJson("/api/v1/orders/{$order->order_code}/return-request", ['reason' => 'khong_con_nhu_cau', 'items' => [['variant_id' => $order->items()->value('variant_id'), 'quantity' => 1]]]));
         $deny($this->actingAs($b)->getJson("/api/v1/advisor/sessions/{$sessionId}"));
         $deny($this->actingAs($b)->deleteJson("/api/v1/advisor/sessions/{$sessionId}"));

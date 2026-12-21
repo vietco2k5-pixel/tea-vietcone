@@ -17,6 +17,7 @@ use App\Http\Api\V1\Admin\ReconciliationAdminController;
 use App\Http\Api\V1\Admin\RefundAdminController;
 use App\Http\Api\V1\Admin\ReportController;
 use App\Http\Api\V1\Admin\ReturnAdminController;
+use App\Http\Api\V1\Admin\SepayAdminController;
 use App\Http\Api\V1\Admin\ShippingAdminController;
 use App\Http\Api\V1\Admin\TeaKnowledgeAdminController;
 use App\Http\Api\V1\Admin\VariantAdminController;
@@ -93,6 +94,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('orders/{code}/invoice.pdf', [OrderController::class, 'invoice'])->middleware('throttle:20,1,invoice');
     Route::post('orders', [OrderController::class, 'store'])->middleware(['verified.json', 'throttle:20,1,orders']);
     Route::post('orders/{code}/payments', [PaymentController::class, 'start'])->middleware('throttle:20,1,payments');
+    Route::post('orders/{code}/payments/check', [PaymentController::class, 'check'])->middleware('throttle:20,1,pay-check');
+    Route::get('cancel-options', [CancellationController::class, 'options']);
     Route::post('orders/{code}/cancel-request', [CancellationController::class, 'store'])->middleware('throttle:10,1,cancel');
     Route::post('orders/{code}/return-request', [ReturnRequestController::class, 'store'])->middleware('throttle:10,1,return');
     Route::post('orders/{code}/payment-method', [PaymentController::class, 'changeMethod'])->middleware('throttle:20,1,pay-method');
@@ -153,6 +156,8 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
 
     // Đối soát thanh toán (UC-37)
     Route::get('reconciliations', [ReconciliationAdminController::class, 'index']);
+    Route::get('sepay', [SepayAdminController::class, 'index']);
+    Route::post('sepay/sync', [SepayAdminController::class, 'sync'])->middleware('throttle:10,1,sepay-sync');
     Route::post('reconciliations/{reconciliation}/resolve', [ReconciliationAdminController::class, 'resolve']);
 
     // Vận chuyển (FR-25)

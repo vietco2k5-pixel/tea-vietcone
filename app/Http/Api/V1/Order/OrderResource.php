@@ -5,7 +5,9 @@ namespace App\Http\Api\V1\Order;
 use App\Domain\Order\Order;
 use App\Domain\Order\OrderItem;
 use App\Domain\Order\OrderStatusHistory;
+use App\Domain\Payment\Banks;
 use App\Domain\Payment\Payment;
+use App\Domain\Payment\Refund;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -50,9 +52,16 @@ class OrderResource extends JsonResource
             'payments' => $this->whenLoaded('payments', fn () => $this->payments->map(fn (Payment $p) => [
                 'id' => $p->id, 'method' => $p->method->value, 'status' => $p->status->value, 'status_label' => $p->status->label(),
                 'expected_amount' => $p->expected_amount, 'received_amount' => $p->received_amount,
-                'pay_url' => $p->isAlive() ? $p->pay_url : null, 'qr_url' => $p->qr_payload,
+                'pay_url' => $p->isAlive() ? $p->pay_url : null, 'qr_url' => $p->isAlive() ? $p->qr_payload : null,
                 'paid_at' => $p->paid_at?->toIso8601String(), 'created_at' => $p->created_at?->toIso8601String(),
             ])->values()),
+            'refunds' => $this->whenLoaded('refunds', fn () => $this->refunds->map(fn (Refund $r) => [
+                'id' => $r->id, 'amount' => $r->amount, 'status' => $r->status, 'kind_label' => $r->kindLabel(),
+                'status_label' => ['pending' => 'Chờ hoàn', 'processing' => 'Đang hoàn', 'completed' => 'Đã hoàn', 'failed' => 'Chưa hoàn được, cửa hàng sẽ liên hệ'][$r->status] ?? $r->status,
+                'account' => $r->account_no ? Banks::name($r->bank).' · ****'.substr($r->account_no, -4) : null,
+                'processed_at' => $r->processed_at?->toIso8601String(),
+            ])->values()),
+            'pending_cancellation' => $this->hasPendingCancellation(),
             'can' => $this->abilities(),
         ];
     }

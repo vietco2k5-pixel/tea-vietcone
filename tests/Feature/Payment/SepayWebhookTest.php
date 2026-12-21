@@ -84,7 +84,7 @@ class SepayWebhookTest extends TestCase
         $this->assertDatabaseHas('payment_reconciliations', ['order_id' => $o->id, 'reason' => 'amount_mismatch', 'reference_code' => 'FT26358001']);
     }
 
-    public function test_money_after_cancel_creates_reconciliation(): void
+    public function test_money_after_cancel_creates_refund(): void
     {
         $o = $this->issued();
         $o->update(['status' => 'cancelled', 'cancelled_at' => now()]);
@@ -92,7 +92,8 @@ class SepayWebhookTest extends TestCase
         $this->hook(['content' => $o->order_code, 'transferAmount' => $o->total_amount])->assertOk();
 
         $this->assertSame(OrderStatus::Cancelled, $o->fresh()->status);
-        $this->assertDatabaseHas('payment_reconciliations', ['order_id' => $o->id, 'reason' => 'paid_after_cancel']);
+        $this->assertDatabaseHas('refunds', ['order_id' => $o->id, 'kind' => 'order', 'amount' => $o->total_amount, 'status' => 'pending']);
+        $this->assertSame('refund_pending', $o->fresh()->payment_status->value);
     }
 
     public function test_transfer_before_opening_qr_still_matches(): void
@@ -104,14 +105,18 @@ class SepayWebhookTest extends TestCase
         $this->assertDatabaseHas('payments', ['order_id' => $o->id, 'method' => 'vietqr', 'status' => 'succeeded', 'transaction_code' => 'SEPAY92704']);
     }
 
-    public function test_second_transfer_for_paid_order_is_flagged(): void
+    public function test_second_transfer_for_paid_order_creates_duplicate_refund(): void
     {
         $o = $this->issued();
         $this->hook(['content' => $o->order_code, 'transferAmount' => $o->total_amount])->assertOk();
         $this->hook(['id' => 92705, 'content' => $o->order_code, 'transferAmount' => $o->total_amount, 'referenceCode' => 'FT26358002'])->assertOk();
 
         $this->assertSame(1, $o->payments()->where('status', 'succeeded')->count());
-        $this->assertDatabaseHas('payment_reconciliations', ['order_id' => $o->id, 'reason' => 'extra_transfer', 'reference_code' => 'FT26358002']);
+        $this->assertDatabaseHas('refunds', ['order_id' => $o->id, 'kind' => 'duplicate', 'amount' => $o->total_amount, 'source_reference' => 'FT26358002', 'status' => 'pending']);
+        $this->assertSame('paid', $o->fresh()->payment_status->value); // đơn vẫn đã thanh toán
+        // SePay gửi lại webhook trùng không tạo thêm khoản hoàn
+        $this->hook(['id' => 92705, 'content' => $o->order_code, 'transferAmount' => $o->total_amount, 'referenceCode' => 'FT26358002'])->assertOk();
+        $this->assertSame(1, $o->refunds()->count());
     }
 
     public function test_transfer_to_cod_order_is_flagged_not_paid(): void

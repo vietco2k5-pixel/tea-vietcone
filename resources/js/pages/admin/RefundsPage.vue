@@ -7,6 +7,8 @@ import Pager from '@/components/admin/Pager.vue';
 /** Hoàn tiền (BPM-16): người quản trị chuyển tiền ngoài hệ thống rồi ghi mã tham chiếu, hoặc đánh dấu thất bại. */
 interface Row {
   id: number; amount: number; status: string; reason: string; note: string | null; processed_by: string | null; processed_at: string | null; created_at: string;
+  kind: string; kind_label: string; qr_url: string | null; transfer_content: string;
+  account: { bank: string | null; account_no: string; account_name: string | null } | null;
   order: { order_code: string; payment_method: string; status_label: string; total_amount: number } | null;
 }
 const STATUS: Record<string, string> = { pending: 'Chờ hoàn', processing: 'Đang hoàn', completed: 'Đã hoàn', failed: 'Hoàn thất bại' };
@@ -28,7 +30,10 @@ async function submit(r: Row) {
 
 <template>
   <h1 class="text-3xl">Hoàn tiền</h1>
-  <p class="mt-1 text-ink-muted">Tạo tự động khi đơn đã thanh toán bị hủy, trả hàng hoặc đối soát kết luận hoàn tiền.</p>
+  <p class="mt-1 text-ink-muted">
+    Tạo tự động khi đơn đã thanh toán bị hủy, khách chuyển khoản trùng/thừa, tiền đến sau khi hủy, trả hàng hoặc đối soát kết luận hoàn tiền.
+    Quét mã QR để chuyển trả với nội dung <span class="font-mono">HOAN &lt;mã đơn&gt;</span>; nếu webhook SePay có bật "tiền ra", khoản hoàn tự chuyển sang Đã hoàn.
+  </p>
   <select v-model="q.status.value" class="field mt-6 w-auto" aria-label="Trạng thái" @change="q.filter">
     <option value="">Mọi trạng thái</option>
     <option v-for="(l, v) in STATUS" :key="v" :value="v">{{ l }}</option>
@@ -48,7 +53,20 @@ async function submit(r: Row) {
         <button v-if="['pending', 'processing'].includes(r.status) && editing !== r.id" class="btn-primary px-4 py-1.5" @click="start(r)">Ghi kết quả</button>
         <span v-else-if="editing !== r.id" class="text-sm font-medium" :class="r.status === 'completed' ? 'text-tea-700' : 'text-danger'">{{ STATUS[r.status] ?? r.status }}</span>
       </div>
-      <p class="mt-3"><span class="text-ink-muted">Lý do: </span>{{ r.reason }}</p>
+      <p class="mt-3"><span class="rounded bg-leaf-100 px-2 py-0.5 text-xs font-medium">{{ r.kind_label }}</span></p>
+      <p class="mt-2"><span class="text-ink-muted">Lý do: </span>{{ r.reason }}</p>
+      <div v-if="['pending', 'processing'].includes(r.status)" class="mt-3 flex flex-wrap items-start gap-4 rounded-lg bg-leaf-50 p-3 text-sm">
+        <img v-if="r.qr_url" :src="r.qr_url" alt="Mã QR chuyển khoản hoàn tiền" width="150" height="150" class="w-[150px] rounded-lg border border-paper-200 bg-white" loading="lazy" />
+        <dl class="space-y-1">
+          <template v-if="r.account">
+            <div><dt class="inline text-ink-muted">Ngân hàng: </dt><dd class="inline">{{ r.account.bank }}</dd></div>
+            <div><dt class="inline text-ink-muted">Số tài khoản: </dt><dd class="inline font-mono">{{ r.account.account_no }}</dd></div>
+            <div><dt class="inline text-ink-muted">Chủ tài khoản: </dt><dd class="inline">{{ r.account.account_name }}</dd></div>
+          </template>
+          <p v-else class="text-ink-muted">Khách chưa khai tài khoản nhận hoàn. Liên hệ khách để lấy số tài khoản.</p>
+          <div><dt class="inline text-ink-muted">Nội dung chuyển: </dt><dd class="inline font-mono">{{ r.transfer_content }}</dd></div>
+        </dl>
+      </div>
       <p v-if="r.note" class="mt-1 text-sm"><span class="text-ink-muted">Ghi chú: </span>{{ r.note }}<template v-if="r.processed_by"> ({{ r.processed_by }}, {{ dateTime(r.processed_at) }})</template></p>
       <form v-if="editing === r.id" class="mt-4 grid gap-3 border-t border-paper-200 pt-4 sm:grid-cols-2" @submit.prevent="submit(r)">
         <fieldset class="sm:col-span-2">

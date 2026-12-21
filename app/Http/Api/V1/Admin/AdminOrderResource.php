@@ -20,13 +20,13 @@ class AdminOrderResource extends OrderResource
             'customer' => $this->whenLoaded('user', fn () => ['id' => $this->user->id, 'name' => $this->user->name, 'email' => $this->user->email, 'phone' => $this->user->phone]),
             'cancellation_requests' => $this->whenLoaded('cancellationRequests', fn () => $this->cancellationRequests->map(fn (CancellationRequest $c) => [
                 'id' => $c->id, 'reason' => $c->reason, 'status' => $c->status, 'status_label' => $c->statusLabel(), 'admin_note' => $c->admin_note,
-                'created_at' => $c->created_at?->toIso8601String(),
+                'refund_account' => $c->refundAccountText(), 'created_at' => $c->created_at?->toIso8601String(),
             ])->values()),
             'delivery_failures' => $this->whenLoaded('deliveryFailures', fn () => $this->deliveryFailures->map(fn (DeliveryFailure $f) => [
                 'reason' => $f->reason, 'decision' => $f->decision, 'created_at' => $f->created_at,
             ])->values()),
             'refunds' => $this->whenLoaded('refunds', fn () => $this->refunds->map(fn (Refund $r) => [
-                'id' => $r->id, 'amount' => $r->amount, 'status' => $r->status, 'reason' => $r->reason, 'note' => $r->note,
+                'id' => $r->id, 'amount' => $r->amount, 'status' => $r->status, 'reason' => $r->reason, 'note' => $r->note, 'kind_label' => $r->kindLabel(),
             ])->values()),
             'reconciliations' => $this->whenLoaded('reconciliations', fn () => $this->reconciliations->map(fn (Reconciliation $r) => [
                 'id' => $r->id, 'reason_label' => $r->reasonLabel(), 'status' => $r->status, 'result' => $r->result,

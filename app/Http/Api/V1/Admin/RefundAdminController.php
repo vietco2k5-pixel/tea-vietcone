@@ -3,6 +3,7 @@
 namespace App\Http\Api\V1\Admin;
 
 use App\Domain\Audit\Audit;
+use App\Domain\Payment\Banks;
 use App\Domain\Payment\Refund;
 use App\Domain\Payment\RefundService;
 use Illuminate\Http\JsonResponse;
@@ -51,6 +52,8 @@ class RefundAdminController
     {
         return [
             'id' => $r->id, 'amount' => $r->amount, 'status' => $r->status, 'reason' => $r->reason, 'note' => $r->note,
+            'kind' => $r->kind, 'kind_label' => $r->kindLabel(), 'qr_url' => $r->qrUrl(), 'transfer_content' => 'HOAN '.$r->order?->order_code,
+            'account' => $r->account_no ? ['bank' => Banks::name($r->bank), 'account_no' => $r->account_no, 'account_name' => $r->account_name] : null,
             'processed_by' => $r->processor?->name, 'processed_at' => $r->processed_at?->toIso8601String(), 'created_at' => $r->created_at?->toIso8601String(),
             'order' => $r->order ? ['order_code' => $r->order->order_code, 'payment_method' => $r->order->payment_method->value,
                 'status_label' => $r->order->status->label(), 'total_amount' => $r->order->total_amount] : null,

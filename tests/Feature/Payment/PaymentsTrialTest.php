@@ -69,7 +69,7 @@ class PaymentsTrialTest extends TestCase
         $this->assertSame('pending_verification', $by('sepay_qua_han_chua_co_tien')[0]['trang_thai_thanh_toan']);
         $this->assertSame('pending_confirmation', $by('sepay_admin_xac_nhan_thu_cong')[0]['trang_thai_cuoi_don']);
         $this->assertSame('cancelled', $by('sepay_qua_han_chua_phat_ma')[0]['trang_thai_cuoi_don']);
-        $this->assertSame('1', $by('sepay_tien_den_sau_huy')[0]['ho_so_doi_soat']);
+        $this->assertSame('1', $by('sepay_tien_den_sau_huy')[0]['yeu_cau_hoan_tien']);
         $this->assertSame('cod', $by('doi_qr_sang_cod')[0]['phuong_thuc']);
         $this->assertSame('cancelled', $by('huy_truoc_xac_nhan')[0]['trang_thai_cuoi_don']);
     }
