@@ -63,7 +63,7 @@ async function confirmDelete() {
 <template>
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h1 class="text-3xl">Kiến thức chè</h1>
+      <h1 class="text-2xl sm:text-3xl">Kiến thức chè</h1>
       <p class="mt-1 text-sm text-ink-muted">Trang “Cách pha chè” và trợ lý tư vấn chỉ dùng các mục đang hiển thị ở đây.</p>
     </div>
     <button class="btn-primary" data-test="knowledge-new" @click="edit()"><Icon name="plus" :size="18" />Thêm mục</button>

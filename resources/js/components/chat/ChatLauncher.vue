@@ -5,17 +5,18 @@ import { useUiStore } from '@/stores/ui';
 import Icon from '@/components/ui/Icon.vue';
 import ChatThread from './ChatThread.vue';
 
-/** Nút trợ lý nổi trên mọi trang khách hàng (trừ trang tư vấn toàn màn hình), mở ngăn hội thoại. */
+/** Nút trợ lý nổi trên trang khách hàng, mở ngăn hội thoại. Ẩn ở trang tư vấn toàn màn hình và các bước đặt hàng, thanh toán, đăng nhập để không che nút chính. */
 const ui = useUiStore();
 const route = useRoute();
-const hidden = computed(() => route?.path === '/tu-van');
+const HIDE = ['/tu-van', '/thanh-toan', '/dang-nhap', '/dang-ky', '/quen-mat-khau', '/dat-lai-mat-khau', '/xac-minh-email'];
+const hidden = computed(() => HIDE.some((p) => route?.path === p || route?.path.startsWith(`${p}/`)));
 </script>
 
 <template>
   <div v-if="!hidden">
     <button
       v-show="!ui.chatOpen"
-      class="fixed right-5 bottom-5 z-40 flex items-center gap-2 rounded-full bg-tea-900 py-3 pr-5 pl-4 text-paper shadow-[0_10px_30px_-8px_rgba(31,61,43,.6)] transition hover:bg-tea-700 sm:right-8 sm:bottom-8"
+      class="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full bg-tea-900 p-3.5 text-paper sm:py-3 sm:pr-5 sm:pl-4 shadow-[0_10px_30px_-8px_rgba(31,61,43,.6)] transition hover:bg-tea-700 sm:right-8 sm:bottom-8"
       aria-label="Hỏi trợ lý chè"
       @click="ui.openChat()"
     >

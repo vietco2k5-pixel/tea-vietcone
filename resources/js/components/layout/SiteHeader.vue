@@ -18,7 +18,6 @@ const route = useRoute();
 const q = ref('');
 const mobileOpen = ref(false);
 const accountOpen = ref(false);
-const quickTerms = ['Móc câu', 'Nõn tôm', 'Chè đinh', 'Hộp quà'];
 
 catalog.loadCategories();
 watch(() => route.fullPath, () => {
@@ -54,9 +53,8 @@ const nav = computed(() => [
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
-    <!-- Tầng 1: thông tin nhanh và tài khoản -->
-    <div class="bg-tea-900 text-[13px] text-paper/90">
+  <!-- Tầng 1: thông tin nhanh, cuộn đi theo trang (chỉ màn hình rộng) -->
+  <div class="hidden bg-tea-900 text-[13px] text-paper/90 sm:block">
       <div class="container-page flex h-9 items-center justify-between gap-4">
         <div class="flex items-center gap-5">
           <a href="tel:0379386955" class="flex items-center gap-1.5 hover:text-white"><Icon name="phone" :size="14" />0379 386 955</a>
@@ -68,17 +66,19 @@ const nav = computed(() => [
             <RouterLink to="/dang-nhap" class="hover:text-white">Đăng nhập</RouterLink>
             <RouterLink to="/dang-ky" class="hover:text-white">Đăng ký</RouterLink>
           </template>
-          <span v-else class="hidden sm:inline">Xin chào, {{ auth.user.name }}</span>
+          <span v-else>Xin chào, {{ auth.user.name }}</span>
         </div>
       </div>
-    </div>
+  </div>
+
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
 
     <!-- Tầng 2: logo, tìm kiếm, tài khoản, giỏ hàng -->
     <div class="border-b border-paper-200">
-      <div class="container-page flex h-[72px] items-center gap-2 sm:gap-4 lg:gap-8">
+      <div class="container-page flex h-16 items-center gap-2 sm:gap-4 lg:h-[68px] lg:gap-8">
         <button class="btn-ghost -ml-2 px-2 lg:hidden" aria-label="Mở menu" @click="mobileOpen = true"><Icon name="menu" :size="24" /></button>
         <BrandLogo class="shrink-0" />
-        <form class="relative hidden flex-1 md:block" role="search" data-test="search-form" @submit.prevent="search()">
+        <form class="relative hidden max-w-xl flex-1 md:block" role="search" data-test="search-form" @submit.prevent="search()">
           <label for="site-search" class="sr-only">Tìm sản phẩm</label>
           <input
             id="site-search"
@@ -91,10 +91,6 @@ const nav = computed(() => [
           <button type="submit" class="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full bg-tea-900 p-2 text-paper hover:bg-tea-700" aria-label="Tìm kiếm">
             <Icon name="search" :size="18" />
           </button>
-          <div class="mt-1.5 hidden gap-3 pl-5 text-xs text-ink-muted xl:flex">
-            <span>Gợi ý:</span>
-            <button v-for="t in quickTerms" :key="t" type="button" class="hover:text-tea-700 hover:underline" @click="search(t)">{{ t }}</button>
-          </div>
         </form>
         <div class="ml-auto flex items-center gap-1 md:ml-0">
           <RouterLink to="/san-pham" class="btn-ghost px-2.5 md:hidden" aria-label="Tìm kiếm"><Icon name="search" :size="22" /></RouterLink>
@@ -128,11 +124,11 @@ const nav = computed(() => [
 
     <!-- Tầng 3: điều hướng chính -->
     <nav class="hidden border-b border-paper-200 lg:block" aria-label="Điều hướng chính">
-      <ul class="container-page flex h-12 items-center gap-1" data-test="main-nav">
+      <ul class="container-page flex h-11 items-center gap-1" data-test="main-nav">
         <li v-for="item in nav" :key="item.to" class="group relative">
           <RouterLink
             :to="item.to"
-            class="flex h-12 items-center gap-1 px-3.5 text-[15px] font-medium text-ink hover:text-tea-700"
+            class="flex h-11 items-center gap-1 px-3.5 text-[15px] font-medium text-ink hover:text-tea-700"
             active-class=""
             exact-active-class="text-tea-700 shadow-[inset_0_-2px_0_var(--color-tea-700)]"
           >{{ item.label }}</RouterLink>

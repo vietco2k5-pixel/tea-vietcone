@@ -10,6 +10,7 @@ import OrderTimeline from '@/components/order/OrderTimeline.vue';
 import CancelOrderDialog, { type CancelPayload } from '@/components/order/CancelOrderDialog.vue';
 import NotFoundPage from '@/pages/NotFoundPage.vue';
 import ShipmentTrack from '@/components/order/ShipmentTrack.vue';
+import OrderProgress from '@/components/order/OrderProgress.vue';
 
 /** Chi tiết đơn của khách (UC-08): theo dõi, hủy, đổi phương thức, thanh toán tiếp, trả hàng, tải phiếu. */
 const route = useRoute();
@@ -90,6 +91,23 @@ const submitReturn = () =>
     reason: ret.reason, note: ret.note || undefined,
     items: Object.entries(ret.qty).filter(([, q]) => q > 0).map(([v, q]) => ({ variant_id: Number(v), quantity: q })),
   }), 'Đã gửi yêu cầu trả hàng.');
+
+/** Một thông báo duy nhất theo tình huống quan trọng nhất, tránh nhiều hộp chồng nhau. */
+const notice = computed<{ text: string; tone: 'info' | 'warn' } | null>(() => {
+  const o = order.value;
+  if (!o) return null;
+  if (o.pending_cancellation) return { text: 'Đơn đang có yêu cầu hủy chờ cửa hàng xử lý.', tone: 'warn' };
+  if (o.status === 'pending_verification') return { text: 'Cửa hàng đang kiểm tra giao dịch của đơn này. Bạn không cần thanh toán lại.', tone: 'warn' };
+  if (justPaid && o.status === 'pending_payment') return { text: 'Đang chờ ngân hàng báo tiền về. Trang tự cập nhật khi nhận được tiền.', tone: 'warn' };
+  if (route.query.moi) {
+    return { text: o.payment_method === 'cod' ? 'Đặt hàng thành công. Cửa hàng sẽ xác nhận đơn trước khi giao.' : 'Đặt hàng thành công.', tone: 'info' };
+  }
+  return null;
+});
+const hasActions = computed(() => {
+  const c = order.value?.can;
+  return !!c && (c.pay || c.change_method || c.invoice || c.return_request || c.cancel_request);
+});
 </script>
 
 <template>
@@ -97,37 +115,38 @@ const submitReturn = () =>
   <section v-else-if="!order" class="space-y-4" aria-busy="true">
     <div class="h-10 w-1/2 animate-pulse rounded bg-leaf-100" /><div class="h-64 animate-pulse rounded-xl bg-leaf-100" />
   </section>
-  <section v-else>
-    <RouterLink to="/tai-khoan/don-hang" class="text-sm text-ink-muted hover:text-tea-700">← Tất cả đơn</RouterLink>
-    <div class="mt-2 flex flex-wrap items-center gap-3">
-      <h2 class="font-mono text-2xl">{{ order.order_code }}</h2>
-      <StatusBadge :status="order.status" :label="order.status_label" />
+  <section v-else class="space-y-6">
+    <div>
+      <RouterLink to="/tai-khoan/don-hang" class="text-sm text-ink-muted hover:text-tea-700">← Tất cả đơn</RouterLink>
+      <div class="mt-2 flex flex-wrap items-center gap-3">
+        <h2 class="font-mono text-xl sm:text-2xl">{{ order.order_code }}</h2>
+        <StatusBadge :status="order.status" :label="order.status_label" />
+      </div>
+      <p class="mt-1 text-sm text-ink-muted">Đặt lúc {{ dateTime(order.created_at) }} · {{ money(order.total_amount) }}</p>
     </div>
-    <p class="mt-1 text-sm text-ink-muted">Đặt lúc {{ dateTime(order.created_at) }}</p>
 
-    <p v-if="route.query.moi" class="mt-4 rounded-lg bg-leaf-50 p-4" role="status">Đặt hàng thành công. Cửa hàng sẽ gọi xác nhận trước khi giao.</p>
-    <p v-if="justPaid && order.status === 'pending_payment'" class="mt-4 rounded-lg bg-bronze-200/60 p-4" role="status">Đang chờ ngân hàng báo tiền về qua SePay…</p>
-    <p v-if="order.pending_cancellation" class="mt-4 rounded-lg bg-bronze-200/60 p-4" role="status">Đơn đang có yêu cầu hủy chờ cửa hàng xử lý.</p>
-    <p v-if="order.status === 'pending_verification'" class="mt-4 rounded-lg bg-bronze-200/60 p-4">Cửa hàng đang kiểm tra giao dịch thanh toán của đơn này. Bạn không cần thanh toán lại.</p>
+    <OrderProgress :status="order.status" :online="order.payment_method !== 'cod'" />
 
-    <div class="mt-6 flex flex-wrap gap-3">
+    <!-- Chỉ một thông báo, theo việc khách cần biết lúc này -->
+    <p v-if="notice" class="rounded-lg p-4 text-sm" :class="notice.tone === 'warn' ? 'bg-bronze-200/60' : 'bg-leaf-50'" role="status">{{ notice.text }}</p>
+
+    <div v-if="hasActions" class="flex flex-wrap gap-3">
       <RouterLink v-if="order.can.pay" :to="`/thanh-toan/${order.order_code}`" class="btn-primary" data-test="continue-pay">Thanh toán ngay</RouterLink>
       <button v-if="order.can.change_method" type="button" class="btn-secondary" @click="methodOpen = !methodOpen">Đổi phương thức</button>
       <a v-if="order.can.invoice" :href="`/api/v1/orders/${order.order_code}/invoice.pdf`" class="btn-secondary" data-test="invoice">Tải phiếu bán hàng</a>
       <button v-if="order.can.return_request" type="button" class="btn-secondary" @click="openReturn">Yêu cầu trả hàng</button>
       <button v-if="order.can.cancel_request" type="button" class="btn-ghost text-danger" @click="cancelOpen = true">Yêu cầu hủy đơn</button>
     </div>
-    <p v-if="error" class="field-error mt-3" role="alert">{{ error }}</p>
+    <p v-if="error" class="field-error" role="alert">{{ error }}</p>
 
-    <div v-if="methodOpen" class="card mt-4 p-5">
+    <div v-if="methodOpen" class="rounded-xl border border-paper-200 p-5">
       <p class="font-semibold">Chọn phương thức mới</p>
-      <p class="text-sm text-ink-muted">Đổi phương thức không gia hạn thời gian thanh toán ban đầu.</p>
       <div class="mt-3 flex flex-wrap gap-2">
         <button v-for="m in otherMethods" :key="m" type="button" class="btn-ghost border border-paper-200" :disabled="busy" @click="changeMethod(m)">{{ METHOD_LABEL[m] }}</button>
       </div>
     </div>
 
-    <form v-if="returnOpen" class="card mt-4 space-y-4 p-5" @submit.prevent="submitReturn">
+    <form v-if="returnOpen" class="space-y-4 rounded-xl border border-paper-200 p-5" @submit.prevent="submitReturn">
       <p class="font-semibold">Yêu cầu trả hàng</p>
       <p class="text-sm text-ink-muted">
         {{ order.can.return_any_reason ? 'Trong 3 ngày kể từ khi nhận hàng, bạn được trả với mọi lý do.' : 'Đã quá 3 ngày kể từ khi nhận hàng, cửa hàng chỉ nhận trả khi sản phẩm lỗi hoặc không đúng mô tả.' }}
@@ -144,52 +163,56 @@ const submitReturn = () =>
       <div class="flex gap-3"><button class="btn-primary" :disabled="busy">Gửi yêu cầu</button><button type="button" class="btn-ghost" @click="returnOpen = false">Đóng</button></div>
     </form>
 
-    <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_300px]">
-      <div class="space-y-8">
-        <div class="card overflow-hidden">
-          <table class="w-full text-sm">
-            <caption class="sr-only">Sản phẩm trong đơn</caption>
-            <thead class="bg-leaf-50 text-left"><tr><th class="p-3">Sản phẩm</th><th class="p-3 text-right">Đơn giá</th><th class="p-3 text-right">SL</th><th class="p-3 text-right">Thành tiền</th></tr></thead>
-            <tbody>
-              <tr v-for="i in order.items" :key="i.sku" class="border-t border-paper-200">
-                <td class="p-3">{{ i.product_name }}<span class="block text-ink-muted">{{ i.variant_label }}</span></td>
-                <td class="p-3 text-right tabular-nums">{{ money(i.unit_price) }}</td>
-                <td class="p-3 text-right">{{ i.quantity }}</td>
-                <td class="p-3 text-right tabular-nums">{{ money(i.line_total) }}</td>
-              </tr>
-            </tbody>
-          </table>
-          <dl class="space-y-1 border-t border-paper-200 p-4 text-sm">
+    <div class="grid gap-6 lg:grid-cols-[1fr_280px]">
+      <div class="min-w-0 space-y-6">
+        <!-- Sản phẩm: danh sách gọn, đọc tốt trên điện thoại -->
+        <div class="rounded-xl border border-paper-200">
+          <ul class="divide-y divide-paper-200">
+            <li v-for="i in order.items" :key="i.sku" class="flex items-start justify-between gap-3 p-4 text-sm">
+              <div class="min-w-0">
+                <p class="font-medium">{{ i.product_name }}</p>
+                <p class="text-ink-muted">{{ i.variant_label }} · {{ money(i.unit_price) }} × {{ i.quantity }}</p>
+              </div>
+              <p class="shrink-0 font-medium tabular-nums">{{ money(i.line_total) }}</p>
+            </li>
+          </ul>
+          <dl class="space-y-1 border-t border-paper-200 bg-leaf-50/50 p-4 text-sm">
             <div class="flex justify-between"><dt>Tiền hàng</dt><dd class="tabular-nums">{{ money(order.subtotal) }}</dd></div>
             <div class="flex justify-between"><dt>Phí vận chuyển</dt><dd class="tabular-nums">{{ order.shipping_fee ? money(order.shipping_fee) : 'Miễn phí' }}</dd></div>
             <div class="flex justify-between text-base font-semibold"><dt>Tổng</dt><dd class="tabular-nums">{{ money(order.total_amount) }}</dd></div>
           </dl>
         </div>
-        <div>
-          <h3 class="text-lg">Hành trình đơn</h3>
+
+        <div v-if="order.shipment">
+          <h3 class="text-lg">Vận chuyển</h3>
+          <div class="mt-3 text-sm"><ShipmentTrack :shipment="order.shipment" /></div>
+        </div>
+
+        <details class="group rounded-xl border border-paper-200 p-4">
+          <summary class="cursor-pointer list-none text-sm font-semibold marker:hidden">
+            Lịch sử trạng thái đơn <span class="font-normal text-ink-muted">({{ order.history?.length ?? 0 }})</span>
+            <span class="float-right text-ink-muted group-open:hidden">Xem</span><span class="float-right hidden text-ink-muted group-open:inline">Ẩn</span>
+          </summary>
           <div class="mt-4"><OrderTimeline :history="order.history ?? []" /></div>
-        </div>
+        </details>
       </div>
-      <aside class="space-y-6 text-sm">
-        <div class="card p-5">
-          <h3 class="font-semibold">Giao đến</h3>
-          <p class="mt-2">{{ order.recipient_name }} · {{ order.recipient_phone }}</p>
-          <p class="text-ink-muted">{{ order.shipping_address }}</p>
-          <p v-if="order.tracking_code && !order.shipment" class="mt-2">Mã vận đơn: <span class="font-mono">{{ order.tracking_code }}</span></p>
+
+      <aside class="space-y-4 text-sm">
+        <div class="space-y-4 rounded-xl border border-paper-200 p-5">
+          <div>
+            <h3 class="font-semibold">Giao đến</h3>
+            <p class="mt-1">{{ order.recipient_name }} · {{ order.recipient_phone }}</p>
+            <p class="text-ink-muted">{{ order.shipping_address }}</p>
+            <p v-if="order.tracking_code && !order.shipment" class="mt-1">Mã vận đơn: <span class="font-mono">{{ order.tracking_code }}</span></p>
+          </div>
+          <div class="border-t border-paper-200 pt-4">
+            <h3 class="font-semibold">Thanh toán</h3>
+            <p class="mt-1">{{ order.payment_method_label }}</p>
+            <p class="text-ink-muted">{{ order.payment_status_label }}</p>
+          </div>
+          <p v-if="order.cancel_reason" class="border-t border-paper-200 pt-4 text-ink-muted">Lý do hủy: {{ order.cancel_reason }}</p>
         </div>
-        <div v-if="order.shipment" class="card p-5">
-          <h3 class="font-semibold">Hành trình vận chuyển</h3>
-          <div class="mt-2"><ShipmentTrack :shipment="order.shipment" /></div>
-        </div>
-        <div class="card p-5">
-          <h3 class="font-semibold">Thanh toán</h3>
-          <p class="mt-2">{{ order.payment_method_label }}</p>
-          <p class="text-ink-muted">{{ order.payment_status_label }}</p>
-          <ul v-if="order.payments?.length" class="mt-3 space-y-1 text-xs text-ink-muted">
-            <li v-for="p in order.payments" :key="p.id">{{ dateTime(p.created_at) }}: {{ p.status_label }}</li>
-          </ul>
-        </div>
-        <div v-if="order.refunds?.length" class="card p-5" data-test="refunds">
+        <div v-if="order.refunds?.length" class="rounded-xl border border-paper-200 p-5" data-test="refunds">
           <h3 class="font-semibold">Hoàn tiền</h3>
           <ul class="mt-2 space-y-3">
             <li v-for="r in order.refunds" :key="r.id">
@@ -199,7 +222,6 @@ const submitReturn = () =>
             </li>
           </ul>
         </div>
-        <p v-if="order.cancel_reason" class="text-ink-muted">Lý do hủy: {{ order.cancel_reason }}</p>
       </aside>
     </div>
 

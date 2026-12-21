@@ -4,10 +4,10 @@ import Icon from '@/components/ui/Icon.vue';
 </script>
 
 <template>
-  <footer class="mt-24 bg-tea-950 text-paper/80">
+  <footer class="mt-12 bg-tea-950 text-paper/80 sm:mt-16">
     <div class="tea-rows h-4 opacity-30" aria-hidden="true" />
-    <div class="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
-      <div class="space-y-4">
+    <div class="container-page grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:py-14 lg:grid-cols-4">
+      <div class="col-span-2 space-y-4 lg:col-span-1">
         <div class="inline-block rounded-2xl bg-paper px-3 py-2"><BrandLogo /></div>
         <p class="max-w-xs text-sm leading-relaxed">Chè Tân Cương chọn từ những đồi chè quanh hồ Núi Cốc, đóng gói tại Thái Nguyên và giao tận tay bạn.</p>
       </div>
@@ -29,7 +29,7 @@ import Icon from '@/components/ui/Icon.vue';
           <li><RouterLink to="/chinh-sach/bao-mat" class="hover:text-white">Bảo mật thông tin</RouterLink></li>
         </ul>
       </div>
-      <div>
+      <div class="col-span-2 lg:col-span-1">
         <h2 class="mb-4 font-sans text-base font-semibold text-paper">Liên hệ</h2>
         <ul class="space-y-3 text-sm">
           <li class="flex gap-2"><Icon name="map" :size="18" class="mt-0.5 shrink-0" />Xã Tân Cương, Thái Nguyên</li>

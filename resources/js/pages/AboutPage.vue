@@ -7,7 +7,7 @@
         <p class="mt-5 max-w-xl text-lg text-paper/85">Chè Việt là cửa hàng nhỏ bán chè búp vùng Tân Cương, Thái Nguyên, mua trực tiếp từ các hộ làm chè quanh hồ Núi Cốc.</p>
       </div>
     </section>
-    <section class="container-page grid gap-12 py-20 lg:grid-cols-3">
+    <section class="container-page grid gap-12 py-12 sm:py-20 lg:grid-cols-3">
       <div v-for="b in blocks" :key="b.title">
         <h2 class="text-2xl">{{ b.title }}</h2>
         <p class="mt-3 text-ink/80">{{ b.text }}</p>

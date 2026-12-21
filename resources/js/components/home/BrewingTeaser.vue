@@ -1,5 +1,5 @@
 <template>
-  <section class="bg-leaf-100 py-20" aria-labelledby="brew-title">
+  <section class="bg-leaf-100 py-12 sm:py-20" aria-labelledby="brew-title">
     <div class="container-page grid gap-12 lg:grid-cols-2 lg:items-center">
       <img src="/images/about.jpg" alt="Đồi chè Tân Cương" loading="lazy" class="aspect-[16/10] w-full rounded-[var(--radius-card)] object-cover" />
       <div>

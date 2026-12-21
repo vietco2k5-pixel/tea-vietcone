@@ -21,69 +21,68 @@ const todo = computed(() => {
     { label: 'Chờ đối soát', n: p?.reconciliations, to: '/quan-tri/doi-soat?status=pending' },
     { label: 'Chờ hoàn tiền', n: p?.refunds, to: '/quan-tri/hoan-tien?status=pending' },
     { label: 'Yêu cầu trả hàng', n: p?.returns, to: '/quan-tri/tra-hang' },
+    { label: 'Tin nhắn liên hệ mới', n: stats.value?.contact_messages_new, to: '/quan-tri/lien-he' },
   ];
 });
+/** Chỉ hiện việc đang tồn; hết việc thì một dòng xác nhận thay vì cả hàng số 0. */
+const pendingTodo = computed(() => todo.value.filter((t) => t.n));
 const statusRows = computed(() => STATUS_OPTIONS.map(([v, l]) => ({ v, l, n: stats.value?.orders_by_status[v] ?? 0 })).filter((r) => r.n));
 </script>
 
 <template>
-  <h1 class="text-3xl">Tổng quan</h1>
-  <section class="mt-6" aria-labelledby="todo-h">
-    <h2 id="todo-h" class="sr-only">Việc cần xử lý</h2>
-    <ul class="flex flex-wrap gap-2" data-test="pending-actions">
-      <li v-for="t in todo" :key="t.to">
-        <RouterLink :to="t.to" class="flex items-center gap-2 rounded-full px-4 py-2 text-sm ring-1"
-          :class="t.n ? 'bg-bronze-200/60 font-medium text-ink ring-bronze-500/40' : 'text-ink-muted ring-paper-200'">
-          {{ t.label }}<span class="tabular-nums" :class="t.n ? 'font-semibold' : ''">{{ t.n ?? '–' }}</span>
+  <h1 class="text-2xl sm:text-3xl">Tổng quan</h1>
+
+  <section class="mt-5" aria-labelledby="todo-h">
+    <h2 id="todo-h" class="text-sm font-semibold text-ink-muted">Việc cần xử lý</h2>
+    <div v-if="!stats" class="mt-2 h-10 animate-pulse rounded-xl bg-leaf-100" />
+    <p v-else-if="!pendingTodo.length" class="mt-2 text-sm text-tea-700" data-test="pending-actions">Không còn việc tồn. Mọi đơn và yêu cầu đã được xử lý.</p>
+    <ul v-else class="mt-2 flex flex-wrap gap-2" data-test="pending-actions">
+      <li v-for="t in pendingTodo" :key="t.to">
+        <RouterLink :to="t.to" class="flex items-center gap-2 rounded-full bg-bronze-200/60 px-4 py-2 text-sm font-medium ring-1 ring-bronze-500/40 hover:bg-bronze-200">
+          {{ t.label }}<span class="font-semibold tabular-nums">{{ t.n }}</span>
         </RouterLink>
       </li>
     </ul>
   </section>
 
-  <div class="mt-6 grid gap-4 lg:grid-cols-[1fr_320px]">
-    <section class="card p-5 ring-1 ring-paper-200">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="font-display text-xl">Doanh thu 14 ngày</h2>
-        <p class="text-sm text-ink-muted">Chỉ tính đơn hoàn thành, theo ngày hoàn thành</p>
-      </div>
+  <div class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" data-test="dashboard-stats">
+    <div class="card col-span-2 p-4 ring-1 ring-paper-200 sm:p-5 xl:col-span-1">
+      <p class="text-sm text-ink-muted">Doanh thu 30 ngày</p>
+      <p class="mt-2 font-display text-2xl text-tea-900 tabular-nums sm:text-3xl" data-test="revenue-30d">{{ stats ? money(stats.revenue_30d) : '–' }}</p>
+      <p class="mt-1 text-sm text-ink-muted">{{ stats?.orders_30d ?? '–' }} đơn đặt trong 30 ngày</p>
+    </div>
+    <StatCard label="Sản phẩm đang bán" :value="stats?.products_active ?? null" icon="box" to="/quan-tri/san-pham?status=active" />
+    <StatCard label="Sắp hết hàng" :value="stats?.variants_low_stock ?? null" icon="list" tone="warn" to="/quan-tri/ton-kho?low_stock=1" />
+    <StatCard label="Khách hàng" :value="stats?.customers_total ?? null" icon="users" to="/quan-tri/khach-hang" class="col-span-2 sm:col-span-1" />
+  </div>
+
+  <div class="mt-4 grid gap-4 lg:grid-cols-[1fr_300px]">
+    <section class="card min-w-0 p-4 ring-1 ring-paper-200 sm:p-5">
+      <h2 class="font-display text-xl">Doanh thu 14 ngày</h2>
+      <p class="text-xs text-ink-muted">Đơn hoàn thành, theo ngày hoàn thành</p>
       <div class="mt-4">
         <div v-if="!stats" class="h-52 animate-pulse rounded-xl bg-leaf-100" />
         <RevenueBars v-else :data="stats.revenue_14d" />
       </div>
     </section>
-    <div class="grid gap-4">
-      <div class="card p-5 ring-1 ring-paper-200">
-        <p class="text-sm text-ink-muted">Doanh thu 30 ngày</p>
-        <p class="mt-2 font-display text-3xl tabular-nums text-tea-900" data-test="revenue-30d">{{ stats ? money(stats.revenue_30d) : '–' }}</p>
-        <p class="mt-1 text-sm text-ink-muted">{{ stats?.orders_30d ?? '–' }} đơn đặt trong 30 ngày</p>
-      </div>
-      <div class="card p-5 ring-1 ring-paper-200">
-        <h2 class="text-sm text-ink-muted">Đơn theo trạng thái</h2>
-        <p v-if="stats && !statusRows.length" class="mt-2 text-sm">Chưa có đơn nào.</p>
-        <ul class="mt-2 space-y-1 text-sm">
-          <li v-for="r in statusRows" :key="r.v" class="flex justify-between">
-            <RouterLink :to="`/quan-tri/don-hang?status=${r.v}`" class="hover:text-tea-700 hover:underline">{{ r.l }}</RouterLink><span class="tabular-nums">{{ r.n }}</span>
-          </li>
-        </ul>
-      </div>
-    </div>
+    <section class="card p-4 ring-1 ring-paper-200 sm:p-5">
+      <h2 class="font-display text-xl">Đơn theo trạng thái</h2>
+      <p v-if="stats && !statusRows.length" class="mt-2 text-sm">Chưa có đơn nào.</p>
+      <ul class="mt-3 space-y-1.5 text-sm">
+        <li v-for="r in statusRows" :key="r.v" class="flex justify-between">
+          <RouterLink :to="`/quan-tri/don-hang?status=${r.v}`" class="hover:text-tea-700 hover:underline">{{ r.l }}</RouterLink><span class="tabular-nums">{{ r.n }}</span>
+        </li>
+      </ul>
+    </section>
   </div>
 
-  <section class="card mt-4 p-5 ring-1 ring-paper-200">
-    <h2 class="font-display text-xl">Bán chạy (đơn hoàn thành)</h2>
+  <section class="card mt-4 p-4 ring-1 ring-paper-200 sm:p-5">
+    <h2 class="font-display text-xl">Bán chạy</h2>
     <p v-if="stats && !stats.top_products.length" class="mt-2 text-sm text-ink-muted">Chưa có đơn hoàn thành.</p>
     <ol class="mt-3 divide-y divide-paper-200 text-sm">
       <li v-for="p in stats?.top_products ?? []" :key="p.product_name" class="flex justify-between gap-4 py-2">
-        <span>{{ p.product_name }}</span><span class="whitespace-nowrap tabular-nums text-ink-muted">{{ p.quantity }} sp, {{ money(p.revenue) }}</span>
+        <span class="min-w-0">{{ p.product_name }}</span><span class="text-right whitespace-nowrap text-ink-muted tabular-nums">{{ p.quantity }} sp · {{ money(p.revenue) }}</span>
       </li>
     </ol>
   </section>
-
-  <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-5" data-test="dashboard-stats">
-    <StatCard label="Sản phẩm đang bán" :value="stats?.products_active ?? null" icon="box" to="/quan-tri/san-pham?status=active" />
-    <StatCard label="Biến thể sắp hết hàng" :value="stats?.variants_low_stock ?? null" icon="list" tone="warn" to="/quan-tri/ton-kho?low_stock=1" />
-    <StatCard label="Khách hàng" :value="stats?.customers_total ?? null" icon="users" to="/quan-tri/khach-hang" />
-    <StatCard label="Khách mới 7 ngày" :value="stats?.customers_new_7d ?? null" icon="user" />
-    <StatCard label="Tin nhắn liên hệ mới" :value="stats?.contact_messages_new ?? null" icon="mail" tone="warn" to="/quan-tri/lien-he" />
-  </div>
 </template>

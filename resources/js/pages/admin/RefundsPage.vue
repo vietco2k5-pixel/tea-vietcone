@@ -29,12 +29,8 @@ async function submit(r: Row) {
 </script>
 
 <template>
-  <h1 class="text-3xl">Hoàn tiền</h1>
-  <p class="mt-1 text-ink-muted">
-    Tạo tự động khi đơn đã thanh toán bị hủy, khách chuyển khoản trùng/thừa, tiền đến sau khi hủy, trả hàng hoặc đối soát kết luận hoàn tiền.
-    Quét mã QR để chuyển trả với nội dung <span class="font-mono">HOAN &lt;mã đơn&gt;</span>; nếu webhook SePay có bật "tiền ra", khoản hoàn tự chuyển sang Đã hoàn.
-  </p>
-  <select v-model="q.status.value" class="field mt-6 w-auto" aria-label="Trạng thái" @change="q.filter">
+  <h1 class="text-2xl sm:text-3xl">Hoàn tiền</h1>
+  <p class="mt-1 text-sm text-ink-muted">Chuyển trả với nội dung <span class="font-mono">HOAN &lt;mã đơn&gt;</span> để hệ thống tự đánh dấu đã hoàn.</p>  <select v-model="q.status.value" class="field mt-6 w-auto" aria-label="Trạng thái" @change="q.filter">
     <option value="">Mọi trạng thái</option>
     <option v-for="(l, v) in STATUS" :key="v" :value="v">{{ l }}</option>
   </select>

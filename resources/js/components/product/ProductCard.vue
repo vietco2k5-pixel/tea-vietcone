@@ -16,10 +16,6 @@ defineProps<{ product: ProductCard }>();
         class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
       />
       <span v-if="!product.in_stock" class="absolute top-3 left-3 rounded-full bg-ink/80 px-3 py-1 text-xs font-medium text-paper">Hết hàng</span>
-      <span
-        v-else-if="product.purposes.includes('qua_bieu')"
-        class="absolute top-3 left-3 rounded-full bg-bronze-200 px-3 py-1 text-xs font-medium text-bronze-600"
-      >Hợp làm quà</span>
     </div>
     <div class="mt-3 flex flex-1 flex-col">
       <p class="text-sm text-ink-muted">{{ product.category.name }}</p>

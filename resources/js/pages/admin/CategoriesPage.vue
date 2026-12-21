@@ -58,7 +58,7 @@ async function confirmDelete() {
 
 <template>
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-3xl">Danh mục</h1>
+    <h1 class="text-2xl sm:text-3xl">Danh mục</h1>
     <button class="btn-primary" data-test="category-new" @click="edit()"><Icon name="plus" :size="18" />Thêm danh mục</button>
   </div>
 

@@ -11,7 +11,7 @@ const prompts = [
 </script>
 
 <template>
-  <section class="relative overflow-hidden bg-tea-900 py-20 text-paper" aria-labelledby="ai-title">
+  <section class="relative overflow-hidden bg-tea-900 py-12 sm:py-20 text-paper" aria-labelledby="ai-title">
     <div class="tea-rows absolute inset-x-0 bottom-0 h-24 opacity-20" aria-hidden="true" />
     <div class="container-page relative grid gap-12 lg:grid-cols-[1fr_1.25fr] lg:items-center">
       <div>

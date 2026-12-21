@@ -118,11 +118,8 @@ onMounted(() => Promise.all([loadOverview(), loadActions(), loadLogs()]));
 </script>
 
 <template>
-  <h1 class="text-3xl">Trung tâm AI</h1>
-  <p class="mt-1 text-sm text-ink-muted">
-    Trợ lý chỉ soạn đề xuất. Đơn do trợ lý soạn được tạo khi khách bấm xác nhận; đơn có rủi ro chờ bạn duyệt ở đây.
-  </p>
-
+  <h1 class="text-2xl sm:text-3xl">Trung tâm AI</h1>
+  <p class="mt-1 text-sm text-ink-muted">Đơn có rủi ro do trợ lý soạn chờ bạn duyệt ở đây.</p>
   <section v-if="ov" class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <StatCard label="Chờ quản trị duyệt" :value="ov.actions.awaiting_admin" icon="shield" tone="warn" />
     <StatCard label="Chờ khách xác nhận" :value="ov.actions.awaiting_confirmation" icon="chat" />

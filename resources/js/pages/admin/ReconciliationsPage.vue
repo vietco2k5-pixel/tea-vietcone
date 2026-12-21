@@ -28,8 +28,7 @@ async function submit(r: Row) {
 </script>
 
 <template>
-  <h1 class="text-3xl">Đối soát thanh toán</h1>
-  <p class="mt-1 text-ink-muted">Giao dịch có kết quả mâu thuẫn, quá hạn hoặc chuyển khoản QR (SePay) cần người kiểm tra trước khi xác nhận.</p>
+  <h1 class="text-2xl sm:text-3xl">Đối soát thanh toán</h1>
   <SepayPanel @synced="q.load()" />
   <select v-model="q.status.value" class="field mt-6 w-auto" aria-label="Trạng thái" @change="q.filter">
     <option value="">Mọi trạng thái</option><option value="pending">Chờ xử lý</option><option value="resolved">Đã xử lý</option>

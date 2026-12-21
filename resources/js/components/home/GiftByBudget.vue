@@ -9,7 +9,7 @@ const tiers = [
 </script>
 
 <template>
-  <section class="container-page py-20" aria-labelledby="gift-title">
+  <section class="container-page py-12 sm:py-20" aria-labelledby="gift-title">
     <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
       <div>
         <h2 id="gift-title" class="text-3xl sm:text-4xl">Chọn quà biếu theo ngân sách</h2>

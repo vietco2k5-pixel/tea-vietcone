@@ -64,14 +64,9 @@ const nextStep = (r: Row) => (r.pending_cancellation ? 'Xử lý yêu cầu hủ
 </script>
 
 <template>
-  <div class="flex flex-wrap items-end justify-between gap-3">
-    <div>
-      <h1 class="text-3xl">Đơn hàng</h1>
-      <p class="mt-1 text-sm text-ink-muted">Đơn chuyển khoản QR tự sang "Đã xác nhận" khi SePay báo nhận đủ tiền. Thẻ có chấm là việc cần cửa hàng làm.</p>
-    </div>
-  </div>
+  <h1 class="text-2xl sm:text-3xl">Đơn hàng</h1>
 
-  <nav class="-mx-1 mt-6 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="Lọc theo trạng thái" data-test="order-tabs">
+  <nav class="-mx-4 mt-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mt-6 sm:px-0" aria-label="Lọc theo trạng thái" data-test="order-tabs">
     <button v-for="t in TABS" :key="t.status" type="button"
       class="inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap ring-1 transition-colors"
       :class="status === t.status ? 'bg-tea-900 text-paper ring-tea-900' : 'bg-white text-ink ring-paper-200 hover:bg-leaf-50'"
