@@ -177,6 +177,22 @@ class AgentHarnessTest extends TestCase
         Http::assertSentCount(2);
     }
 
+    public function test_openrouter_provider_sends_headers_and_keeps_reasoning(): void
+    {
+        config(['advisor.provider' => 'openrouter', 'advisor.base_url' => 'https://openrouter.ai/api/v1', 'advisor.model' => 'meta/muse-ember-1.1:free',
+            'advisor.fallback_models' => '', 'advisor.app_url' => 'https://quanlykho.xyz', 'advisor.app_name' => 'Che Viet']);
+        $this->teaVariant('Chè móc câu thượng hạng', 'moc_cau', 180000, sku: 'TC101');
+        $call = self::toolCall('search_products', ['query' => 'chè móc câu']);
+        $call['choices'][0]['message']['reasoning_details'] = [['type' => 'reasoning.encrypted', 'data' => 'abc']];
+        $seq = Http::sequence()->push($call)->push(self::answer('Mình gợi ý **Chè móc câu thượng hạng**.'));
+        Http::fake(['openrouter.ai/api/v1/chat/completions' => $seq]);
+
+        $this->ask('Có chè móc câu không?')->assertOk()->assertJsonPath('data.mode', 'agent');
+        Http::assertSent(fn (Request $r) => $r->hasHeader('HTTP-Referer', 'https://quanlykho.xyz') && $r->hasHeader('X-Title', 'Che Viet')
+            && $r['model'] === 'meta/muse-ember-1.1:free');
+        Http::assertSent(fn (Request $r) => count($r['messages']) > 2 && ($r['messages'][2]['reasoning_details'][0]['data'] ?? null) === 'abc');
+    }
+
     public function test_pii_is_scrubbed_before_llm(): void
     {
         $this->fakeLlm(self::answer('Mình đã ghi nhận.'));

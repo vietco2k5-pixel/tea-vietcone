@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
-/** Gọi OrcaRouter qua API chat/completions kiểu OpenAI. Gặp 429 thì chuyển sang model dự phòng (ORCAROUTER_FALLBACK_MODELS). */
+/** Gọi LLM tương thích OpenAI (OrcaRouter hoặc OpenRouter, theo config advisor.provider) qua chat/completions. Gặp 429 thì chuyển sang model dự phòng (OPENROUTER_|ORCAROUTER_FALLBACK_MODELS). */
 class OrcaRouterClient implements LlmClient
 {
     public function enabled(): bool
@@ -19,7 +19,7 @@ class OrcaRouterClient implements LlmClient
     public function chat(array $messages, bool $json = false): string
     {
         if (! $this->enabled()) {
-            throw new LlmUnavailable('Chưa cấu hình ORCAROUTER_API_KEY.');
+            throw new LlmUnavailable('Chưa cấu hình khóa LLM (OPENROUTER_API_KEY hoặc ORCAROUTER_API_KEY).');
         }
         $payload = ['messages' => $messages, 'temperature' => 0.2];
         if ($json) {
@@ -36,7 +36,7 @@ class OrcaRouterClient implements LlmClient
         }
         $content = $msg['content'] ?? null;
         if (! is_string($content) || trim($content) === '') {
-            throw new LlmUnavailable('OrcaRouter trả nội dung rỗng.');
+            throw new LlmUnavailable($this->label().' trả nội dung rỗng.');
         }
 
         return trim($content);
@@ -53,14 +53,14 @@ class OrcaRouterClient implements LlmClient
     public function completion(array $payload, ?int $timeout = null): array
     {
         if (! $this->enabled()) {
-            throw new LlmUnavailable('Chưa cấu hình ORCAROUTER_API_KEY.');
+            throw new LlmUnavailable('Chưa cấu hình khóa LLM (OPENROUTER_API_KEY hoặc ORCAROUTER_API_KEY).');
         }
         $started = microtime(true);
         $budget = max(1, $timeout ?? (int) config('advisor.timeout', 8));
         $last = null;
         foreach ($this->models($payload['model'] ?? null) as $model) {
             if (Cache::has(self::cooldownKey($model))) {
-                $last ??= "OrcaRouter: model {$model} đang bị giới hạn tốc độ";
+                $last ??= "{$this->label()}: model {$model} đang bị giới hạn tốc độ";
 
                 continue;
             }
@@ -74,22 +74,22 @@ class OrcaRouterClient implements LlmClient
                 $after = $res->header('Retry-After');
                 $wait = max(5, min(300, is_numeric($after) ? (int) ceil((float) $after) : 30));
                 Cache::put(self::cooldownKey($model), true, $wait);
-                $last = "OrcaRouter trả HTTP 429 ({$model}): ".self::errorText($res);
+                $last = "{$this->label()} trả HTTP 429 ({$model}): ".self::errorText($res);
                 Log::info('ai.llm_rate_limited', ['model' => $model, 'retry_after' => $wait, 'error' => self::errorText($res)]);
 
                 continue;
             }
             if (! $res->successful()) {
-                throw new LlmUnavailable("OrcaRouter trả HTTP {$res->status()} ({$model}): ".self::errorText($res), $res->status());
+                throw new LlmUnavailable("{$this->label()} trả HTTP {$res->status()} ({$model}): ".self::errorText($res), $res->status());
             }
             break;
         }
         if (! isset($res) || ! $res->successful()) {
-            throw new LlmUnavailable($last ?? 'OrcaRouter không trả lời kịp.', 429);
+            throw new LlmUnavailable($last ?? $this->label().' không trả lời kịp.', 429);
         }
         $msg = $res->json('choices.0.message');
         if (! is_array($msg)) {
-            throw new LlmUnavailable('OrcaRouter trả phản hồi không có message.');
+            throw new LlmUnavailable($this->label().' trả phản hồi không có message.');
         }
 
         return $msg;
@@ -106,7 +106,7 @@ class OrcaRouterClient implements LlmClient
     public function embed(array $inputs, string $model, ?int $dimensions = null): array
     {
         if (! $this->enabled()) {
-            throw new LlmUnavailable('Chưa cấu hình ORCAROUTER_API_KEY.');
+            throw new LlmUnavailable('Chưa cấu hình khóa LLM (OPENROUTER_API_KEY hoặc ORCAROUTER_API_KEY).');
         }
         $payload = ['model' => $model, 'input' => array_values($inputs)];
         if ($dimensions) {
@@ -118,7 +118,7 @@ class OrcaRouterClient implements LlmClient
             $res = $this->send($payload, '/embeddings', 20);
         }
         if (! $res->successful()) {
-            throw new LlmUnavailable('OrcaRouter embeddings trả HTTP '.$res->status(), $res->status());
+            throw new LlmUnavailable($this->label().' embeddings trả HTTP '.$res->status(), $res->status());
         }
         $rows = collect((array) $res->json('data'))->sortBy('index')->values();
         if ($rows->count() !== count($inputs)) {
@@ -130,7 +130,7 @@ class OrcaRouterClient implements LlmClient
 
     /** @param array<string, mixed> $payload */
     /**
-     * Model chính rồi tới các model dự phòng (ORCAROUTER_FALLBACK_MODELS), không trùng.
+     * Model chính rồi tới các model dự phòng (OPENROUTER_|ORCAROUTER_FALLBACK_MODELS), không trùng.
      *
      * @return list<string>
      */
@@ -139,6 +139,11 @@ class OrcaRouterClient implements LlmClient
         $fallback = array_map('trim', explode(',', (string) config('advisor.fallback_models', '')));
 
         return array_values(array_unique(array_filter([$primary ?? (string) config('advisor.model'), ...$fallback], fn ($m) => $m !== '')));
+    }
+
+    private function label(): string
+    {
+        return config('advisor.provider') === 'openrouter' ? 'OpenRouter' : 'OrcaRouter';
     }
 
     private static function cooldownKey(string $model): string
@@ -156,13 +161,18 @@ class OrcaRouterClient implements LlmClient
     private function send(array $payload, string $path = '/chat/completions', ?int $timeout = null): Response
     {
         try {
+            $headers = config('advisor.provider') === 'openrouter'
+                ? array_filter(['HTTP-Referer' => (string) config('advisor.app_url'), 'X-Title' => (string) config('advisor.app_name')])
+                : [];
+
             return Http::withToken((string) config('advisor.api_key'))
+                ->withHeaders($headers)
                 ->acceptJson()
                 ->timeout(max(1, $timeout ?? (int) config('advisor.timeout', 8)))
                 ->connectTimeout(3)
                 ->post(config('advisor.base_url').$path, $payload);
         } catch (ConnectionException $e) {
-            throw new LlmUnavailable('Không kết nối được OrcaRouter: '.$e->getMessage(), 0, $e);
+            throw new LlmUnavailable('Không kết nối được '.$this->label().': '.$e->getMessage(), 0, $e);
         }
     }
 }
