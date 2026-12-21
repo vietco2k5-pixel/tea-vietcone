@@ -3,6 +3,7 @@
 use App\Http\Api\V1\Account\AddressController;
 use App\Http\Api\V1\Account\ProfileController;
 use App\Http\Api\V1\Admin\AdvisorAdminController;
+use App\Http\Api\V1\Admin\AiAdminController;
 use App\Http\Api\V1\Admin\AuditLogController;
 use App\Http\Api\V1\Admin\CancellationAdminController;
 use App\Http\Api\V1\Admin\CategoryAdminController;
@@ -21,6 +22,7 @@ use App\Http\Api\V1\Admin\SepayAdminController;
 use App\Http\Api\V1\Admin\ShippingAdminController;
 use App\Http\Api\V1\Admin\TeaKnowledgeAdminController;
 use App\Http\Api\V1\Admin\VariantAdminController;
+use App\Http\Api\V1\Advisor\AdvisorActionController;
 use App\Http\Api\V1\Advisor\AdvisorController;
 use App\Http\Api\V1\Auth\EmailVerificationController;
 use App\Http\Api\V1\Auth\LoginController;
@@ -111,6 +113,12 @@ Route::middleware(['auth:sanctum', 'active'])->prefix('advisor/sessions')->group
     Route::get('{id}', [AdvisorController::class, 'show'])->whereNumber('id');
     Route::delete('{id}', [AdvisorController::class, 'destroy'])->whereNumber('id');
 });
+// Đề xuất của trợ lý AI: khách xác nhận hoặc bỏ (cổng ghi 1)
+Route::middleware(['auth:sanctum', 'active'])->prefix('advisor/actions')->group(function () {
+    Route::get('{id}', [AdvisorActionController::class, 'show'])->whereNumber('id');
+    Route::post('{id}/confirm', [AdvisorActionController::class, 'confirm'])->whereNumber('id')->middleware('throttle:20,1,ai-confirm');
+    Route::post('{id}/dismiss', [AdvisorActionController::class, 'dismiss'])->whereNumber('id');
+});
 Route::get('products', [ProductController::class, 'index']);
 Route::get('products/{slug}', [ProductController::class, 'show']);
 Route::get('products/{slug}/related', [ProductController::class, 'related']);
@@ -137,6 +145,13 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
     Route::get('reports/export.csv', [ReportController::class, 'export']);
     Route::get('advisor/sessions', [AdvisorAdminController::class, 'index']);
     Route::get('advisor/sessions/{id}', [AdvisorAdminController::class, 'show'])->whereNumber('id');
+    // Trung tâm AI: hàng đợi duyệt (cổng ghi 2), kho tri thức, nhật ký công cụ
+    Route::get('ai/overview', [AiAdminController::class, 'overview']);
+    Route::get('ai/actions', [AiAdminController::class, 'actions']);
+    Route::post('ai/actions/{action}/approve', [AiAdminController::class, 'approve']);
+    Route::post('ai/actions/{action}/reject', [AiAdminController::class, 'reject']);
+    Route::post('ai/kb/sync', [AiAdminController::class, 'syncKb'])->middleware('throttle:6,1,ai-kb-sync');
+    Route::get('ai/tool-logs', [AiAdminController::class, 'toolLogs']);
     Route::post('orders/{code}/deliver', [OrderAdminController::class, 'deliver']);
     Route::post('orders/{code}/delivery-failed', [OrderAdminController::class, 'deliveryFailed']);
     Route::post('orders/{code}/redeliver', [OrderAdminController::class, 'redeliver']);

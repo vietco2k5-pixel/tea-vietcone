@@ -15,13 +15,65 @@ export interface ProductCard {
   image_url: string | null;
   reasons: string[];
 }
+export interface OrderInfo {
+  code: string;
+  status: string;
+  status_label: string;
+  payment_method: string;
+  payment_method_label: string;
+  payment_status: string;
+  payment_status_label: string;
+  total: number;
+  url: string;
+  qr: { image_url: string; amount: number; content: string; expires_at: string | null; pay_url: string } | null;
+  placed_at?: string | null;
+  items_count?: number;
+}
+export interface ActionCard {
+  type: 'action';
+  id: number;
+  kind: 'place_order' | 'cancel_order';
+  kind_label: string;
+  status: string;
+  status_label: string;
+  expires_at: string | null;
+  preview: {
+    lines?: { variant_id: number; name: string; label: string; quantity: number; price: number; line_total: number }[];
+    subtotal?: number;
+    shipping_fee?: number;
+    total?: number;
+    payment_method?: string;
+    payment_method_label?: string;
+    recipient?: string;
+    province?: string | null;
+    note?: string | null;
+    order_code?: string;
+    reason?: string;
+    order_status?: string;
+  };
+  review_reasons: string[];
+  message: string | null;
+  order: OrderInfo | null;
+}
+export type ChatCard =
+  | ActionCard
+  | ({ type: 'order' } & OrderInfo)
+  | { type: 'cart_add'; quantity: number; product: ProductCard | null }
+  | { type: 'link'; label: string; url: string }
+  | { type: 'login'; message: string };
+export interface Source {
+  title: string;
+  url: string | null;
+}
 export interface ChatMsg {
   id: string;
   role: 'user' | 'assistant';
   content: string;
-  mode?: 'llm' | 'rules' | null;
+  mode?: 'agent' | 'llm' | 'rules' | null;
   products: ProductCard[];
   knowledge?: { id: number; title: string }[];
+  cards?: ChatCard[];
+  sources?: Source[];
   error?: boolean;
 }
 export interface SessionItem {
@@ -31,10 +83,23 @@ export interface SessionItem {
   last_message_at: string | null;
 }
 interface ReplyBody {
-  data: { session_id: number | null; reply: string; mode: 'llm' | 'rules'; intent: string; follow_up: string | null; products: ProductCard[]; knowledge: { id: number; title: string }[] };
+  data: {
+    session_id: number | null;
+    reply: string;
+    mode: 'agent' | 'llm' | 'rules';
+    intent: string;
+    follow_up: string | null;
+    products: ProductCard[];
+    knowledge: { id: number; title: string }[];
+    cards?: ChatCard[];
+    sources?: Source[];
+  };
 }
 interface SessionBody {
-  data: { id: number; messages: { id: number; role: 'user' | 'assistant'; content: string; mode: 'llm' | 'rules' | null; products: ProductCard[] }[] };
+  data: {
+    id: number;
+    messages: { id: number; role: 'user' | 'assistant'; content: string; mode: 'agent' | 'llm' | 'rules' | null; products: ProductCard[]; cards?: ChatCard[]; sources?: Source[] }[];
+  };
 }
 
 let seq = 0;
@@ -87,7 +152,7 @@ export const useAdvisorStore = defineStore('advisor', () => {
         sessionId.value = null;
         r = (await post()).data;
       }
-      messages.value.push({ id: uid(), role: 'assistant', content: r.reply, mode: r.mode, products: r.products, knowledge: r.knowledge });
+      messages.value.push({ id: uid(), role: 'assistant', content: r.reply, mode: r.mode, products: r.products, knowledge: r.knowledge, cards: r.cards ?? [], sources: r.sources ?? [] });
       if (r.session_id && r.session_id !== sessionId.value) {
         sessionId.value = r.session_id;
         loadSessions();
@@ -117,7 +182,7 @@ export const useAdvisorStore = defineStore('advisor', () => {
   async function openSession(id: number) {
     const s = (await api.get<SessionBody>(`/advisor/sessions/${id}`)).data;
     sessionId.value = s.id;
-    messages.value = s.messages.map((m) => ({ id: `s${m.id}`, role: m.role, content: m.content, mode: m.mode, products: m.products }));
+    messages.value = s.messages.map((m) => ({ id: `s${m.id}`, role: m.role, content: m.content, mode: m.mode, products: m.products, cards: m.cards ?? [], sources: m.sources ?? [] }));
   }
 
   function newSession() {
@@ -132,5 +197,25 @@ export const useAdvisorStore = defineStore('advisor', () => {
     if (sessionId.value === id) newSession();
   }
 
-  return { messages, sessionId, sessions, sending, loggedIn, send, loadSessions, openSession, newSession, removeSession };
+  /** Thay thẻ đề xuất ở mọi tin nhắn bằng bản mới nhất từ máy chủ. */
+  function replaceAction(card: ActionCard) {
+    for (const m of messages.value) {
+      if (!m.cards) continue;
+      m.cards = m.cards.map((c) => (c.type === 'action' && c.id === card.id ? card : c));
+    }
+  }
+
+  async function actOn(id: number, verb: 'confirm' | 'dismiss'): Promise<ActionCard> {
+    const card = (await api.post<{ data: ActionCard }>(`/advisor/actions/${id}/${verb}`)).data;
+    replaceAction(card);
+    return card;
+  }
+
+  async function refreshAction(id: number): Promise<ActionCard> {
+    const card = (await api.get<{ data: ActionCard }>(`/advisor/actions/${id}`)).data;
+    replaceAction(card);
+    return card;
+  }
+
+  return { messages, sessionId, sessions, sending, loggedIn, send, loadSessions, openSession, newSession, removeSession, actOn, refreshAction };
 });

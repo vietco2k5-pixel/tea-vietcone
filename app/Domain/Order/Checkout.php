@@ -46,6 +46,38 @@ class Checkout
         return $lines;
     }
 
+    /**
+     * Dòng hàng từ danh sách chỉ định (đơn do trợ lý AI soạn), không đọc giỏ. Gộp biến thể trùng, giá hiện hành.
+     *
+     * @param  list<array{variant_id: int, quantity: int}>  $items
+     * @return list<array{variant: ProductVariant, quantity: int}>
+     */
+    public function linesFor(array $items): array
+    {
+        $qty = [];
+        foreach ($items as $i) {
+            $id = (int) ($i['variant_id'] ?? 0);
+            $q = (int) ($i['quantity'] ?? 0);
+            if ($id > 0 && $q > 0) {
+                $qty[$id] = ($qty[$id] ?? 0) + $q;
+            }
+        }
+        if ($qty === []) {
+            throw ValidationException::withMessages(['items' => 'Đơn không có sản phẩm nào.']);
+        }
+        $lines = [];
+        foreach ($qty as $id => $q) {
+            try {
+                $v = $this->cart->purchasableVariant($id);
+            } catch (ModelNotFoundException) {
+                throw ValidationException::withMessages(['items' => 'Có sản phẩm đã ngừng bán.']);
+            }
+            $lines[] = ['variant' => $v->load('product'), 'quantity' => min($q, CartService::MAX_PER_LINE)];
+        }
+
+        return $lines;
+    }
+
     /** @param list<array{variant: ProductVariant, quantity: int}> $lines */
     public function subtotal(array $lines): int
     {

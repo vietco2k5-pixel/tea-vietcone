@@ -34,7 +34,7 @@ class OutputGuard
     }
 
     /** @return list<int> */
-    private function amounts(string $text): array
+    public function amounts(string $text): array
     {
         $out = [];
         // "1tr2" = 1,2 triệu.

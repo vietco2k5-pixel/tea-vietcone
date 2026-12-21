@@ -24,6 +24,7 @@ export const routes: RouteRecordRaw[] = [
       { path: 'tra-hang', component: () => import('@/pages/admin/ReturnsPage.vue'), meta: { admin: true, title: 'Trả hàng' } },
       { path: 'van-chuyen', component: () => import('@/pages/admin/ShippingPage.vue'), meta: { admin: true, title: 'Vận chuyển' } },
       { path: 'thong-ke', component: () => import('@/pages/admin/ReportsPage.vue'), meta: { admin: true, title: 'Thống kê' } },
+      { path: 'tro-ly-ai', component: () => import('@/pages/admin/AiCenterPage.vue'), meta: { admin: true, title: 'Trung tâm AI' } },
       { path: 'hoi-thoai-ai', component: () => import('@/pages/admin/AdvisorSessionsPage.vue'), meta: { admin: true, title: 'Hội thoại AI' } },
       { path: 'kien-thuc', component: () => import('@/pages/admin/TeaKnowledgePage.vue'), meta: { admin: true, title: 'Kiến thức chè' } },
       { path: 'khach-hang', component: () => import('@/pages/admin/CustomersPage.vue'), meta: { admin: true, title: 'Khách hàng' } },

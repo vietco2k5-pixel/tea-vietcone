@@ -4,14 +4,14 @@ import { api } from '@/api/client';
 import { dateTime, money } from '@/format';
 import Pager from '@/components/admin/Pager.vue';
 
-interface Row { id: number; title: string; customer: string; customer_email: string | null; messages_count: number; last_mode: 'llm' | 'rules' | null; last_message_at: string | null }
+interface Row { id: number; title: string; customer: string; customer_email: string | null; messages_count: number; last_mode: 'agent' | 'llm' | 'rules' | null; last_message_at: string | null }
 interface Detail {
   id: number;
   title: string;
   customer: string | null;
   messages: { id: number; role: 'user' | 'assistant'; content: string; mode: string | null; intent: string | null; latency_ms: number | null; guarded: boolean; products: { variant_id: number; name: string; variant_label: string; price: number; available: boolean }[]; created_at: string }[];
 }
-const MODE: Record<string, string> = { llm: 'Có AI', rules: 'Theo luật' };
+const MODE: Record<string, string> = { agent: 'Agent AI', llm: 'Có AI', rules: 'Theo luật' };
 const rows = ref<Row[]>([]);
 const meta = ref<{ current_page: number; last_page: number; total: number } | null>(null);
 const page = ref(1);
@@ -41,7 +41,7 @@ onMounted(load);
   <div class="mt-6 flex items-end gap-3">
     <div>
       <label for="mode" class="label">Chế độ trả lời cuối</label>
-      <select id="mode" v-model="mode" class="field"><option value="">Tất cả</option><option value="llm">Có AI</option><option value="rules">Theo luật</option></select>
+      <select id="mode" v-model="mode" class="field"><option value="">Tất cả</option><option value="agent">Agent AI</option><option value="llm">Có AI</option><option value="rules">Theo luật</option></select>
     </div>
   </div>
 
