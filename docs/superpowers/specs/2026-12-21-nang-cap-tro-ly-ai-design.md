@@ -11,7 +11,7 @@ Không dựng thêm dịch vụ Python: toàn bộ harness chạy trong PHP đ�
 |---|---|---|
 | Vai trò AI | Trợ lý chọn chè chỉ đọc (trích tiêu chí → lọc sản phẩm → LLM viết lại lời) | Agent gọi công cụ (tool calling) có phạm vi quyền: tư vấn, tra chính sách, tính phí ship, xem giỏ, tra đơn, **đề xuất đặt hàng / hủy đơn** chờ khách xác nhận, chuyển quản trị duyệt khi rủi ro |
 | Kho tri thức | Bảng `tea_knowledge`, khớp từ khóa | `kb_documents` + `kb_chunks` dựng sống từ sản phẩm, kiến thức chè và chính sách (phí ship, thanh toán SePay, đổi trả, hủy đơn, quyền hạn AI) |
-| Truy xuất | Đếm từ khóa không dấu | **Hybrid**: BM25 tiếng Việt (bỏ dấu, stopword, bigram, nhân đôi trọng số tiêu đề) + vector (embedding qua OrcaRouter, tùy chọn) + **Weighted RRF** + mở rộng đoạn liền kề |
+| Truy xuất | Đếm từ khóa không dấu | **Hybrid**: BM25 tiếng Việt (bỏ dấu, stopword, bigram, nhân đôi trọng số tiêu đề) + vector (embedding Voyage AI `voyage-4`, input_type document/query, tùy chọn) + **Weighted RRF** + mở rộng đoạn liền kề |
 | Contextual Retrieval | Không | Mỗi đoạn có phần đầu ngữ cảnh 2 dòng (xác định, hoặc LLM viết khi bật, có bộ kiểm cấm bịa số) + cache SHA-256 để không tốn quota khi dữ liệu không đổi |
 | Ghi dữ liệu | AI không ghi gì | AI **không bao giờ ghi trực tiếp**: chỉ tạo `ai_action_requests`. Ghi đơn chỉ qua 2 cổng: khách bấm xác nhận, hoặc quản trị duyệt (HITL) |
 | Thanh toán | Khách tự sang trang thanh toán | Đơn đặt qua chat chọn SePay → thẻ QR ngay trong khung chat, tự cập nhật khi webhook SePay báo tiền về |
@@ -21,7 +21,7 @@ Không dựng thêm dịch vụ Python: toàn bộ harness chạy trong PHP đ�
 ## 2. Vì sao không dùng pgvector
 
 CSDL là TiDB (giao thức MySQL), test chạy SQLite. Vector lưu JSON trong `kb_chunks.embedding`, cosine tính trong PHP
-(kho vài trăm đoạn nên đủ nhanh). Thiếu `AI_EMBEDDING_MODEL` hoặc gọi embedding lỗi thì chỉ dùng BM25, không hỏng chat.
+(kho vài trăm đoạn nên đủ nhanh). Thiếu `VOYAGE_API_KEY` hoặc gọi embedding lỗi thì chỉ dùng BM25, không hỏng chat.
 
 ## 3. Công cụ và phạm vi quyền
 
@@ -78,5 +78,6 @@ Lệnh: `php artisan ai:kb-sync [--contextualize] [--embed]`.
 
 ## 7. Biến môi trường mới
 `AI_HARNESS_ENABLED` (mặc định true), `AI_HARNESS_TIMEOUT` (25), `AI_HARNESS_MAX_STEPS` (4),
-`AI_EMBEDDING_MODEL` (trống = tắt vector; gợi ý `openai/text-embedding-3-small`), `AI_EMBEDDING_DIMENSIONS` (512),
+`VOYAGE_API_KEY` (trống = tắt vector), `VOYAGE_EMBEDDING_MODEL` (voyage-4), `AI_EMBEDDING_DIMENSIONS` (512; Voyage nhận 256/512/1024/2048),
+`AI_EMBEDDING_PROVIDER` (voyage | orcarouter, trống = voyage khi có khóa), `AI_EMBEDDING_MODEL` (chỉ cho orcarouter). Vector lưu kèm chữ ký `nhà cung cấp:model:số chiều`; đổi một trong ba thì lần đồng bộ sau tạo lại vector.
 `AI_KB_CONTEXTUALIZE_LLM` (false), `AI_KB_AUTO_SYNC_MINUTES` (60), `AI_HITL_MAX_TOTAL`, `AI_HITL_COD_MAX`, `AI_HITL_LINE_QTY`, `AI_HITL_TOTAL_QTY`.

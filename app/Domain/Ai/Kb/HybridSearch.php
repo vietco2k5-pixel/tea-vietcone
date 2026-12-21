@@ -34,7 +34,7 @@ class HybridSearch
 
         $vecRank = [];
         $sims = [];
-        if ($this->embedder->enabled() && ($q = $this->embedder->embed([$query])) !== null) {
+        if ($this->embedder->enabled() && ($q = $this->embedder->embed([$query], 'query')) !== null) {
             foreach ($index as $id => $c) {
                 if (($v = $this->vector($id)) !== null) {
                     $sims[$id] = Embedder::cosine($q[0], $v);
@@ -136,7 +136,7 @@ class HybridSearch
     private function vector(int $chunkId): ?array
     {
         if ($this->vectors === []) {
-            $this->vectors = KbChunk::query()->whereNotNull('embedding')->where('embedding_model', $this->embedder->model())
+            $this->vectors = KbChunk::query()->whereNotNull('embedding')->where('embedding_model', $this->embedder->signature())
                 ->pluck('embedding', 'id')->map(fn ($e) => array_map('floatval', (array) json_decode($e, true)))->all() + [0 => null];
         }
 

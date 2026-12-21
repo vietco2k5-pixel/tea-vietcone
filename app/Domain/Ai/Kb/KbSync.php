@@ -55,7 +55,7 @@ class KbSync
         return [
             'documents' => KbDocument::query()->count(), 'chunks' => KbChunk::query()->count(),
             'changed' => $changed, 'removed' => $removed, 'embedded' => $embedded,
-            'embedding_model' => $this->embedder->enabled() ? $this->embedder->model() : null,
+            'embedding_model' => $this->embedder->enabled() ? $this->embedder->signature() : null,
         ];
     }
 
@@ -107,14 +107,14 @@ class KbSync
         if (! $this->embedder->enabled()) {
             return 0;
         }
-        $model = $this->embedder->model();
+        $model = $this->embedder->signature();
         $todo = KbChunk::query()->with('document')
             ->where(fn ($q) => $q->whereNull('embedding')->orWhere('embedding_model', '!=', $model)->orWhereNull('embedding_model'))
             ->orderBy('id')->get();
         if ($todo->isEmpty()) {
             return 0;
         }
-        $vectors = $this->embedder->embed($todo->map(fn (KbChunk $c) => $c->context."\n".$c->document->title.($c->heading ? ' – '.$c->heading : '')."\n".$c->content)->all());
+        $vectors = $this->embedder->embed($todo->map(fn (KbChunk $c) => $c->context."\n".$c->document->title.($c->heading ? ' – '.$c->heading : '')."\n".$c->content)->all(), 'document');
         if ($vectors === null) {
             return 0;
         }

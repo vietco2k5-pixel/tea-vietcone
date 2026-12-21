@@ -21,7 +21,7 @@ type Row = ActionCard & {
 };
 interface Overview {
   actions: { awaiting_admin: number; awaiting_confirmation: number; executed_7d: number; orders_7d: number };
-  kb: { documents: number; chunks: number; embedded: number; by_type: Record<string, number>; synced_at: string | null; embedding_model: string | null; vector_enabled: boolean };
+  kb: { documents: number; chunks: number; embedded: number; by_type: Record<string, number>; synced_at: string | null; embedding_model: string | null; embedding_provider: string | null; embedded_current: number; vector_enabled: boolean };
   llm: { configured: boolean; model: string; agent_enabled: boolean };
   usage_7d: { replies: number; agent: number; rules: number; guarded: number; avg_latency_ms: number; tool_calls: number; blocked: number };
   hitl: { max_total: number; cod_max_total: number; line_quantity: number; total_quantity: number };
@@ -34,6 +34,7 @@ const STATUS: [string, string][] = [
   ['rejected', 'Đã từ chối'], ['failed', 'Lỗi'], ['expired', 'Hết hạn'], ['dismissed', 'Khách bỏ qua'], ['', 'Tất cả'],
 ];
 const DOC_TYPES: Record<string, string> = { product: 'sản phẩm', knowledge: 'kiến thức', policy: 'chính sách' };
+const PROVIDERS: Record<string, string> = { voyage: 'Voyage AI', orcarouter: 'OrcaRouter' };
 const LOG_STATUS: Record<string, string> = { ok: 'OK', login_required: 'Cần đăng nhập', denied: 'Từ chối', invalid: 'Sai tham số', blocked: 'Chặn', error: 'Lỗi' };
 
 const ui = useUiStore();
@@ -135,9 +136,9 @@ onMounted(() => Promise.all([loadOverview(), loadActions(), loadLogs()]));
         <dt class="text-ink-muted">Tìm kiếm</dt>
         <dd>{{ ov.kb.vector_enabled ? 'BM25 tiếng Việt + vector (RRF)' : 'BM25 tiếng Việt (chưa bật vector)' }}</dd>
         <dt class="text-ink-muted">Model embedding</dt>
-        <dd>{{ ov.kb.embedding_model ?? 'Chưa đặt AI_EMBEDDING_MODEL' }}</dd>
+        <dd data-test="kb-embedding">{{ ov.kb.embedding_model ? `${PROVIDERS[ov.kb.embedding_provider ?? ''] ?? ov.kb.embedding_provider} · ${ov.kb.embedding_model}` : 'Chưa bật (đặt VOYAGE_API_KEY)' }}</dd>
         <dt class="text-ink-muted">Đoạn có vector</dt>
-        <dd>{{ ov.kb.embedded }}/{{ ov.kb.chunks }}</dd>
+        <dd>{{ ov.kb.vector_enabled ? ov.kb.embedded_current : ov.kb.embedded }}/{{ ov.kb.chunks }}<span v-if="ov.kb.vector_enabled && ov.kb.embedded_current < ov.kb.chunks" class="text-ink-muted"> (bấm đồng bộ để tạo vector còn thiếu)</span></dd>
         <dt class="text-ink-muted">Đồng bộ lần cuối</dt>
         <dd>{{ dateTime(ov.kb.synced_at) || 'Chưa đồng bộ' }}</dd>
       </dl>
