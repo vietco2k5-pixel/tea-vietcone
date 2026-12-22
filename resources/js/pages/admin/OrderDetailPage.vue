@@ -208,7 +208,7 @@ const submitReceive = () =>
             </span>
           </div>
           <p v-if="order.shipment_admin?.voided" class="mt-3 rounded-lg bg-bronze-200/60 p-3 text-sm" role="alert">
-            Hãng đã hủy hoặc từ chối vận đơn này ({{ order.shipment.status_name }}). Liên hệ Viettel Post hoặc ghi nhận giao không thành công để xử lý tiếp.
+            Vận đơn đã dừng ở trạng thái "{{ order.shipment.status_name }}". Liên hệ Viettel Post hoặc ghi nhận giao không thành công để xử lý tiếp.
           </p>
           <dl class="mt-3 max-w-md space-y-1 text-sm">
             <div class="flex justify-between gap-3"><dt class="text-ink-muted">Trạng thái hãng</dt><dd class="min-w-0 text-right font-medium">{{ order.shipment.status_name || 'Chưa có' }}<span v-if="order.shipment.status_code" class="ml-1 font-mono text-xs text-ink-muted">({{ order.shipment.status_code }})</span></dd></div>
