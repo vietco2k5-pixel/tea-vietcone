@@ -173,6 +173,19 @@ class ShipmentTest extends TestCase
         $this->assertDatabaseHas('delivery_failures', ['order_id' => $o->id]);
     }
 
+    public function test_return_approval_waits_for_goods_and_destroyed_is_flagged(): void
+    {
+        $this->fakeVtp();
+        $o = $this->processingOrder('cod');
+        $this->ship($o)->assertOk();
+        $this->webhook('VTP0001', 515)->assertOk();
+        $this->assertSame(OrderStatus::DeliveryFailed, $o->fresh()->status);
+        $this->webhook('VTP0001', 503, date: '20/12/2026 12:00:00')->assertOk();
+        $this->assertSame(OrderStatus::DeliveryFailed, $o->fresh()->status);
+        $this->actingAs($this->admin)->getJson("/api/v1/admin/orders/{$o->order_code}")
+            ->assertOk()->assertJsonPath('data.shipment_admin.voided', true);
+    }
+
     public function test_delivered_after_failed_completes_order(): void
     {
         $this->fakeVtp();
