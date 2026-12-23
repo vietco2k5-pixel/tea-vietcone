@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { api } from '@/api/client';
+import { api, ApiError } from '@/api/client';
+import { useUiStore } from '@/stores/ui';
+import ConfirmDialog from '@/components/admin/ConfirmDialog.vue';
 import { money, PRODUCT_STATUS } from '@/format';
 import DataTable from '@/components/admin/DataTable.vue';
 import Pager from '@/components/admin/Pager.vue';
@@ -21,10 +23,38 @@ async function load() {
   const r = await api.get<{ data: Row[]; meta: typeof meta.value }>('/admin/products', { q: route.query.q as string, status: route.query.status as string, page: route.query.page as string });
   rows.value = r.data;
   meta.value = r.meta;
+  picked.value = [];
   loading.value = false;
 }
 watch(() => route.query, load, { immediate: true });
 const apply = () => router.replace({ query: { q: q.value || undefined, status: status.value || undefined } });
+
+/* Gỡ sản phẩm: máy chủ xóa hẳn sản phẩm chưa có đơn, sản phẩm đã có đơn thì chuyển "Ngừng bán". */
+const ui = useUiStore();
+const picked = ref<number[]>([]);
+const confirming = ref(false);
+const removing = ref(false);
+const removeError = ref('');
+const allPicked = computed({
+  get: () => rows.value.length > 0 && rows.value.every((r) => picked.value.includes(r.id)),
+  set: (on) => (picked.value = on ? rows.value.map((r) => r.id) : []),
+});
+async function removePicked() {
+  removing.value = true;
+  removeError.value = '';
+  try {
+    const { data } = await api.post<{ data: { deleted: number; deactivated: number } }>('/admin/products/remove', { ids: picked.value });
+    const parts = [data.deleted && `Đã xóa ${data.deleted} sản phẩm.`, data.deactivated && `${data.deactivated} sản phẩm đã có đơn nên chuyển sang Ngừng bán.`];
+    ui.toast(parts.filter(Boolean).join(' '));
+    confirming.value = false;
+    await load();
+  } catch (e) {
+    removeError.value = e instanceof ApiError ? e.message : 'Không gỡ được sản phẩm, vui lòng thử lại.';
+  } finally {
+    removing.value = false;
+  }
+}
+
 const prices = (r: Row) => (r.variants.length ? money(Math.min(...r.variants.map((v) => v.price))) : '–');
 const stock = (r: Row) => r.variants.reduce((s, v) => s + v.available, 0);
 </script>
@@ -42,7 +72,18 @@ const stock = (r: Row) => r.variants.reduce((s, v) => s + v.available, 0);
     </select>
     <button class="btn-secondary">Tìm</button>
   </form>
-  <div class="mt-4">
+  <div v-if="rows.length" class="mt-4 flex min-h-11 flex-wrap items-center gap-4 text-sm">
+    <label class="flex items-center gap-2"><input v-model="allPicked" type="checkbox" class="size-4 accent-tea-700" data-test="pick-all" />Chọn cả trang</label>
+    <button v-if="picked.length" type="button" class="btn-ghost text-danger" data-test="products-remove" @click="removeError = ''; confirming = true">
+      <Icon name="trash" :size="18" />Xóa {{ picked.length }} sản phẩm
+    </button>
+  </div>
+  <ConfirmDialog
+    :open="confirming" danger :title="`Xóa ${picked.length} sản phẩm?`" confirm-label="Xóa sản phẩm" :busy="removing" :error="removeError"
+    message="Sản phẩm chưa có đơn sẽ bị xóa hẳn cùng biến thể, tồn kho và ảnh tải lên, không khôi phục được. Sản phẩm đã có đơn chỉ chuyển sang Ngừng bán để giữ lịch sử đơn."
+    @confirm="removePicked" @cancel="confirming = false"
+  />
+  <div class="mt-2">
     <DataTable
       :rows="rows"
       :loading="loading"
@@ -56,11 +97,14 @@ const stock = (r: Row) => r.variants.reduce((s, v) => s + v.available, 0);
       ]"
     >
       <template #cell-name="{ row }">
+        <div class="flex items-center gap-3">
+        <input v-model="picked" type="checkbox" :value="row.id" class="size-4 shrink-0 accent-tea-700" :aria-label="`Chọn ${row.name}`" data-test="pick" />
         <RouterLink :to="`/quan-tri/san-pham/${row.id}`" class="flex items-center gap-3 font-medium text-tea-900 hover:underline">
           <img v-if="row.image" :src="row.image" alt="" class="size-10 rounded-lg object-cover" />
           <span v-else class="size-10 rounded-lg bg-leaf-100" />
           {{ row.name }}
         </RouterLink>
+        </div>
       </template>
       <template #cell-category="{ row }">{{ row.category?.name }}</template>
       <template #cell-price="{ row }">{{ prices(row) }}</template>

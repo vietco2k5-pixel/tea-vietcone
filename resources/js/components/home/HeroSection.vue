@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import HillScene from '@/components/art/HillScene.vue';
+import HeroMedia from './HeroMedia.vue';
 
 /** Cảnh đồi chè chiếm trọn màn hình đầu. Máy tính: chữ đặt trên sườn đồi tối. Điện thoại: cảnh ở trên, chữ ở dưới. */
 </script>
 
 <template>
   <section class="relative overflow-hidden bg-tea-950 text-white" data-test="hero">
-    <HillScene class="block h-72 w-full sm:h-96 xl:absolute xl:inset-0 xl:h-full" />
+    <HeroMedia class="relative block h-72 w-full sm:h-96 xl:absolute xl:inset-0 xl:h-full" />
     <div class="relative mx-auto w-full max-w-[86rem] px-4 pt-6 pb-12 sm:px-6 xl:flex xl:min-h-[min(760px,calc(100vh-36px))] xl:flex-col xl:justify-end xl:pt-72 xl:pb-14">
       <div class="xl:max-w-[46rem]">
         <h1 class="text-[2.35rem] leading-[1.08] text-paper sm:text-6xl xl:text-[4.1rem]">Chè búp Tân Cương, hái sớm và sao tay trong ngày</h1>

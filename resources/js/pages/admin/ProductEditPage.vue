@@ -106,6 +106,26 @@ async function upload(e: Event) {
     (e.target as HTMLInputElement).value = '';
   }
 }
+/* Ảnh có sẵn trong repo (public/images/products) */
+interface LibraryImage { path: string; name: string; url: string; used: number }
+const library = ref<LibraryImage[] | null>(null);
+const libraryOpen = ref(false);
+const libraryQuery = ref('');
+const libraryRows = computed(() => (library.value ?? []).filter((i) => i.name.toLowerCase().includes(libraryQuery.value.trim().toLowerCase())).sort((a, b) => Math.min(a.used, 1) - Math.min(b.used, 1)));
+async function toggleLibrary() {
+  libraryOpen.value = !libraryOpen.value;
+  if (libraryOpen.value) library.value = (await api.get<{ data: LibraryImage[] }>('/admin/product-image-library')).data;
+}
+async function addFromLibrary(img: LibraryImage) {
+  try {
+    await api.post(`/admin/products/${id.value}/images`, { library: img.path, alt: data.name });
+    img.used++;
+    ui.toast('Đã thêm ảnh.');
+    load();
+  } catch (err) {
+    ui.toast(err instanceof ApiError ? err.message : 'Không thêm được ảnh.', 'error');
+  }
+}
 async function makePrimary(imageId: number) {
   await api.post(`/admin/images/${imageId}/primary`);
   load();
@@ -253,6 +273,21 @@ async function removeImage(imageId: number) {
         </label>
       </div>
       <p class="mt-2 text-xs text-ink-muted">JPG, PNG hoặc WEBP, tối đa 2 MB.</p>
+      <button type="button" class="btn-secondary mt-4" :aria-expanded="libraryOpen" data-test="library-toggle" @click="toggleLibrary">{{ libraryOpen ? 'Đóng danh sách ảnh' : 'Chọn ảnh trong repo' }}</button>
+      <div v-if="libraryOpen" class="card mt-4 p-5 ring-1 ring-paper-200" data-test="library">
+        <p class="text-sm text-ink-muted">Ảnh trong thư mục public/images/products. Thêm ảnh mới vào đó, đẩy lên GitHub và deploy thì ảnh hiện ở đây.</p>
+        <input v-model="libraryQuery" type="search" class="field mt-3 max-w-xs" placeholder="Tìm theo tên file" aria-label="Tìm ảnh theo tên file" />
+        <p v-if="library && !libraryRows.length" class="mt-4 text-sm">Không có ảnh nào khớp.</p>
+        <ul class="mt-4 grid max-h-[26rem] grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-3 overflow-y-auto p-1">
+          <li v-for="img in libraryRows" :key="img.path">
+            <button type="button" class="block w-full text-left text-xs" data-test="library-image" @click="addFromLibrary(img)">
+              <img :src="img.url" alt="" loading="lazy" class="aspect-square w-full rounded-[10px] object-cover ring-1 ring-paper-200 hover:ring-2 hover:ring-tea-700" />
+              <span class="mt-1 block truncate font-medium">{{ img.name }}</span>
+              <span class="text-ink-muted">{{ img.used ? `${img.used} sản phẩm đang dùng` : 'Chưa dùng' }}</span>
+            </button>
+          </li>
+        </ul>
+      </div>
     </section>
   </template>
 </template>

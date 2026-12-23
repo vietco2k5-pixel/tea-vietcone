@@ -5,6 +5,7 @@ namespace Tests\Feature\Catalog;
 use App\Domain\Catalog\Category;
 use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductVariant;
+use App\Domain\Order\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -92,6 +93,46 @@ class AdminCatalogTest extends TestCase
         $this->actingAs($this->admin())->postJson("/api/v1/admin/products/{$p->id}/variants", [
             'sku' => 'TC051', 'weight_g' => 200, 'packaging' => 'goi', 'price' => 0,
         ])->assertUnprocessable()->assertJsonValidationErrors('price');
+    }
+
+    public function test_remove_deletes_unsold_products_and_deactivates_sold_ones(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/a.jpg', 'x');
+        $unsold = Product::factory()->create(['status' => 'active']);
+        ProductVariant::factory()->for($unsold)->create();
+        $unsold->images()->create(['disk' => 'public', 'path' => 'products/a.jpg', 'is_primary' => true, 'sort_order' => 1]);
+        $sold = Product::factory()->create(['status' => 'active']);
+        $variant = ProductVariant::factory()->for($sold)->create();
+        $order = Order::factory()->create();
+        $order->items()->create([
+            'variant_id' => $variant->id, 'product_name' => $sold->name, 'variant_label' => 'Gói 100g', 'sku' => $variant->sku,
+            'unit_price' => 100000, 'quantity' => 1, 'line_total' => 100000,
+        ]);
+
+        $this->actingAs(User::factory()->create())->postJson('/api/v1/admin/products/remove', ['ids' => [$unsold->id]])->assertForbidden();
+        $this->actingAs($this->admin())->postJson('/api/v1/admin/products/remove', ['ids' => [$unsold->id, $sold->id]])
+            ->assertOk()->assertJsonPath('data', ['deleted' => 1, 'deactivated' => 1]);
+
+        $this->assertModelMissing($unsold);
+        Storage::disk('public')->assertMissing('products/a.jpg');
+        $this->assertSame('inactive', $sold->fresh()->status->value);
+        $this->assertSame($variant->id, $order->items()->first()->variant_id);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'product.deleted']);
+    }
+
+    public function test_admin_picks_product_image_from_repo_library(): void
+    {
+        $p = Product::factory()->create();
+        $admin = $this->admin();
+        $first = $this->actingAs($admin)->getJson('/api/v1/admin/product-image-library')->assertOk()->json('data.0');
+        $this->assertMatchesRegularExpression('/\?v=[0-9a-f]{8}$/', $first['url']);
+
+        $url = "/api/v1/admin/products/{$p->id}/images";
+        $this->postJson($url, ['library' => $first['path']])->assertCreated()->assertJsonPath('data.url', $first['url'])->assertJsonPath('data.is_primary', true);
+        $this->postJson($url, ['library' => $first['path']])->assertUnprocessable();
+        $this->postJson($url, ['library' => 'products/../../index.php'])->assertUnprocessable();
+        $this->postJson($url, [])->assertUnprocessable();
     }
 
     public function test_category_with_products_cannot_be_deleted(): void
