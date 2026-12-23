@@ -66,32 +66,32 @@ const current = computed(() => groups.flatMap((g) => g.items).find((i) => (i.exa
 <template>
   <div class="min-h-screen bg-paper lg:grid lg:grid-cols-[240px_1fr]">
     <!-- Thanh trên cùng cho điện thoại -->
-    <div class="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-paper-200 bg-white px-3 lg:hidden">
-      <button type="button" class="btn-ghost px-2" aria-label="Mở menu quản trị" :aria-expanded="open" @click="open = true"><Icon name="menu" :size="22" /></button>
+    <div class="sticky top-0 z-30 flex h-14 items-center gap-3 bg-tea-900 px-3 text-white lg:hidden">
+      <button type="button" class="rounded-lg p-2 hover:bg-tea-700" aria-label="Mở menu quản trị" :aria-expanded="open" @click="open = true"><Icon name="menu" :size="22" /></button>
       <p class="truncate font-semibold">{{ current }}</p>
-      <RouterLink to="/" class="ml-auto text-sm text-tea-700">Cửa hàng</RouterLink>
+      <RouterLink to="/" class="ml-auto text-sm font-semibold underline underline-offset-4">Cửa hàng</RouterLink>
     </div>
 
     <div v-if="open" class="fixed inset-0 z-40 bg-ink/40 lg:hidden" aria-hidden="true" @click="open = false" />
     <aside
-      class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85%] flex-col border-r border-paper-200 bg-white transition-transform lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-auto lg:max-w-none lg:translate-x-0"
+      class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85%] flex-col bg-tea-900 text-white transition-transform lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-auto lg:max-w-none lg:translate-x-0"
       :class="open ? 'translate-x-0' : '-translate-x-full'"
       aria-label="Menu quản trị"
     >
       <div class="flex items-center justify-between px-5 py-4">
-        <BrandLogo />
-        <button type="button" class="btn-ghost px-2 lg:hidden" aria-label="Đóng menu" @click="open = false"><Icon name="close" :size="20" /></button>
+        <BrandLogo inverse />
+        <button type="button" class="rounded-lg p-2 hover:bg-tea-700 lg:hidden" aria-label="Đóng menu" @click="open = false"><Icon name="close" :size="20" /></button>
       </div>
       <nav class="min-h-0 flex-1 overflow-y-auto px-3 pb-4" aria-label="Quản trị">
         <div v-for="g in groups" :key="g.title" class="mt-3 first:mt-0">
-          <p v-if="g.title" class="px-3 pb-1 text-[11px] font-semibold tracking-wider text-ink-muted/80 uppercase">{{ g.title }}</p>
+          <p v-if="g.title" class="px-3 pb-1 text-xs font-medium text-sun-300">{{ g.title }}</p>
           <ul class="space-y-0.5">
             <li v-for="m in g.items" :key="m.to">
               <RouterLink
                 :to="m.to"
-                class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-ink-muted hover:bg-leaf-50 hover:text-tea-900"
-                :active-class="m.exact ? '' : 'bg-leaf-100 text-tea-900'"
-                exact-active-class="bg-leaf-100 text-tea-900"
+                class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-tea-700"
+                :active-class="m.exact ? '' : 'bg-sun-500 !text-tea-950 hover:!bg-sun-500'"
+                exact-active-class="bg-sun-500 !text-tea-950 hover:!bg-sun-500"
               >
                 <Icon :name="m.icon" :size="18" />{{ m.label }}
               </RouterLink>
@@ -99,9 +99,9 @@ const current = computed(() => groups.flatMap((g) => g.items).find((i) => (i.exa
           </ul>
         </div>
       </nav>
-      <div class="border-t border-paper-200 px-5 py-3 text-sm">
+      <div class="border-t border-white/20 px-5 py-3 text-sm">
         <p class="truncate font-medium">{{ auth.user?.name }}</p>
-        <RouterLink to="/" class="text-tea-700 hover:underline">Về trang cửa hàng</RouterLink>
+        <RouterLink to="/" class="text-sun-300 hover:underline">Về trang cửa hàng</RouterLink>
       </div>
     </aside>
 

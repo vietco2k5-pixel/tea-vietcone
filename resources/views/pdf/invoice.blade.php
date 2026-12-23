@@ -9,19 +9,19 @@
 <title>Phiếu bán hàng {{ $order->order_code }}</title>
 <style>
     * { font-family: 'DejaVu Sans', sans-serif; }
-    body { font-size: 10px; color: #1f2a24; margin: 0; }
-    .head { border-bottom: 2px solid #2f5d3a; padding-bottom: 8px; margin-bottom: 10px; }
-    .store { font-size: 13px; font-weight: bold; color: #2f5d3a; }
+    body { font-size: 10px; color: #1b201c; margin: 0; }
+    .head { border-bottom: 2px solid #0a5a36; padding-bottom: 8px; margin-bottom: 10px; }
+    .store { font-size: 13px; font-weight: bold; color: #0a5a36; }
     h1 { font-size: 16px; text-align: center; margin: 10px 0 2px; letter-spacing: 1px; }
-    .sub { text-align: center; font-size: 9px; color: #6b7a70; margin-bottom: 10px; }
+    .sub { text-align: center; font-size: 9px; color: #55605a; margin-bottom: 10px; }
     table { width: 100%; border-collapse: collapse; }
     .meta td { padding: 2px 0; vertical-align: top; }
-    .items th { background: #eef3ec; text-align: left; padding: 5px 4px; font-size: 9px; }
-    .items td { padding: 5px 4px; border-bottom: 1px solid #dfe6dc; }
+    .items th { background: #dfedd0; text-align: left; padding: 5px 4px; font-size: 9px; }
+    .items td { padding: 5px 4px; border-bottom: 1px solid #dee2c9; }
     .num { text-align: right; white-space: nowrap; }
     .totals td { padding: 3px 4px; }
-    .grand td { font-weight: bold; font-size: 12px; border-top: 1px solid #2f5d3a; }
-    .note { margin-top: 14px; padding: 6px 8px; border: 1px dashed #b8892c; font-size: 9px; }
+    .grand td { font-weight: bold; font-size: 12px; border-top: 1px solid #0a5a36; }
+    .note { margin-top: 14px; padding: 6px 8px; border: 1px dashed #c8341a; font-size: 9px; }
 </style>
 </head>
 <body>
@@ -47,7 +47,7 @@
     <tbody>
     @foreach ($order->items as $item)
         <tr>
-            <td>{{ $item->product_name }}<br><span style="color:#6b7a70">{{ $item->variant_label }} · {{ $item->sku }}</span></td>
+            <td>{{ $item->product_name }}<br><span style="color:#55605a">{{ $item->variant_label }} · {{ $item->sku }}</span></td>
             <td class="num">{{ $vnd($item->unit_price) }}</td>
             <td class="num">{{ $item->quantity }}</td>
             <td class="num">{{ $vnd($item->line_total) }}</td>

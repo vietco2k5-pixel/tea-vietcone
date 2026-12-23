@@ -38,6 +38,20 @@ class PublicCatalogTest extends TestCase
         $this->getJson('/api/v1/products?q='.urlencode('Nõn Tôm'))->assertJsonCount(1, 'data');
     }
 
+    public function test_card_lists_options_for_quick_add(): void
+    {
+        $this->product(['name' => 'A', 'short_description' => 'Vị đậm'], [
+            ['price' => 250000, 'weight_g' => 500], ['price' => 60000, 'weight_g' => 100],
+        ]);
+
+        $this->getJson('/api/v1/products')->assertOk()
+            ->assertJsonPath('data.0.short_description', 'Vị đậm')
+            ->assertJsonCount(2, 'data.0.options')
+            ->assertJsonPath('data.0.options.0.price', 60000)
+            ->assertJsonPath('data.0.options.0.in_stock', false)
+            ->assertJsonPath('data.0.options.1.weight_g', 500);
+    }
+
     public function test_price_filter_uses_variant_prices(): void
     {
         $this->product(['name' => 'A'], [['price' => 60000], ['price' => 250000]]);

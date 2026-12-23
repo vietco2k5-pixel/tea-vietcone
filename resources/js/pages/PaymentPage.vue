@@ -90,11 +90,11 @@ onBeforeUnmount(() => clearInterval(poll));
       <div class="flex flex-wrap items-end justify-between gap-4 border-b border-paper-200 pb-5">
         <div>
           <p class="text-sm text-ink-muted">Số tiền cần thanh toán</p>
-          <p class="font-display text-3xl text-tea-900" data-test="pay-amount">{{ money(order.total_amount) }}</p>
+          <p class="text-3xl font-semibold tabular-nums text-tea-900" data-test="pay-amount">{{ money(order.total_amount) }}</p>
         </div>
         <div v-if="order.payment_expires_at" class="text-right">
           <p class="text-sm text-ink-muted">Thời gian còn lại</p>
-          <p class="font-display text-3xl" :class="expired ? 'text-ink-muted' : 'text-bronze-600'">
+          <p class="text-3xl font-semibold tabular-nums" :class="expired ? 'text-ink-muted' : 'text-sun-600'">
             <PaymentCountdown :expires-at="order.payment_expires_at" @expired="expired = true" />
           </p>
         </div>
@@ -104,8 +104,8 @@ onBeforeUnmount(() => clearInterval(poll));
 
       <template v-else-if="order.payment_method === 'vietqr' && !expired">
         <div class="mt-6 grid gap-6 sm:grid-cols-[220px_1fr] sm:items-start">
-          <img v-if="qrUrl" :src="qrUrl" alt="Mã QR chuyển khoản" width="220" height="220" class="mx-auto w-[220px] rounded-xl border border-paper-200 bg-white" />
-          <div v-else class="mx-auto h-[220px] w-[220px] animate-pulse rounded-xl bg-leaf-100" />
+          <img v-if="qrUrl" :src="qrUrl" alt="Mã QR chuyển khoản" width="220" height="220" class="mx-auto w-[220px] rounded-[10px] border border-paper-200 bg-white" />
+          <div v-else class="mx-auto h-[220px] w-[220px] animate-pulse rounded-[10px] bg-leaf-100" />
           <dl class="space-y-3 text-sm">
             <div>
               <dt class="text-ink-muted">Nội dung chuyển khoản (bắt buộc ghi đúng)</dt>
@@ -123,7 +123,7 @@ onBeforeUnmount(() => clearInterval(poll));
           Đơn được xác nhận tự động vài giây sau khi tiền về tài khoản cửa hàng (qua SePay), trang này sẽ tự chuyển. Hãy giữ đúng nội dung chuyển khoản là mã đơn.
           Bạn cũng có thể đóng trang; trạng thái đơn vẫn cập nhật trong mục Đơn hàng.
         </p>
-        <p class="mt-3 text-sm font-medium text-bronze-600" data-test="pay-once">
+        <p class="mt-3 text-sm font-medium text-sun-600" data-test="pay-once">
           Chỉ chuyển khoản một lần cho mỗi đơn. Nếu lỡ chuyển trùng, cửa hàng sẽ tự ghi nhận và hoàn lại khoản thừa.
         </p>
       </template>

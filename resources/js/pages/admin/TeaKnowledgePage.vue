@@ -116,7 +116,7 @@ async function confirmDelete() {
       <template #cell-topic="{ row }">{{ TOPICS[row.topic] ?? row.topic }}</template>
       <template #cell-tea_type="{ row }">{{ row.tea_type ? TEA_TYPES[row.tea_type] ?? row.tea_type : 'Chung' }}</template>
       <template #cell-is_active="{ row }">
-        <span class="rounded-full px-2.5 py-0.5 text-xs font-medium" :class="row.is_active ? 'bg-leaf-100 text-tea-900' : 'bg-paper-200 text-ink-muted'">
+        <span class="tag" :class="row.is_active ? 'bg-leaf-100 text-tea-900' : 'bg-paper-200 text-ink-muted'">
           {{ row.is_active ? 'Hiển thị' : 'Đang ẩn' }}
         </span>
       </template>

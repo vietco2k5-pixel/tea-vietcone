@@ -19,7 +19,7 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 const isOrder = computed(() => props.card.kind === 'place_order');
 const waiting = computed(() => props.card.status === 'awaiting_confirmation');
 const tone = computed(() =>
-  ({ executed: 'bg-leaf-100 text-tea-900', awaiting_admin_approval: 'bg-bronze-200 text-bronze-600', awaiting_confirmation: 'bg-paper-200 text-ink' })[props.card.status] ??
+  ({ executed: 'bg-leaf-100 text-tea-900', awaiting_admin_approval: 'bg-sun-200 text-sun-600', awaiting_confirmation: 'bg-paper-200 text-ink' })[props.card.status] ??
   'bg-danger/10 text-danger',
 );
 // Cần hỏi lại máy chủ khi: chờ cửa hàng duyệt, hoặc đơn đã tạo đang chờ thanh toán QR.
@@ -88,7 +88,7 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
       <div class="flex justify-between gap-3"><dt>Lý do</dt><dd class="text-right">{{ card.preview.reason }}</dd></div>
     </dl>
 
-    <p v-if="card.review_reasons.length && card.status !== 'executed'" class="mt-3 rounded-xl bg-bronze-200/50 px-3 py-2 text-xs text-bronze-600">
+    <p v-if="card.review_reasons.length && card.status !== 'executed'" class="mt-3 rounded-xl bg-sun-200/50 px-3 py-2 text-xs text-sun-600">
       Đơn này cần cửa hàng duyệt sau khi bạn xác nhận: {{ card.review_reasons.join('; ') }}.
     </p>
     <p v-if="card.message" class="mt-3 rounded-xl bg-danger/10 px-3 py-2 text-xs text-danger">{{ card.message }}</p>

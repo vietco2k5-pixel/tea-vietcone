@@ -74,35 +74,28 @@ const pages = computed(() => {
 
 <template>
   <div>
-    <section class="border-b border-paper-200 bg-leaf-50">
-      <div class="container-page py-10">
-        <nav aria-label="Đường dẫn" class="text-sm text-ink-muted">
-          <RouterLink to="/" class="hover:text-tea-700">Trang chủ</RouterLink>
-          <span class="mx-2">/</span>
-          <span>{{ gift ? 'Quà biếu' : 'Sản phẩm' }}</span>
-        </nav>
-        <h1 class="mt-2 text-3xl sm:text-4xl" data-test="list-title">{{ title }}</h1>
-        <p v-if="gift" class="mt-2 max-w-2xl text-ink-muted">Hộp và gói chè đóng sẵn để biếu. Chọn theo ngân sách hoặc lọc theo loại chè bạn muốn.</p>
-        <div v-if="gift" class="mt-5 flex flex-wrap gap-2" data-test="gift-budgets">
-          <RouterLink
-            v-for="b in budgets"
-            :key="b.label"
-            :to="{ path: '/qua-bieu', query: b.query }"
-            class="rounded-full border px-4 py-2 text-sm font-medium"
-            :class="budgetActive(b.query) ? 'border-bronze-500 bg-bronze-500 text-white' : 'border-bronze-200 bg-white text-bronze-600 hover:border-bronze-500'"
-          >
-            {{ b.label }}
-          </RouterLink>
-        </div>
+    <div class="container-page pt-6">
+      <nav aria-label="Đường dẫn" class="text-sm text-ink-muted">
+        <RouterLink to="/" class="hover:text-tea-700">Trang chủ</RouterLink><span class="mx-2">/</span><span class="text-ink">{{ gift ? 'Quà biếu' : 'Sản phẩm' }}</span>
+      </nav>
+      <h1 class="mt-6 text-4xl sm:text-5xl" data-test="list-title">{{ title }}</h1>
+      <p v-if="gift" class="mt-2 max-w-2xl text-ink-muted">Hộp và gói chè đóng sẵn để biếu. Chọn theo ngân sách hoặc lọc theo loại chè bạn muốn.</p>
+      <div v-if="gift" class="no-scrollbar -mx-4 mt-6 flex gap-2.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" data-test="gift-budgets">
+        <RouterLink v-for="b in budgets" :key="b.label" :to="{ path: '/qua-bieu', query: b.query }" class="chip" :class="{ 'chip-on': budgetActive(b.query) }">{{ b.label }}</RouterLink>
       </div>
-    </section>
+      <nav v-else class="no-scrollbar -mx-4 mt-6 flex gap-2.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Danh mục chè">
+        <RouterLink to="/san-pham" class="chip" :class="{ 'chip-on': !route.query.category }">Tất cả</RouterLink>
+        <RouterLink v-for="c in catalog.categories" :key="c.slug" :to="{ path: '/san-pham', query: { category: c.slug } }" class="chip" :class="{ 'chip-on': route.query.category === c.slug }">{{ c.name }}</RouterLink>
+      </nav>
+    </div>
 
-    <div class="container-page grid gap-10 py-10 lg:grid-cols-[260px_1fr]">
+    <div class="container-page mt-8"><div class="border-t border-paper-200" /></div>
+    <div class="container-page grid gap-8 pt-8 pb-16 lg:grid-cols-[250px_1fr] lg:gap-10">
       <aside>
         <button type="button" class="btn-secondary w-full lg:hidden" :aria-expanded="filtersOpen" @click="filtersOpen = !filtersOpen">
           <Icon name="list" :size="18" />{{ filtersOpen ? 'Ẩn bộ lọc' : 'Bộ lọc và sắp xếp' }}
         </button>
-        <div class="mt-4 lg:sticky lg:top-40 lg:mt-0 lg:block" :class="filtersOpen ? 'block' : 'hidden'">
+        <div class="mt-4 lg:sticky lg:top-24 lg:mt-0 lg:block" :class="filtersOpen ? 'block' : 'hidden'">
           <ProductFilters />
         </div>
       </aside>
@@ -110,12 +103,12 @@ const pages = computed(() => {
       <div>
         <p v-if="result" class="mb-6 text-sm text-ink-muted" data-test="result-count" aria-live="polite">{{ result.meta.total }} sản phẩm</p>
 
-        <div v-if="failed" class="rounded-[var(--radius-card)] bg-white p-8 text-center">
+        <div v-if="failed" class="card p-8 text-center">
           <p>Không tải được danh sách sản phẩm. Kiểm tra kết nối mạng rồi thử lại.</p>
           <button class="btn-secondary mt-4" @click="load">Tải lại</button>
         </div>
 
-        <div v-else-if="result && result.data.length === 0 && !loading" class="rounded-[var(--radius-card)] bg-white p-10 text-center" data-test="empty">
+        <div v-else-if="result && result.data.length === 0 && !loading" class="card p-10 text-center" data-test="empty">
           <h2 class="text-2xl">Chưa có sản phẩm phù hợp</h2>
           <p class="mx-auto mt-2 max-w-md text-ink-muted">Thử bỏ bớt bộ lọc, hoặc mô tả điều bạn cần để trợ lý gợi ý loại chè gần nhất.</p>
           <div class="mt-6 flex flex-wrap justify-center gap-3">
@@ -124,9 +117,9 @@ const pages = computed(() => {
           </div>
         </div>
 
-        <div v-else class="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-6" :class="{ 'opacity-60': loading && result }">
+        <div v-else class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3" :class="{ 'opacity-60': loading && result }">
           <template v-if="!result">
-            <div v-for="i in 6" :key="i" class="aspect-[4/5] animate-pulse rounded-[var(--radius-card)] bg-leaf-100" />
+            <div v-for="i in 6" :key="i" class="aspect-[3/5] animate-pulse rounded-[var(--radius-card)] bg-leaf-100" />
           </template>
           <ProductCard v-for="p in result?.data ?? []" :key="p.id" :product="p" />
         </div>
@@ -136,8 +129,8 @@ const pages = computed(() => {
             <span v-if="i > 0 && p - pages[i - 1] > 1" class="px-2 py-2 text-ink-muted">…</span>
             <button
               type="button"
-              class="size-10 rounded-full text-sm font-semibold"
-              :class="p === result?.meta.current_page ? 'bg-tea-900 text-paper' : 'bg-white hover:bg-leaf-100'"
+              class="chip size-11 px-0"
+              :class="{ 'chip-on': p === result?.meta.current_page }"
               :aria-current="p === result?.meta.current_page ? 'page' : undefined"
               @click="goPage(p)"
             >

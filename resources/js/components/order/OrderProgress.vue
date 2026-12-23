@@ -33,7 +33,7 @@ const ISSUE_LABEL: Record<string, string> = {
 </script>
 
 <template>
-  <div v-if="status === 'cancelled'" class="rounded-xl bg-paper-200 px-4 py-3 text-sm font-medium text-ink-muted" data-test="order-progress">Đơn đã hủy</div>
+  <div v-if="status === 'cancelled'" class="rounded-[10px] bg-paper-200 px-4 py-3 text-sm font-medium text-ink-muted" data-test="order-progress">Đơn đã hủy</div>
   <ol v-else class="grid gap-2 sm:flex sm:items-center sm:gap-0" data-test="order-progress" aria-label="Tiến trình đơn hàng">
     <li v-for="(s, i) in steps" :key="s.key" class="flex items-center gap-2 sm:flex-1" :aria-current="s.state === 'current' ? 'step' : undefined">
       <span
@@ -41,7 +41,7 @@ const ISSUE_LABEL: Record<string, string> = {
         :class="{
           'bg-tea-700 text-white': s.state === 'done',
           'bg-white text-tea-900 ring-2 ring-tea-700': s.state === 'current',
-          'bg-bronze-500 text-white': s.state === 'issue',
+          'bg-son-600 text-white': s.state === 'issue',
           'bg-white text-ink-muted ring-1 ring-paper-200': s.state === 'todo',
         }"
       >

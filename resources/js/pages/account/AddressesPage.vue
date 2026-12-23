@@ -70,7 +70,7 @@ async function makeDefault(a: Address) {
     <button v-if="editing === null" type="button" class="btn-secondary" data-test="address-new" @click="startNew"><Icon name="plus" :size="18" />Thêm địa chỉ</button>
   </div>
 
-  <form v-if="editing !== null" class="mt-6 grid gap-4 rounded-2xl bg-leaf-50 p-5 sm:grid-cols-2" novalidate @submit.prevent="save">
+  <form v-if="editing !== null" class="mt-6 grid gap-4 rounded-[var(--radius-card)] bg-leaf-50 p-5 sm:grid-cols-2" novalidate @submit.prevent="save">
     <TextField id="recipient_name" v-model="data.recipient_name" label="Người nhận" autocomplete="name" :error="errors.recipient_name" required />
     <TextField id="phone" v-model="data.phone" label="Số điện thoại" type="tel" autocomplete="tel" :error="errors.phone" required />
     <div>
@@ -100,7 +100,7 @@ async function makeDefault(a: Address) {
       <div>
         <p class="font-semibold">
           {{ a.recipient_name }}, {{ a.phone }}
-          <span v-if="a.is_default" class="ml-2 rounded-full bg-leaf-100 px-2.5 py-0.5 text-xs font-medium text-tea-900">Mặc định</span>
+          <span v-if="a.is_default" class="ml-2 tag bg-leaf-100 text-tea-900">Mặc định</span>
         </p>
         <p class="text-ink-muted">{{ a.full_address }}</p>
       </div>

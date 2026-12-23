@@ -21,7 +21,7 @@ async function onSubmit() {
 
 <template>
   <AuthCard title="Đặt mật khẩu mới">
-    <p v-if="!data.token" class="rounded-xl bg-danger/10 p-4 text-danger" role="alert">
+    <p v-if="!data.token" class="rounded-[10px] bg-danger/10 p-4 text-danger" role="alert">
       Liên kết thiếu mã đặt lại. Hãy mở lại liên kết trong email hoặc <RouterLink to="/quen-mat-khau" class="underline">yêu cầu liên kết mới</RouterLink>.
     </p>
     <form v-else class="space-y-4" novalidate @submit.prevent="onSubmit">

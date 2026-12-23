@@ -86,8 +86,8 @@ async function unlock(c: Customer) {
       </template>
       <template #cell-created_at="{ row }">{{ dateTime(row.created_at) }}</template>
       <template #cell-status="{ row }">
-        <span v-if="row.status === 'locked'" class="rounded-full bg-danger/10 px-2.5 py-0.5 text-xs font-medium text-danger" :title="row.locked_reason ?? ''">Đã khóa</span>
-        <span v-else class="rounded-full bg-leaf-100 px-2.5 py-0.5 text-xs font-medium text-tea-900">Hoạt động</span>
+        <span v-if="row.status === 'locked'" class="tag bg-danger/10 text-danger" :title="row.locked_reason ?? ''">Đã khóa</span>
+        <span v-else class="tag bg-leaf-100 text-tea-900">Hoạt động</span>
       </template>
       <template #cell-actions="{ row }">
         <button v-if="row.status === 'locked'" class="btn-ghost px-3 py-1" @click="unlock(row)">Mở khóa</button>

@@ -110,3 +110,4 @@ Mã FR theo tài liệu cập nhật yêu cầu v2.0. Các mã FR-02 đến FR-0
 - Email thông báo đặt hàng và đổi trạng thái (gửi sau khi giao dịch CSDL hoàn tất, lỗi email không làm hỏng đơn): `OrderMailTest`.
 - Dữ liệu mẫu 100 đơn đủ 11 trạng thái, tạo qua đúng các dịch vụ nghiệp vụ (ngày đặt 12–26/11/2026 theo dữ liệu gốc): `OrderSeederTest`.
 - Trang tư vấn toàn màn hình và trang cách pha chè vẫn là trang giữ chỗ, hoàn thiện ở đợt 3.
+- Giao diện bản 2 (23/12/2026): bố cục tham khảo diasporaco.com, màu, chữ, hình minh họa riêng của cửa hàng. Token ở `resources/css/app.css`, hình ở `resources/js/components/art`, ảnh sản phẩm tạo bằng `tools/make_product_images.py`. Thẻ sản phẩm thêm nhanh vào giỏ theo quy cách: `ProductCard.spec.ts`, `PublicCatalogTest::test_card_lists_options_for_quick_add`.

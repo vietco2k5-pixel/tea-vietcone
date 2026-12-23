@@ -182,7 +182,7 @@ onMounted(() => Promise.all([loadOverview(), loadActions(), loadLogs()]));
       <article v-for="r in rows" :key="r.id" class="card p-5 text-sm ring-1 ring-paper-200" data-test="ai-action-row">
         <header class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="font-semibold">#{{ r.id }} · {{ r.kind_label }} · {{ r.customer.name }}</h3>
-          <span class="rounded-full bg-paper-200 px-2.5 py-0.5 text-xs">{{ r.status_label }}</span>
+          <span class="tag bg-paper-200">{{ r.status_label }}</span>
         </header>
         <p class="mt-1 text-xs text-ink-muted">{{ r.customer.email }}<template v-if="r.customer.phone"> · {{ r.customer.phone }}</template> · {{ dateTime(r.created_at) }}</p>
         <ul v-if="r.preview.lines" class="mt-3 space-y-1">
@@ -191,7 +191,7 @@ onMounted(() => Promise.all([loadOverview(), loadActions(), loadLogs()]));
         </ul>
         <p v-else class="mt-3">Đơn {{ r.preview.order_code }} · {{ r.preview.reason }}</p>
         <p v-if="r.preview.note" class="mt-2">Ghi chú: {{ r.preview.note }}</p>
-        <p v-if="r.review_reasons.length" class="mt-2 rounded-xl bg-bronze-200/50 px-3 py-2 text-xs text-bronze-600">Lý do cần duyệt: {{ r.review_reasons.join('; ') }}</p>
+        <p v-if="r.review_reasons.length" class="mt-2 rounded-[10px] bg-sun-200/50 px-3 py-2 text-xs text-sun-600">Lý do cần duyệt: {{ r.review_reasons.join('; ') }}</p>
         <p v-if="r.message" class="mt-2 text-xs text-danger">{{ r.message }}</p>
         <p v-if="r.order" class="mt-2">Đơn đã tạo: <RouterLink :to="`/quan-tri/don-hang/${r.order.code}`" class="underline underline-offset-2">{{ r.order.code }}</RouterLink> · {{ r.order.status_label }} · {{ r.order.payment_status_label }}</p>
         <p v-if="r.decided_by" class="mt-2 text-xs text-ink-muted">{{ r.decided_by }} xử lý {{ dateTime(r.decided_at) }}<template v-if="r.decision_note">: {{ r.decision_note }}</template></p>

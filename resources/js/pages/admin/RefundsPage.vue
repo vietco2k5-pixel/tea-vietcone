@@ -40,7 +40,7 @@ async function submit(r: Row) {
     <li v-for="r in q.rows.value" :key="r.id" class="card p-5 ring-1 ring-paper-200">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p class="font-display text-2xl tabular-nums">{{ money(r.amount) }}</p>
+          <p class="font-semibold text-2xl tabular-nums">{{ money(r.amount) }}</p>
           <p class="text-sm text-ink-muted">
             <RouterLink v-if="r.order" :to="`/quan-tri/don-hang/${r.order.order_code}`" class="font-mono text-tea-700 hover:underline">{{ r.order.order_code }}</RouterLink>
             <template v-if="r.order">, {{ r.order.payment_method.toUpperCase() }}, tổng đơn {{ money(r.order.total_amount) }}</template>, tạo {{ dateTime(r.created_at) }}

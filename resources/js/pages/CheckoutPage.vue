@@ -89,24 +89,24 @@ async function place() {
 <template>
   <div class="container-page py-10">
     <h1 class="text-3xl sm:text-4xl">Đặt hàng</h1>
-    <div v-if="!auth.isVerified" class="mt-5 rounded-xl bg-bronze-200/60 p-4 text-sm">
+    <div v-if="!auth.isVerified" class="mt-5 rounded-[10px] bg-sun-200/60 p-4 text-sm">
       Bạn cần <RouterLink to="/xac-minh-email" class="font-semibold underline">xác minh email</RouterLink> trước khi đặt hàng.
     </div>
 
     <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
       <div class="space-y-8">
         <section aria-labelledby="h-address">
-          <h2 id="h-address" class="text-xl">Giao đến</h2>
+          <h2 id="h-address" class="text-2xl">Giao đến</h2>
           <div class="mt-4"><AddressPicker v-model="addressId" /></div>
           <p v-if="previewError" class="field-error mt-3" role="alert">{{ previewError }}</p>
         </section>
 
         <section v-if="preview" aria-labelledby="h-method">
-          <h2 id="h-method" class="text-xl">Thanh toán</h2>
+          <h2 id="h-method" class="text-2xl">Thanh toán</h2>
           <fieldset class="mt-4 space-y-3">
             <legend class="sr-only">Chọn phương thức thanh toán</legend>
-            <label v-for="m in preview.payment_methods" :key="m" class="flex cursor-pointer gap-3 rounded-xl border p-4"
-              :class="method === m ? 'border-tea-700 bg-leaf-50' : 'border-paper-200 hover:border-tea-300'" :data-test="`method-${m}`">
+            <label v-for="m in preview.payment_methods" :key="m" class="flex cursor-pointer gap-3 rounded-[10px] border p-4"
+              :class="method === m ? 'border-tea-900 bg-leaf-50 ring-1 ring-tea-900' : 'border-paper-200 bg-white hover:border-tea-500'" :data-test="`method-${m}`">
               <input v-model="method" type="radio" name="method" :value="m" class="mt-1 accent-tea-700" />
               <span><span class="font-semibold">{{ METHODS[m].title }}</span><span class="block text-sm text-ink-muted">{{ METHODS[m].text }}</span></span>
             </label>
@@ -115,13 +115,13 @@ async function place() {
         </section>
 
         <section aria-labelledby="h-note">
-          <h2 id="h-note" class="text-xl">Ghi chú cho cửa hàng</h2>
+          <h2 id="h-note" class="text-2xl">Ghi chú cho cửa hàng</h2>
           <textarea id="order-note" v-model="note" maxlength="500" rows="3" class="field mt-3" placeholder="Ví dụ: gọi trước khi giao" />
         </section>
       </div>
 
-      <aside class="card h-fit p-6 lg:sticky lg:top-24" aria-label="Tóm tắt đơn">
-        <h2 class="text-xl">Đơn của bạn</h2>
+      <aside class="h-fit rounded-[var(--radius-card)] bg-leaf-100 p-6 lg:sticky lg:top-24" aria-label="Tóm tắt đơn">
+        <h2 class="text-2xl">Đơn của bạn</h2>
         <ul class="mt-4 space-y-3 text-sm">
           <li v-for="l in preview?.lines ?? []" :key="l.variant_id" class="flex justify-between gap-3">
             <span>{{ l.product_name }} <span class="text-ink-muted">· {{ l.label }} × {{ l.quantity }}</span></span>
@@ -140,12 +140,12 @@ async function place() {
           </div>
           <div class="flex justify-between border-t border-paper-200 pt-2 text-base font-semibold"><dt>Tổng thanh toán</dt><dd class="tabular-nums" data-test="checkout-total">{{ money(preview?.total ?? cart.subtotal) }}</dd></div>
         </dl>
-        <p v-if="preview?.shipping?.free_shipping_remaining" class="mt-3 flex gap-2 rounded-lg bg-leaf-50 p-3 text-sm">
+        <p v-if="preview?.shipping?.free_shipping_remaining" class="mt-3 flex gap-2 rounded-lg bg-white p-3 text-sm">
           <Icon name="truck" :size="18" class="shrink-0 text-tea-700" />Mua thêm {{ money(preview.shipping.free_shipping_remaining) }} để được miễn phí giao hàng.
         </p>
-        <p v-if="priceNotice" class="mt-3 rounded-lg bg-bronze-200/60 p-3 text-sm" role="alert">{{ priceNotice }} Bấm "Đặt hàng" lần nữa để xác nhận.</p>
+        <p v-if="priceNotice" class="mt-3 rounded-lg bg-sun-200/60 p-3 text-sm" role="alert">{{ priceNotice }} Bấm "Đặt hàng" lần nữa để xác nhận.</p>
         <p v-if="error" class="field-error mt-3" role="alert">{{ error }}</p>
-        <button type="button" class="btn-primary mt-6 w-full" data-test="place-order"
+        <button type="button" class="btn-primary mt-6 w-full py-3.5 text-base" data-test="place-order"
           :disabled="!preview || !addressId || placing || loading || !auth.isVerified" @click="place">
           {{ placing ? 'Đang đặt hàng…' : 'Đặt hàng' }}
         </button>

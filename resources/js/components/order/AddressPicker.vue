@@ -41,11 +41,11 @@ async function save() {
 
 <template>
   <div>
-    <div v-if="loading" class="h-20 animate-pulse rounded-xl bg-leaf-100" />
+    <div v-if="loading" class="h-20 animate-pulse rounded-[10px] bg-leaf-100" />
     <fieldset v-else-if="addresses.length && !adding">
       <legend class="sr-only">Chọn địa chỉ giao hàng</legend>
       <div class="space-y-3">
-        <label v-for="a in addresses" :key="a.id" class="flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors"
+        <label v-for="a in addresses" :key="a.id" class="flex cursor-pointer gap-3 rounded-[10px] border p-4 transition-colors"
           :class="model === a.id ? 'border-tea-700 bg-leaf-50' : 'border-paper-200 hover:border-tea-300'">
           <input v-model="model" type="radio" name="address" :value="a.id" class="mt-1 accent-tea-700" />
           <span>

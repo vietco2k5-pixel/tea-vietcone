@@ -30,6 +30,16 @@ class ProductCardResource extends JsonResource
             'astringency' => $this->astringency,
             'purposes' => $this->purposes ?? [],
             'is_featured' => $this->is_featured,
+            'short_description' => $this->short_description,
+            // Đủ để chọn quy cách và thêm vào giỏ ngay trên thẻ sản phẩm.
+            'options' => $variants->map(fn ($v) => [
+                'id' => $v->id,
+                'label' => $v->label(),
+                'weight_g' => $v->weight_g,
+                'price' => $v->price,
+                'compare_at_price' => $v->compare_at_price,
+                'in_stock' => $v->available() > 0,
+            ])->sortBy([['weight_g', 'asc'], ['price', 'asc']])->values(),
             'in_stock' => (int) ($this->max_available ?? 0) > 0,
         ];
     }

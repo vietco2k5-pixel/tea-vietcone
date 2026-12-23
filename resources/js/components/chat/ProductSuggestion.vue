@@ -29,16 +29,16 @@ async function add() {
     <img v-if="card.image_url" :src="card.image_url" :alt="card.name" class="size-16 shrink-0 rounded-xl object-cover" loading="lazy" />
     <div v-else class="grid size-16 shrink-0 place-items-center rounded-xl bg-leaf-100 text-tea-700"><Icon name="leaf" /></div>
     <div class="min-w-0 flex-1">
-      <h3 class="truncate text-sm font-semibold text-ink">{{ card.name }}</h3>
+      <h3 class="font-sans truncate text-sm font-semibold text-ink">{{ card.name }}</h3>
       <p class="text-xs text-ink-muted">{{ card.variant_label }} · <span class="font-semibold text-tea-900" data-test="suggestion-price">{{ money(card.price) }}</span></p>
       <ul v-if="card.reasons.length" class="mt-1 space-y-0.5 text-xs text-ink-muted">
         <li v-for="r in card.reasons.slice(0, 3)" :key="r" class="flex gap-1"><Icon name="check" :size="14" class="mt-px shrink-0 text-tea-700" />{{ r }}</li>
       </ul>
       <div class="mt-2 flex flex-wrap items-center gap-2">
-        <RouterLink :to="`/san-pham/${card.product_slug}`" class="rounded-full px-3 py-1 text-xs font-medium text-tea-900 ring-1 ring-tea-300 hover:bg-leaf-100">Xem</RouterLink>
+        <RouterLink :to="`/san-pham/${card.product_slug}`" class="rounded-md px-3 py-1 text-xs font-medium text-tea-900 ring-1 ring-tea-300 hover:bg-leaf-100">Xem</RouterLink>
         <button
           type="button"
-          class="rounded-full bg-tea-900 px-3 py-1 text-xs font-medium text-paper hover:bg-tea-700 disabled:cursor-not-allowed disabled:opacity-40"
+          class="rounded-md bg-tea-900 px-3 py-1 text-xs font-medium text-paper hover:bg-tea-700 disabled:cursor-not-allowed disabled:opacity-40"
           :disabled="!card.available || adding"
           data-test="suggestion-add"
           @click="add"

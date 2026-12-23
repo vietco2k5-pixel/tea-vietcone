@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Variant } from '@/types';
 import { money } from '@/format';
+import { useUiStore } from '@/stores/ui';
 import Icon from '@/components/ui/Icon.vue';
 
 /** Chọn khối lượng + bao bì; giá, tồn kho và nút thêm giỏ đổi theo biến thể (FR-04). */
-const props = defineProps<{ variants: Variant[] }>();
+const props = defineProps<{ variants: Variant[]; name?: string; image?: string }>();
 const emit = defineEmits<{ add: [payload: { variantId: number; quantity: number }] }>();
 
 const weights = computed(() => [...new Set(props.variants.map((v) => v.weight_g))].sort((a, b) => a - b));
@@ -31,6 +32,20 @@ watch(selected, (v) => {
   if (v && quantity.value > Math.max(1, v.available)) quantity.value = Math.max(1, v.available);
 });
 
+/** Nút mua chính nằm trên mép màn hình thì hiện thanh mua cố định ở đáy. Lề dưới rất lớn để vị trí bên dưới luôn tính là đang thấy. */
+const ui = useUiStore();
+const buyRow = ref<HTMLElement | null>(null);
+let io: IntersectionObserver | undefined;
+onMounted(() => {
+  if (!props.name || !buyRow.value || typeof IntersectionObserver === 'undefined') return;
+  io = new IntersectionObserver(([e]) => (ui.bottomBar = !e.isIntersecting), { rootMargin: '0px 0px 100000px 0px' });
+  io.observe(buyRow.value);
+});
+onBeforeUnmount(() => {
+  io?.disconnect();
+  ui.bottomBar = false;
+});
+
 const label = (w: number) => (w >= 1000 ? `${w / 1000} kg` : `${w} g`);
 const canAdd = computed(() => !!selected.value?.in_stock && quantity.value <= selected.value.available);
 
@@ -42,7 +57,7 @@ function add() {
 <template>
   <div v-if="selected" class="space-y-5">
     <div class="flex flex-wrap items-baseline gap-3">
-      <p class="font-display text-3xl text-tea-900" data-test="price">{{ money(selected.price) }}</p>
+      <p class="text-3xl font-semibold tabular-nums" data-test="price">{{ money(selected.price) }}</p>
       <p v-if="selected.compare_at_price && selected.compare_at_price > selected.price" class="text-ink-muted line-through">
         {{ money(selected.compare_at_price) }}
       </p>
@@ -50,15 +65,15 @@ function add() {
 
     <fieldset>
       <legend class="label">Khối lượng</legend>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap overflow-hidden rounded-[10px] bg-leaf-50 ring-1 ring-tea-300">
         <button
           v-for="w in weights"
           :key="w"
           type="button"
           :data-test="`weight-${w}`"
           :aria-pressed="w === weight"
-          class="rounded-full border px-4 py-2 text-sm font-medium transition-colors"
-          :class="w === weight ? 'border-tea-900 bg-tea-900 text-paper' : 'border-paper-200 bg-white hover:border-tea-500'"
+          class="min-w-24 flex-1 px-4 py-3 font-semibold transition-colors"
+          :class="w === weight ? 'bg-tea-900 text-white' : 'text-tea-900 hover:bg-leaf-100'"
           @click="chooseWeight(w)"
         >
           {{ label(w) }}
@@ -75,8 +90,8 @@ function add() {
           type="button"
           :data-test="`packaging-${v.packaging}`"
           :aria-pressed="v.packaging === selected.packaging"
-          class="rounded-full border px-4 py-2 text-sm font-medium transition-colors"
-          :class="v.packaging === selected.packaging ? 'border-tea-900 bg-tea-900 text-paper' : 'border-paper-200 bg-white hover:border-tea-500'"
+          class="chip px-5"
+          :class="{ 'chip-on': v.packaging === selected.packaging }"
           @click="packaging = v.packaging"
         >
           {{ v.packaging_label }}
@@ -89,8 +104,8 @@ function add() {
       {{ selected.in_stock ? `Còn ${selected.available} sản phẩm` : 'Hết hàng' }}
     </p>
 
-    <div class="flex flex-wrap items-center gap-3">
-      <div class="flex items-center rounded-full border border-paper-200 bg-white">
+    <div ref="buyRow" class="flex items-stretch gap-3">
+      <div class="flex items-center rounded-[10px] border border-tea-300 bg-white">
         <button type="button" class="p-3 disabled:opacity-40" aria-label="Giảm số lượng" data-test="qty-minus" :disabled="quantity <= 1" @click="quantity--">
           <Icon name="minus" :size="16" />
         </button>
@@ -106,10 +121,24 @@ function add() {
           <Icon name="plus" :size="16" />
         </button>
       </div>
-      <button type="button" class="btn-primary flex-1 py-3 sm:flex-none sm:px-8" data-test="add-to-cart" :disabled="!canAdd" @click="add">
+      <button type="button" class="btn-primary min-h-13 flex-1 text-base" data-test="add-to-cart" :disabled="!canAdd" @click="add">
         <Icon name="cart" :size="18" />
         {{ selected.in_stock ? 'Thêm vào giỏ' : 'Hết hàng' }}
+        <span v-if="selected.in_stock" class="hidden tabular-nums sm:inline">{{ money(selected.price * quantity) }}</span>
       </button>
     </div>
+
+    <Teleport to="body">
+      <div v-if="name && ui.bottomBar" class="fixed inset-x-0 bottom-0 z-30 border-t border-paper-200 bg-paper shadow-[0_-8px_24px_-16px_rgba(6,52,31,.5)]" data-test="sticky-buy">
+        <div class="container-page flex items-center gap-4 py-3">
+          <img v-if="image" :src="image" alt="" class="hidden size-14 rounded-lg object-cover sm:block" />
+          <div class="min-w-0 flex-1">
+            <p class="truncate font-display text-lg font-bold text-tea-900">{{ name }}</p>
+            <p class="text-sm tabular-nums"><b class="font-semibold">{{ money(selected.price) }}</b> <span class="text-ink-muted">{{ selected.packaging_label }} {{ label(selected.weight_g) }}</span></p>
+          </div>
+          <button type="button" class="btn-primary shrink-0 px-6 py-3" :disabled="!canAdd" @click="add">{{ selected.in_stock ? 'Thêm vào giỏ' : 'Hết hàng' }}</button>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>

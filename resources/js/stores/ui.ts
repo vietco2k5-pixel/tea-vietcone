@@ -10,6 +10,8 @@ export interface Toast {
 export const useUiStore = defineStore('ui', () => {
   const chatOpen = ref(false);
   const chatPrefill = ref('');
+  /** Trang đang có thanh mua cố định ở đáy: nút trợ lý nổi phải nhường chỗ. */
+  const bottomBar = ref(false);
   const toasts = ref<Toast[]>([]);
   let seq = 0;
 
@@ -26,5 +28,5 @@ export const useUiStore = defineStore('ui', () => {
     setTimeout(() => (toasts.value = toasts.value.filter((t) => t.id !== id)), 4000);
   }
 
-  return { chatOpen, chatPrefill, toasts, openChat, closeChat, toast };
+  return { chatOpen, chatPrefill, bottomBar, toasts, openChat, closeChat, toast };
 });

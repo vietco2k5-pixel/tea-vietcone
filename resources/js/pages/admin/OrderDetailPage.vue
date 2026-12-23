@@ -130,7 +130,7 @@ const submitReceive = () =>
 </script>
 
 <template>
-  <div v-if="!order" class="h-64 animate-pulse rounded-xl bg-leaf-100" />
+  <div v-if="!order" class="h-64 animate-pulse rounded-[10px] bg-leaf-100" />
   <div v-else class="space-y-6">
     <div>
       <RouterLink to="/quan-tri/don-hang" class="text-sm text-ink-muted hover:text-tea-700">← Đơn hàng</RouterLink>
@@ -152,7 +152,7 @@ const submitReceive = () =>
       <RouterLink v-if="pendingCancel" to="/quan-tri/yeu-cau-huy?status=pending" class="mt-2 inline-block text-sm font-semibold text-tea-700 underline">Mở Yêu cầu hủy</RouterLink>
       <RouterLink v-else-if="order.status === 'pending_verification'" to="/quan-tri/doi-soat" class="mt-2 inline-block text-sm font-semibold text-tea-700 underline">Mở Đối soát</RouterLink>
 
-      <div v-if="order.actions.includes('ship')" class="mt-4 rounded-xl bg-leaf-50 p-4 text-sm" data-test="handover">
+      <div v-if="order.actions.includes('ship')" class="mt-4 rounded-[10px] bg-leaf-50 p-4 text-sm" data-test="handover">
         <p class="flex items-center gap-2 font-medium">
           <Icon name="truck" :size="18" />Đơn vị vận chuyển: {{ manualTracking ? 'mã vận đơn nhập tay' : order.carrier.label }}
         </p>
@@ -203,11 +203,11 @@ const submitReceive = () =>
         <section v-if="order.shipment" class="card p-5 ring-1 ring-paper-200 sm:p-6" data-test="admin-shipment">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <h2 class="text-xl">Vận chuyển</h2>
-            <span v-if="order.shipment.sandbox || order.shipment.simulated" class="rounded-full bg-bronze-200 px-2.5 py-0.5 text-xs font-semibold">
+            <span v-if="order.shipment.sandbox || order.shipment.simulated" class="tag bg-sun-200">
               {{ order.shipment.sandbox ? 'Viettel Post · môi trường thử nghiệm' : 'Mô phỏng' }}
             </span>
           </div>
-          <p v-if="order.shipment_admin?.voided" class="mt-3 rounded-lg bg-bronze-200/60 p-3 text-sm" role="alert">
+          <p v-if="order.shipment_admin?.voided" class="mt-3 rounded-lg bg-sun-200/60 p-3 text-sm" role="alert">
             Vận đơn đã dừng ở trạng thái "{{ order.shipment.status_name }}". Liên hệ Viettel Post hoặc ghi nhận giao không thành công để xử lý tiếp.
           </p>
           <dl class="mt-3 max-w-md space-y-1 text-sm">
@@ -217,7 +217,7 @@ const submitReceive = () =>
           </dl>
           <div class="mt-4"><ShipmentTrack :shipment="order.shipment" /></div>
 
-          <div v-if="order.shipment_admin?.simulation" class="mt-5 rounded-xl border border-dashed border-tea-300 p-4" data-test="simulation">
+          <div v-if="order.shipment_admin?.simulation" class="mt-5 rounded-[10px] border border-dashed border-tea-300 p-4" data-test="simulation">
             <p class="font-semibold">Mô phỏng hành trình</p>
             <p class="mt-1 text-sm text-ink-muted">Môi trường thử nghiệm không có bưu tá thật. Mỗi bước được xử lý như khi Viettel Post báo về.</p>
             <div class="mt-3 flex flex-wrap items-center gap-2">

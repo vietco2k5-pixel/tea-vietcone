@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 import VariantPicker from './VariantPicker.vue';
 import type { Variant } from '@/types';
@@ -15,6 +16,8 @@ const v = (id: number, weight_g: number, packaging: string, price: number, avail
   available,
   in_stock: available > 0,
 });
+
+beforeEach(() => setActivePinia(createPinia()));
 
 describe('VariantPicker (FR-04)', () => {
   it('fr04 shows the price of the chosen 500g variant', async () => {

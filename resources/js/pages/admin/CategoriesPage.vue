@@ -95,7 +95,7 @@ async function confirmDelete() {
       ]"
     >
       <template #cell-is_active="{ row }">
-        <span class="rounded-full px-2.5 py-0.5 text-xs font-medium" :class="row.is_active ? 'bg-leaf-100 text-tea-900' : 'bg-paper-200 text-ink-muted'">
+        <span class="tag" :class="row.is_active ? 'bg-leaf-100 text-tea-900' : 'bg-paper-200 text-ink-muted'">
           {{ row.is_active ? 'Hiển thị' : 'Đang ẩn' }}
         </span>
       </template>

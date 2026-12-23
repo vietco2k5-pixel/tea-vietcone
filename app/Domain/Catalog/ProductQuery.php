@@ -29,7 +29,7 @@ class ProductQuery
             ->selectSub($this->variantAgg('MIN(pv.price)'), 'min_price')
             ->selectSub($this->variantAgg('MAX(pv.price)'), 'max_price')
             ->selectSub($this->variantAgg('MAX('.self::availableSql().')'), 'max_available')
-            ->with(['category', 'primaryImage', 'activeVariants']);
+            ->with(['category', 'primaryImage', 'activeVariants.stock']);
     }
 
     /** @param array<string, mixed> $f */

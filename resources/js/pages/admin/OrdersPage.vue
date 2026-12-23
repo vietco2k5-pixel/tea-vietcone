@@ -68,10 +68,10 @@ const nextStep = (r: Row) => (r.pending_cancellation ? 'Xử lý yêu cầu hủ
 
   <nav class="-mx-4 mt-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mt-6 sm:px-0" aria-label="Lọc theo trạng thái" data-test="order-tabs">
     <button v-for="t in TABS" :key="t.status" type="button"
-      class="inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap ring-1 transition-colors"
+      class="inline-flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium whitespace-nowrap ring-1 transition-colors"
       :class="status === t.status ? 'bg-tea-900 text-paper ring-tea-900' : 'bg-white text-ink ring-paper-200 hover:bg-leaf-50'"
       :aria-pressed="status === t.status" @click="tab(t.status)">
-      <span v-if="t.work && (counts[t.status] ?? 0) > 0" class="size-1.5 rounded-full" :class="status === t.status ? 'bg-paper' : 'bg-bronze-500'" aria-hidden="true" />
+      <span v-if="t.work && (counts[t.status] ?? 0) > 0" class="size-1.5 rounded-full" :class="status === t.status ? 'bg-paper' : 'bg-son-600'" aria-hidden="true" />
       {{ t.label }}
       <span class="tabular-nums" :class="status === t.status ? 'text-paper/80' : 'text-ink-muted'">{{ t.status ? (counts[t.status] ?? 0) : total }}</span>
     </button>

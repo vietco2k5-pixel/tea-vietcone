@@ -11,7 +11,6 @@ class ProductDetailResource extends ProductCardResource
     public function toArray(Request $request): array
     {
         return parent::toArray($request) + [
-            'short_description' => $this->short_description,
             'description' => $this->description,
             'origin' => $this->origin,
             'brewing_guide' => $this->brewing_guide,

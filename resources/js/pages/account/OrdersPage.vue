@@ -20,14 +20,14 @@ onMounted(() => load());
 <template>
   <section>
     <h2 class="text-2xl">Đơn hàng</h2>
-    <div v-if="!page" class="mt-6 space-y-3"><div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-xl bg-leaf-100" /></div>
-    <div v-else-if="!page.data.length" class="mt-6 rounded-xl border border-dashed border-paper-200 p-8">
+    <div v-if="!page" class="mt-6 space-y-3"><div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-[10px] bg-leaf-100" /></div>
+    <div v-else-if="!page.data.length" class="mt-6 rounded-[10px] border border-dashed border-paper-200 p-8">
       <p>Bạn chưa có đơn hàng nào.</p>
       <RouterLink to="/san-pham" class="btn-primary mt-4">Chọn chè</RouterLink>
     </div>
     <ul v-else class="mt-6 space-y-3">
       <li v-for="o in page.data" :key="o.id">
-        <RouterLink :to="`/tai-khoan/don-hang/${o.order_code}`" class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-paper-200 p-4 hover:border-tea-300 sm:p-5" data-test="order-row">
+        <RouterLink :to="`/tai-khoan/don-hang/${o.order_code}`" class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-paper-200 p-4 hover:border-tea-300 sm:p-5" data-test="order-row">
           <div>
             <p class="font-mono font-semibold">{{ o.order_code }}</p>
             <p class="text-sm text-ink-muted">{{ dateTime(o.created_at) }} · {{ o.item_count }} sản phẩm · {{ o.payment_method_label }}</p>

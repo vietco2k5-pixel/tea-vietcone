@@ -1,4 +1,4 @@
-"""Tạo ảnh minh họa thống nhất cho sản phẩm, danh mục và trang chủ (không dùng ảnh của bên thứ ba).
+"""Tạo ảnh minh họa thống nhất cho sản phẩm và danh mục (không dùng ảnh của bên thứ ba).
 
 Cách dùng: python3 tools/make_product_images.py database/data/catalog.json public/images
 Ảnh sản phẩm: products/<SKU>-01.jpg (bao bì), products/<SKU>-02.jpg (chén trà). Người dùng có thể chép đè ảnh chụp thật cùng tên.
@@ -12,34 +12,27 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FONTS = Path(__file__).resolve().parent / 'fonts'
-SERIF = str(FONTS / 'Lora.ttf')
+SERIF = str(FONTS / 'Petrona-Bold.ttf')
 SANS = str(FONTS / 'BeVietnamPro-SemiBold.ttf')
 SANS_REG = str(FONTS / 'BeVietnamPro-Regular.ttf')
-CREAM = (250, 247, 240)
-CREAM2 = (242, 237, 225)
-INK = (28, 28, 26)
-BRONZE = (176, 141, 87)
+CREAM = (253, 253, 233)
+INK = (27, 32, 28)
+GOLD = (255, 207, 31)
+# Mỗi loại chè một màu bao bì và một màu nền đậm để nhận ra ngay trong danh sách.
 COLORS = {
-    'moc_cau': (31, 61, 43), 'non_tom': (79, 127, 82), 'dinh': (98, 52, 38),
-    'dac_san': (46, 90, 62), 'tuyen_chon': (40, 36, 32),
+    'moc_cau': (10, 90, 54), 'non_tom': (47, 138, 71), 'dinh': (31, 36, 86),
+    'dac_san': (17, 100, 92), 'tuyen_chon': (200, 52, 26),
 }
-TYPE_LABEL = {'moc_cau': 'MÓC CÂU', 'non_tom': 'NÕN TÔM', 'dinh': 'CHÈ ĐINH', 'dac_san': 'ĐẶC SẢN', 'tuyen_chon': 'TUYỂN CHỌN'}
+BACKDROP = {
+    'moc_cau': (255, 207, 31), 'non_tom': (247, 178, 190), 'dinh': (214, 66, 36),
+    'dac_san': (240, 142, 60), 'tuyen_chon': (43, 52, 118),
+}
+TYPE_LABEL = {'moc_cau': 'Móc câu', 'non_tom': 'Nõn tôm', 'dinh': 'Chè đinh', 'dac_san': 'Đặc sản', 'tuyen_chon': 'Tuyển chọn'}
 S = 1200
 
 
 def font(path, size):
-    f = ImageFont.truetype(path, size)
-    if path == SERIF:
-        try:
-            f.set_variation_by_axes([600])
-        except Exception:
-            pass
-    return f
-
-
-def center_text(d, y, text, fnt, fill):
-    w = d.textlength(text, font=fnt)
-    d.text(((S - w) / 2, y), text, font=fnt, fill=fill)
+    return ImageFont.truetype(path, size)
 
 
 def leaf(d, cx, cy, length, angle, fill):
@@ -55,115 +48,141 @@ def leaf(d, cx, cy, length, angle, fill):
     d.polygon(rot, fill=fill)
 
 
-def background(seed):
-    random.seed(seed)
-    img = Image.new('RGB', (S, S), CREAM)
-    d = ImageDraw.Draw(img)
-    d.ellipse((S * 0.08, S * 0.12, S * 0.92, S * 0.96), fill=CREAM2)
-    for _ in range(6):
-        leaf(d, random.randint(60, S - 200), random.randint(60, S - 200), random.randint(90, 160), random.randint(0, 360), (226, 232, 214))
-    return img.filter(ImageFilter.GaussianBlur(1.2))
+def shade(c, k):
+    """k < 0 làm tối, k > 0 làm sáng."""
+    return tuple(max(0, min(255, int(v + k))) for v in c)
+
+
+def dry_tea(d, box, n, seed, scale=1.0):
+    """Cánh chè khô: các sợi cong ngắn nhiều sắc xanh đen, rải trong khung box."""
+    rnd = random.Random(seed)
+    tones = [(22, 48, 32), (32, 66, 42), (44, 84, 50), (62, 104, 60), (18, 36, 28), (92, 128, 74)]
+    x0, y0, x1, y1 = box
+    for _ in range(n):
+        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+        r = rnd.uniform(20, 44) * scale
+        a = rnd.uniform(0, 360)
+        d.arc((x - r, y - r * 0.8, x + r, y + r * 0.8), a, a + rnd.uniform(70, 150), fill=rnd.choice(tones), width=int(rnd.uniform(8, 14) * scale))
+
+
+def tea_bed(size, n, seed, scale=1.0):
+    """Nền phủ kín cánh chè khô."""
+    w, h = size
+    img = Image.new('RGB', size, (24, 48, 32))
+    dry_tea(ImageDraw.Draw(img), (-40, -40, w + 40, h + 40), n, seed, scale)
+    return img
+
+
+def draw_package(img, tea_type, weight, box, cx, cy, k=1.0, angle=0):
+    """Vẽ gói (hoặc hộp) chè lên img, tâm (cx, cy), tỷ lệ k, xoay angle độ."""
+    color = COLORS[tea_type]
+    W, H = 640, 880
+    # Vẽ gấp đôi rồi thu nhỏ để nét chữ và mép bao mịn khi xoay.
+    layer = Image.new('RGBA', (W * 2, H * 2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    q = lambda *v: tuple(int(i * 2) for i in v)
+
+    def text(y, t, path, size, fill):
+        f = font(path, size * 2)
+        d.text((W - d.textlength(t, font=f) / 2, y * 2), t, font=f, fill=fill)
+
+    if box:
+        d.rounded_rectangle(q(10, 40, 630, 840), 28, fill=color)
+        d.rectangle(q(10, 130, 630, 148), fill=GOLD)
+        d.rectangle(q(10, 732, 630, 750), fill=GOLD)
+    else:
+        d.rounded_rectangle(q(40, 50, 600, 850), 80, fill=color)
+        cap = COLORS['tuyen_chon'] if tea_type == 'moc_cau' else GOLD  # nền móc câu đã vàng nên nắp đổi sang đỏ son
+        d.rounded_rectangle(q(56, 10, 584, 104), 28, fill=cap)
+        d.line(q(76, 72, 564, 72), fill=shade(cap, -50), width=8)
+    d.rounded_rectangle(q(96, 190, 544, 690), 36, fill=CREAM)
+    leaf(d, W - 10, 620, 210, -140, (59, 154, 95))
+    leaf(d, W + 10, 620, 210, -40, (10, 90, 54))
+    leaf(d, W, 610, 220, -90, (120, 180, 70))
+    text(318, 'Chè Việt', SERIF, 92, color)
+    text(430, 'Tân Cương', SANS, 34, INK)
+    d.rounded_rectangle(q(136, 496, 504, 568), 20, fill=color)
+    text(506, TYPE_LABEL[tea_type], SANS, 40, GOLD)
+    if weight:
+        text(590, weight, SERIF, 62, INK)
+    text(776, 'Thái Nguyên, Việt Nam', SANS_REG, 26, CREAM)
+    layer = layer.resize((int(W * k), int(H * k)), Image.LANCZOS).rotate(angle, Image.BICUBIC, expand=True)
+    x, y = int(cx - layer.width / 2), int(cy - layer.height / 2)
+    # Bóng đổ mờ, làm ở 1/4 kích thước cho nhanh.
+    sm = layer.getchannel('A').resize((layer.width // 4, layer.height // 4))
+    pad = 20
+    sh = Image.new('L', (sm.width + pad * 2, sm.height + pad * 2), 0)
+    sh.paste(sm, (pad, pad))
+    sh = sh.filter(ImageFilter.GaussianBlur(6)).resize((sh.width * 4, sh.height * 4)).point(lambda p: int(p * 0.38))
+    img.paste((0, 0, 0), (x - pad * 4 + 22, y - pad * 4 + 26), sh)
+    img.paste(layer, (x, y), layer)
 
 
 def package(product, variant, out):
-    color = COLORS[product['tea_type']]
-    img = background(variant['sku'])
+    t = product['tea_type']
+    bg = BACKDROP[t]
+    img = Image.new('RGB', (S, S), bg)
     d = ImageDraw.Draw(img)
-    box = variant['packaging'] == 'hop'
-    x0, x1 = (300, 900) if box else (330, 870)
-    y0, y1 = (250, 1010) if box else (230, 1030)
-    # bóng đổ
-    shadow = Image.new('L', (S, S), 0)
-    ImageDraw.Draw(shadow).rounded_rectangle((x0 + 25, y0 + 35, x1 + 25, y1 + 30), 30, fill=110)
-    img.paste((0, 0, 0), mask=shadow.filter(ImageFilter.GaussianBlur(28)).point(lambda p: p * 0.5))
-    d = ImageDraw.Draw(img)
-    if box:
-        d.rounded_rectangle((x0, y0, x1, y1), 18, fill=color)
-        d.rectangle((x0, y0 + 90, x1, y0 + 104), fill=BRONZE)
-        d.rectangle((x0, y1 - 104, x1, y1 - 90), fill=BRONZE)
-    else:
-        d.rounded_rectangle((x0, y0 + 40, x1, y1), 44, fill=color)
-        d.rounded_rectangle((x0 + 20, y0, x1 - 20, y0 + 80), 16, fill=tuple(max(0, c - 18) for c in color))
-        d.line((x0 + 40, y0 + 40, x1 - 40, y0 + 40), fill=BRONZE, width=4)
-    # nhãn
-    lx0, ly0, lx1, ly1 = x0 + 60, y0 + 175, x1 - 60, y1 - 125
-    d.rounded_rectangle((lx0, ly0, lx1, ly1), 16, fill=CREAM)
-    d.rounded_rectangle((lx0 + 12, ly0 + 12, lx1 - 12, ly1 - 12), 12, outline=BRONZE, width=3)
-    leaf(d, S / 2 - 70, ly0 + 105, 95, -20, (79, 127, 82))
-    leaf(d, S / 2 - 10, ly0 + 85, 85, -60, (46, 90, 62))
-    center_text(d, ly0 + 150, 'Chè Việt', font(SERIF, 64), color)
-    center_text(d, ly0 + 225, 'TÂN CƯƠNG', font(SANS, 30), BRONZE)
-    d.line((S / 2 - 90, ly0 + 280, S / 2 + 90, ly0 + 280), fill=BRONZE, width=2)
-    center_text(d, ly0 + 305, TYPE_LABEL[product['tea_type']], font(SANS, 44), INK)
-    center_text(d, ly0 + 375, f"{variant['weight_g']} g", font(SERIF, 52), color)
-    center_text(d, y1 - 78, 'THÁI NGUYÊN · VIỆT NAM', font(SANS_REG, 24), CREAM)
-    img.save(out, 'JPEG', quality=82, optimize=True, progressive=True)
+    # Bóng nắng tròn phía sau, chè khô vun thành đống ở chân ảnh.
+    d.ellipse((150, 90, 1050, 990), fill=shade(bg, 16 if sum(bg) < 420 else -14))
+    dry_tea(d, (-40, 1010, S + 40, S + 40), 620, variant['sku'])
+    dry_tea(d, (60, 930, S - 60, 1020), 46, variant['sku'] + 'b')
+    draw_package(img, t, f"{variant['weight_g']} g", variant['packaging'] == 'hop', S / 2, 575, 1.08)
+    dry_tea(ImageDraw.Draw(img), (180, 1040, S - 180, 1100), 90, variant['sku'] + 'c')
+    img.resize((900, 900), Image.LANCZOS).save(out, 'JPEG', quality=80, optimize=True, progressive=True)
+
+
+_BED = None
 
 
 def cup(product, variant, out):
-    color = COLORS[product['tea_type']]
-    img = background(variant['sku'] + 'cup')
-    d = ImageDraw.Draw(img)
-    # đĩa và chén
-    d.ellipse((260, 700, 940, 940), fill=(232, 226, 212))
-    d.ellipse((300, 720, 900, 910), fill=(246, 243, 236))
-    d.pieslice((380, 430, 820, 870), 0, 180, fill=(250, 250, 248))
-    d.ellipse((380, 600, 820, 700), fill=(250, 250, 248))
-    tea = (190, 170, 70) if product['tea_type'] in ('non_tom', 'dinh', 'dac_san') else (170, 140, 55)
-    d.ellipse((400, 612, 800, 690), fill=tea)
-    d.ellipse((470, 630, 640, 668), fill=tuple(min(255, c + 30) for c in tea))
-    # hơi nóng
-    for i, x in enumerate((540, 600, 660)):
-        pts = [(x + 18 * math.sin((y + i * 40) / 38), y) for y in range(330, 580, 6)]
-        d.line(pts, fill=(205, 205, 200), width=7, joint='curve')
-    # lá chè khô rải
-    random.seed(variant['sku'])
-    for _ in range(26):
-        leaf(d, random.randint(120, 1080), random.randint(940, 1130), random.randint(26, 46), random.randint(0, 360), color)
-    center_text(d, 120, product['name'], font(SERIF, 54), color)
-    center_text(d, 195, f"{variant['weight_g']} g · Chè Việt Tân Cương", font(SANS_REG, 30), INK)
-    img.save(out, 'JPEG', quality=82, optimize=True, progressive=True)
+    """Chén chè nhìn từ trên xuống, đặt trên nền chè khô."""
+    global _BED
+    if _BED is None:
+        _BED = tea_bed((S, S), 5200, 'bed')
+    t = product['tea_type']
+    rnd = random.Random(variant['sku'])
+    img = _BED.rotate(90 * rnd.randint(0, 3))
+    k = 2
+    L = 900
+    top = Image.new('RGBA', (L * k, L * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(top)
+    c = L * k / 2
 
+    def ring(r, fill):
+        d.ellipse((c - r * k, c - r * k, c + r * k, c + r * k), fill=fill)
 
-def hills(out, w=1920, h=1080, text=None):
-    img = Image.new('RGB', (w, h))
-    d = ImageDraw.Draw(img)
-    for y in range(h):
-        t = y / h
-        d.line((0, y, w, y), fill=(int(246 - 40 * t), int(240 - 20 * t), int(220 - 50 * t)))
-    d.ellipse((w * 0.68, h * 0.08, w * 0.68 + 170, h * 0.08 + 170), fill=(247, 226, 170))
-    layers = [((141, 170, 120), 0.48), ((104, 145, 95), 0.58), ((72, 117, 74), 0.68), ((46, 90, 62), 0.78), ((31, 61, 43), 0.9)]
-    random.seed(7)
-    for i, (col, base) in enumerate(layers):
-        pts = [(0, h)]
-        ph = random.random() * 6
-        for x in range(0, w + 20, 20):
-            y = h * base + math.sin(x / (240 + i * 50) + ph) * (40 + i * 10) + math.sin(x / 90 + ph * 2) * 8
-            pts.append((x, y))
-        pts.append((w, h))
-        d.polygon(pts, fill=col)
-        # luống chè
-        for x in range(0, w, 34):
-            y = h * base + math.sin(x / (240 + i * 50) + ph) * (40 + i * 10) + 26
-            d.arc((x, y, x + 30, y + 16), 180, 360, fill=tuple(min(255, c + 22) for c in col), width=3)
-    img = img.filter(ImageFilter.GaussianBlur(0.6))
-    if text:
-        d = ImageDraw.Draw(img)
-        f = font(SERIF, 120)
-        tw = d.textlength(text, font=f)
-        d.text(((w - tw) / 2, h * 0.38), text, font=f, fill=CREAM)
-    img.save(out, 'JPEG', quality=80, optimize=True, progressive=True)
+    tea = (214, 190, 58) if t in ('non_tom', 'dinh', 'dac_san') else (196, 160, 44)
+    ring(430, BACKDROP[t])
+    ring(405, shade(BACKDROP[t], 18))
+    ring(280, (236, 238, 220))
+    ring(268, (253, 253, 246))
+    ring(236, shade(tea, -26))
+    ring(226, tea)
+    ring(150, shade(tea, 14))
+    for i in range(3):
+        a = rnd.uniform(0, 6.28)
+        leaf(d, c + math.cos(a) * 90 * k, c + math.sin(a) * 90 * k, 90 * k, rnd.uniform(0, 360), (92, 140, 60))
+    top = top.resize((L, L), Image.LANCZOS)
+    x = y = (S - L) // 2
+    sh = Image.new('L', (S // 4, S // 4), 0)
+    ImageDraw.Draw(sh).ellipse(((x + 40) // 4, (y + 50) // 4, (x + L - 10) // 4, (y + L) // 4), fill=130)
+    img.paste((0, 0, 0), (0, 0), sh.filter(ImageFilter.GaussianBlur(7)).resize((S, S)))
+    img.paste(top, (x, y), top)
+    img.resize((900, 900), Image.LANCZOS).save(out, 'JPEG', quality=72, optimize=True, progressive=True)
 
 
 def category_tile(tea_type, label, out):
-    img = Image.new('RGB', (800, 600), COLORS[tea_type])
-    d = ImageDraw.Draw(img)
-    random.seed(tea_type)
-    for _ in range(40):
-        leaf(d, random.randint(-40, 820), random.randint(-40, 640), random.randint(40, 110), random.randint(0, 360),
-             tuple(min(255, c + random.randint(10, 40)) for c in COLORS[tea_type]))
-    img = img.filter(ImageFilter.GaussianBlur(2.5))
-    img.save(out, 'JPEG', quality=80, optimize=True)
+    """Ảnh vuông cho danh mục: gói chè nằm nghiêng trên nền chè khô hoặc nền màu."""
+    if tea_type in ('moc_cau', 'dinh'):
+        img = tea_bed((S, S), 5200, tea_type)
+    else:
+        img = Image.new('RGB', (S, S), BACKDROP[tea_type])
+        d = ImageDraw.Draw(img)
+        d.polygon([(0, S), (0, 760), (S, 420), (S, S)], fill=shade(BACKDROP[tea_type], -26))
+        dry_tea(d, (-40, 900, S + 40, S + 40), 1100, tea_type)
+    draw_package(img, tea_type, '', tea_type in ('dinh', 'tuyen_chon'), S / 2, 590, 0.98, {'moc_cau': 12, 'dinh': -10, 'non_tom': -7, 'dac_san': 8, 'tuyen_chon': 6}[tea_type])
+    img.resize((900, 900), Image.LANCZOS).save(out, 'JPEG', quality=78, optimize=True, progressive=True)
 
 
 def main(catalog_path, out_dir):
@@ -179,9 +198,7 @@ def main(catalog_path, out_dir):
             n += 2
     for c in catalog['categories']:
         category_tile(c['tea_type'], c['name'], out / 'categories' / f"{c['tea_type']}.jpg")
-    hills(out / 'hero.jpg')
-    hills(out / 'about.jpg', 1600, 900)
-    print(f'Đã tạo {n} ảnh sản phẩm, {len(catalog["categories"])} ảnh danh mục, 2 ảnh trang chủ')
+    print(f'Đã tạo {n} ảnh sản phẩm, {len(catalog["categories"])} ảnh danh mục')
 
 
 if __name__ == '__main__':

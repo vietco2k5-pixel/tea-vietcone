@@ -23,7 +23,7 @@ watch(
 </script>
 
 <template>
-  <dialog ref="dlg" class="m-auto w-[min(92vw,440px)] rounded-2xl bg-white p-0 backdrop:bg-ink/40" @cancel.prevent="emit('cancel')">
+  <dialog ref="dlg" class="m-auto w-[min(92vw,440px)] rounded-[var(--radius-card)] bg-white p-0 backdrop:bg-ink/40" @cancel.prevent="emit('cancel')">
     <form class="p-6" method="dialog" @submit.prevent="(!reasonLabel || reason.trim()) && emit('confirm', reason.trim())">
       <h2 class="font-display text-xl">{{ title }}</h2>
       <p v-if="message" class="mt-2 text-ink-muted">{{ message }}</p>

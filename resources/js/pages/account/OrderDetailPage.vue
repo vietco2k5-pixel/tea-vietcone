@@ -113,7 +113,7 @@ const hasActions = computed(() => {
 <template>
   <NotFoundPage v-if="notFound" />
   <section v-else-if="!order" class="space-y-4" aria-busy="true">
-    <div class="h-10 w-1/2 animate-pulse rounded bg-leaf-100" /><div class="h-64 animate-pulse rounded-xl bg-leaf-100" />
+    <div class="h-10 w-1/2 animate-pulse rounded bg-leaf-100" /><div class="h-64 animate-pulse rounded-[10px] bg-leaf-100" />
   </section>
   <section v-else class="space-y-6">
     <div>
@@ -128,7 +128,7 @@ const hasActions = computed(() => {
     <OrderProgress :status="order.status" :online="order.payment_method !== 'cod'" />
 
     <!-- Chỉ một thông báo, theo việc khách cần biết lúc này -->
-    <p v-if="notice" class="rounded-lg p-4 text-sm" :class="notice.tone === 'warn' ? 'bg-bronze-200/60' : 'bg-leaf-50'" role="status">{{ notice.text }}</p>
+    <p v-if="notice" class="rounded-lg p-4 text-sm" :class="notice.tone === 'warn' ? 'bg-sun-200/60' : 'bg-leaf-50'" role="status">{{ notice.text }}</p>
 
     <div v-if="hasActions" class="flex flex-wrap gap-3">
       <RouterLink v-if="order.can.pay" :to="`/thanh-toan/${order.order_code}`" class="btn-primary" data-test="continue-pay">Thanh toán ngay</RouterLink>
@@ -139,14 +139,14 @@ const hasActions = computed(() => {
     </div>
     <p v-if="error" class="field-error" role="alert">{{ error }}</p>
 
-    <div v-if="methodOpen" class="rounded-xl border border-paper-200 p-5">
+    <div v-if="methodOpen" class="rounded-[10px] border border-paper-200 p-5">
       <p class="font-semibold">Chọn phương thức mới</p>
       <div class="mt-3 flex flex-wrap gap-2">
         <button v-for="m in otherMethods" :key="m" type="button" class="btn-ghost border border-paper-200" :disabled="busy" @click="changeMethod(m)">{{ METHOD_LABEL[m] }}</button>
       </div>
     </div>
 
-    <form v-if="returnOpen" class="space-y-4 rounded-xl border border-paper-200 p-5" @submit.prevent="submitReturn">
+    <form v-if="returnOpen" class="space-y-4 rounded-[10px] border border-paper-200 p-5" @submit.prevent="submitReturn">
       <p class="font-semibold">Yêu cầu trả hàng</p>
       <p class="text-sm text-ink-muted">
         {{ order.can.return_any_reason ? 'Trong 3 ngày kể từ khi nhận hàng, bạn được trả với mọi lý do.' : 'Đã quá 3 ngày kể từ khi nhận hàng, cửa hàng chỉ nhận trả khi sản phẩm lỗi hoặc không đúng mô tả.' }}
@@ -166,7 +166,7 @@ const hasActions = computed(() => {
     <div class="grid gap-6 lg:grid-cols-[1fr_280px]">
       <div class="min-w-0 space-y-6">
         <!-- Sản phẩm: danh sách gọn, đọc tốt trên điện thoại -->
-        <div class="rounded-xl border border-paper-200">
+        <div class="rounded-[10px] border border-paper-200">
           <ul class="divide-y divide-paper-200">
             <li v-for="i in order.items" :key="i.sku" class="flex items-start justify-between gap-3 p-4 text-sm">
               <div class="min-w-0">
@@ -188,7 +188,7 @@ const hasActions = computed(() => {
           <div class="mt-3 text-sm"><ShipmentTrack :shipment="order.shipment" /></div>
         </div>
 
-        <details class="group rounded-xl border border-paper-200 p-4">
+        <details class="group rounded-[10px] border border-paper-200 p-4">
           <summary class="cursor-pointer list-none text-sm font-semibold marker:hidden">
             Lịch sử trạng thái đơn <span class="font-normal text-ink-muted">({{ order.history?.length ?? 0 }})</span>
             <span class="float-right text-ink-muted group-open:hidden">Xem</span><span class="float-right hidden text-ink-muted group-open:inline">Ẩn</span>
@@ -198,7 +198,7 @@ const hasActions = computed(() => {
       </div>
 
       <aside class="space-y-4 text-sm">
-        <div class="space-y-4 rounded-xl border border-paper-200 p-5">
+        <div class="space-y-4 rounded-[10px] border border-paper-200 p-5">
           <div>
             <h3 class="font-semibold">Giao đến</h3>
             <p class="mt-1">{{ order.recipient_name }} · {{ order.recipient_phone }}</p>
@@ -212,7 +212,7 @@ const hasActions = computed(() => {
           </div>
           <p v-if="order.cancel_reason" class="border-t border-paper-200 pt-4 text-ink-muted">Lý do hủy: {{ order.cancel_reason }}</p>
         </div>
-        <div v-if="order.refunds?.length" class="rounded-xl border border-paper-200 p-5" data-test="refunds">
+        <div v-if="order.refunds?.length" class="rounded-[10px] border border-paper-200 p-5" data-test="refunds">
           <h3 class="font-semibold">Hoàn tiền</h3>
           <ul class="mt-2 space-y-3">
             <li v-for="r in order.refunds" :key="r.id">

@@ -1,31 +1,41 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/petrona';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
 
 @source '../js/**/*.vue';
 @source '../js/**/*.ts';
 @source '../views/**/*.blade.php';
 
 /*
- * Hệ thống thiết kế "Chè Việt Tân Cương"
- * Màu lấy từ đồi chè: xanh lá đậm của luống chè, xanh búp non, giấy mộc, đồng của hộp quà.
+ * Hệ thống thiết kế "Chè Việt Tân Cương", bản 2.
+ * Bố cục và nhịp trang tham khảo diasporaco.com: thanh đầu trang màu đậm, dải màu vàng, khối chia đôi, thẻ có viền.
+ * Màu riêng của chè: xanh lá chè, vàng nước chè, đỏ son của hộp quà Tết, chàm của vải nhuộm vùng Thái Nguyên.
  */
 @theme {
-  --color-tea-950: #142a1d;
-  --color-tea-900: #1f3d2b;
-  --color-tea-700: #2e5a3e;
-  --color-tea-500: #4f7f52;
-  --color-tea-300: #a9c29a;
-  --color-leaf-100: #e3eadb;
-  --color-leaf-50: #f0f4ea;
-  --color-paper: #f7f6ef;
-  --color-paper-200: #ecebe0;
-  --color-bronze-600: #8a6531;
-  --color-bronze-500: #a37b43;
-  --color-bronze-200: #e8d9bd;
-  --color-ink: #1c211d;
-  --color-ink-muted: #56605a;
-  --color-danger: #a23b2a;
+  --color-tea-950: #06341f;
+  --color-tea-900: #0a5a36;
+  --color-tea-700: #11734a;
+  --color-tea-500: #3b9a5f;
+  --color-tea-300: #a3d1a2;
+  --color-leaf-100: #dfedd0;
+  --color-leaf-50: #f1f7e3;
+  --color-paper: #fdfde9;
+  --color-paper-200: #dee2c9;
+  --color-sun-600: #7a5200;
+  --color-sun-500: #ffcf1f;
+  --color-sun-300: #ffe16b;
+  --color-sun-200: #fff0a8;
+  --color-son-600: #c8341a;
+  --color-son-100: #fde6dc;
+  --color-cham-900: #1f2456;
+  --color-ink: #1b201c;
+  --color-ink-muted: #55605a;
+  --color-danger: #b3261e;
 
-  --font-display: 'Lora', Georgia, serif;
+  --font-display: 'Petrona Variable', Georgia, serif;
   --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
 
   --radius-card: 14px;
@@ -43,12 +53,13 @@
   h1,
   h2,
   h3 {
-    @apply font-display text-tea-900;
-    line-height: 1.2;
+    @apply font-display text-cham-900;
+    font-weight: 700;
+    line-height: 1.18;
     text-wrap: balance;
   }
   :focus-visible {
-    outline: 3px solid var(--color-bronze-500);
+    outline: 3px solid var(--color-son-600);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -65,22 +76,22 @@
   @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
   @apply btn bg-tea-900 text-paper hover:bg-tea-700;
 }
 @utility btn-secondary {
-  @apply btn border border-tea-900 text-tea-900 hover:bg-leaf-100;
+  @apply btn border border-tea-900 bg-white text-tea-900 hover:bg-leaf-100;
 }
-@utility btn-bronze {
-  @apply btn bg-bronze-500 text-white hover:bg-bronze-600;
+@utility btn-sun {
+  @apply btn bg-sun-500 text-tea-950 hover:bg-sun-300;
 }
 @utility btn-ghost {
   @apply btn text-tea-900 hover:bg-leaf-100;
 }
 @utility field {
-  @apply block w-full rounded-xl border border-paper-200 bg-white px-4 py-2.5 text-ink placeholder:text-ink-muted/60 focus:border-tea-500 focus:ring-2 focus:ring-tea-500/20 focus:outline-none;
+  @apply block w-full rounded-[10px] border border-paper-200 bg-white px-4 py-2.5 text-ink placeholder:text-ink-muted/60 focus:border-tea-500 focus:ring-2 focus:ring-tea-500/20 focus:outline-none;
 }
 @utility label {
   @apply mb-1.5 block text-sm font-medium text-ink;
@@ -89,11 +100,25 @@
   @apply mt-1 text-sm text-danger;
 }
 @utility card {
-  @apply rounded-[var(--radius-card)] bg-white;
+  @apply rounded-[var(--radius-card)] bg-white ring-1 ring-paper-200;
 }
-/* Họa tiết luống chè: các vòng cung lặp như hàng chè trên đồi. */
-@utility tea-rows {
-  background-image: radial-gradient(circle at 50% 100%, transparent 13px, var(--color-tea-300) 13px, var(--color-tea-300) 14.5px, transparent 15px);
-  background-size: 30px 16px;
-  opacity: 0.45;
+/* Nhãn góc ảnh: vuông ở mép, bo ở góc trong. */
+@utility flag {
+  @apply absolute top-0 left-0 z-10 rounded-br-[10px] px-3 py-1.5 text-xs font-semibold;
+}
+/* Nút chọn dạng ô: khối lượng, danh mục, bộ lọc trạng thái. */
+@utility chip {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-paper-200 bg-white px-3.5 py-2 text-sm font-medium whitespace-nowrap text-tea-900 transition-colors hover:border-tea-700;
+}
+@utility chip-on {
+  @apply border-tea-900 bg-tea-900 text-white hover:border-tea-900;
+}
+@utility tag {
+  @apply inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
