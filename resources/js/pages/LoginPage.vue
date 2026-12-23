@@ -67,19 +67,19 @@ async function onSubmit() {
 
 <template>
   <AuthCard title="Đăng nhập" subtitle="Theo dõi đơn hàng, lưu địa chỉ giao và xem lại các cuộc trò chuyện với trợ lý.">
-    <p v-if="route.query.khoa" class="mb-5 rounded-xl bg-danger/10 p-3 text-sm text-danger" role="alert">
+    <p v-if="route.query.khoa" class="mb-5 rounded-[10px] bg-danger/10 p-3 text-sm text-danger" role="alert">
       Tài khoản của bạn đang bị khóa. Liên hệ 0379 386 955 để được hỗ trợ.
     </p>
-    <p v-if="route.query['dat-lai'] === '1'" class="mb-5 rounded-xl bg-leaf-100 p-3 text-sm text-tea-900" role="status">
+    <p v-if="route.query['dat-lai'] === '1'" class="mb-5 rounded-[10px] bg-leaf-100 p-3 text-sm text-tea-900" role="status">
       Đã đặt lại mật khẩu. Đăng nhập bằng mật khẩu mới.
     </p>
-    <p v-if="route.query['dang-ky'] === '1'" class="mb-5 rounded-xl bg-leaf-100 p-3 text-sm text-tea-900" role="status" data-test="registered-notice">
+    <p v-if="route.query['dang-ky'] === '1'" class="mb-5 rounded-[10px] bg-leaf-100 p-3 text-sm text-tea-900" role="status" data-test="registered-notice">
       Đăng ký thành công. Hãy mở email và bấm liên kết kích hoạt, sau đó đăng nhập tại đây.
     </p>
-    <p v-if="route.query['kich-hoat'] === '1'" class="mb-5 rounded-xl bg-leaf-100 p-3 text-sm text-tea-900" role="status">
+    <p v-if="route.query['kich-hoat'] === '1'" class="mb-5 rounded-[10px] bg-leaf-100 p-3 text-sm text-tea-900" role="status">
       Tài khoản đã được kích hoạt. Mời bạn đăng nhập.
     </p>
-    <p v-if="googleMessage" class="mb-5 rounded-xl bg-danger/10 p-3 text-sm text-danger" role="alert" data-test="google-message">{{ googleMessage }}</p>
+    <p v-if="googleMessage" class="mb-5 rounded-[10px] bg-danger/10 p-3 text-sm text-danger" role="alert" data-test="google-message">{{ googleMessage }}</p>
     <form class="space-y-4" novalidate @submit.prevent="onSubmit">
       <TextField id="email" v-model="data.email" label="Email" type="email" autocomplete="email" :error="errors.email" required />
       <TextField id="password" v-model="data.password" label="Mật khẩu" type="password" autocomplete="current-password" :error="errors.password" required />
@@ -87,7 +87,7 @@ async function onSubmit() {
         <label class="flex items-center gap-2"><input v-model="data.remember" type="checkbox" class="size-4 accent-tea-700" />Ghi nhớ đăng nhập</label>
         <RouterLink to="/quen-mat-khau" class="font-medium text-tea-700 hover:underline">Quên mật khẩu?</RouterLink>
       </div>
-      <div v-if="unverified" class="rounded-xl bg-danger/10 p-3 text-sm text-danger" role="alert" data-test="unverified-notice">
+      <div v-if="unverified" class="rounded-[10px] bg-danger/10 p-3 text-sm text-danger" role="alert" data-test="unverified-notice">
         <p>{{ message }}</p>
         <button type="button" class="mt-2 font-semibold text-tea-700 hover:underline disabled:opacity-60" :disabled="resendBusy" data-test="resend-activation" @click="resendActivation">
           {{ resendBusy ? 'Đang gửi…' : 'Gửi lại email kích hoạt' }}

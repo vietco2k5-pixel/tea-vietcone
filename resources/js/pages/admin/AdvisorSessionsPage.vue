@@ -44,7 +44,7 @@ onMounted(load);
     </div>
   </div>
 
-  <div class="mt-6 grid gap-6 xl:grid-cols-[1fr_1fr]">
+  <div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
     <div>
       <p v-if="loading" class="text-sm text-ink-muted">Đang tải…</p>
       <p v-else-if="!rows.length" class="text-sm text-ink-muted">Chưa có hội thoại nào.</p>
@@ -64,7 +64,7 @@ onMounted(load);
       <p class="text-sm text-ink-muted">{{ open.customer }}</p>
       <ol class="mt-4 space-y-3 text-sm">
         <li v-for="m in open.messages" :key="m.id" :class="m.role === 'user' ? 'text-right' : ''">
-          <p class="inline-block max-w-[90%] rounded-2xl px-3 py-2 text-left whitespace-pre-line" :class="m.role === 'user' ? 'bg-tea-700 text-paper' : 'bg-white ring-1 ring-paper-200'">{{ m.content }}</p>
+          <p class="inline-block max-w-[90%] rounded-[var(--radius-card)] px-3 py-2 text-left whitespace-pre-line" :class="m.role === 'user' ? 'bg-tea-700 text-paper' : 'bg-white ring-1 ring-paper-200'">{{ m.content }}</p>
           <p v-if="m.role === 'assistant'" class="mt-1 text-xs text-ink-muted">
             {{ m.mode ? MODE[m.mode] : '' }}<template v-if="m.intent"> · ý định {{ m.intent }}</template><template v-if="m.latency_ms !== null"> · {{ m.latency_ms }} ms</template><template v-if="m.guarded"> · đã chặn/thay lời</template>
           </p>

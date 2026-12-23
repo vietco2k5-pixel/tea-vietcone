@@ -58,7 +58,7 @@ function submit() {
 </script>
 
 <template>
-  <dialog ref="dlg" class="m-auto w-[min(94vw,480px)] rounded-2xl bg-white p-0 backdrop:bg-ink/40" @cancel.prevent="emit('cancel')">
+  <dialog ref="dlg" class="m-auto w-[min(94vw,480px)] rounded-[var(--radius-card)] bg-white p-0 backdrop:bg-ink/40" @cancel.prevent="emit('cancel')">
     <form class="max-h-[90vh] overflow-y-auto p-6" @submit.prevent="submit">
       <h2 class="font-display text-xl">Yêu cầu hủy đơn</h2>
       <p class="mt-2 text-ink-muted">Cửa hàng sẽ xem xét và phản hồi. Đơn chưa bị hủy cho đến khi cửa hàng chấp nhận.</p>
@@ -78,7 +78,7 @@ function submit() {
         <textarea id="cancel-note" v-model="form.reason_note" rows="3" class="field" minlength="5" maxlength="500" required placeholder="Ít nhất 5 ký tự" data-test="cancel-note" />
       </div>
 
-      <fieldset v-if="paid" class="mt-5 rounded-xl bg-leaf-50 p-4">
+      <fieldset v-if="paid" class="mt-5 rounded-[10px] bg-leaf-50 p-4">
         <legend class="sr-only">Tài khoản nhận hoàn tiền</legend>
         <p class="font-semibold">Tài khoản nhận hoàn tiền</p>
         <p class="text-sm text-ink-muted">Đơn đã thanh toán. Khi cửa hàng duyệt hủy, số tiền sẽ được chuyển khoản hoàn về tài khoản này.</p>

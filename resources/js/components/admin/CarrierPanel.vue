@@ -50,7 +50,7 @@ async function copy(text: string) {
           </p>
         </div>
       </div>
-      <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" :class="info.sandbox ? 'bg-bronze-200 text-ink' : 'bg-tea-700 text-white'">
+      <span class="tag" :class="info.sandbox ? 'bg-sun-200 text-ink' : 'bg-tea-700 text-white'">
         {{ info.sandbox ? 'Môi trường thử nghiệm' : 'Môi trường thật' }}
       </span>
     </div>

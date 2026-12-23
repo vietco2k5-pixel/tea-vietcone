@@ -33,12 +33,12 @@ const statusRows = computed(() => STATUS_OPTIONS.map(([v, l]) => ({ v, l, n: sta
   <h1 class="text-2xl sm:text-3xl">Tổng quan</h1>
 
   <section class="mt-5" aria-labelledby="todo-h">
-    <h2 id="todo-h" class="text-sm font-semibold text-ink-muted">Việc cần xử lý</h2>
-    <div v-if="!stats" class="mt-2 h-10 animate-pulse rounded-xl bg-leaf-100" />
+    <h2 id="todo-h" class="font-sans text-sm font-semibold text-ink-muted">Việc cần xử lý</h2>
+    <div v-if="!stats" class="mt-2 h-10 animate-pulse rounded-[10px] bg-leaf-100" />
     <p v-else-if="!pendingTodo.length" class="mt-2 text-sm text-tea-700" data-test="pending-actions">Không còn việc tồn. Mọi đơn và yêu cầu đã được xử lý.</p>
     <ul v-else class="mt-2 flex flex-wrap gap-2" data-test="pending-actions">
       <li v-for="t in pendingTodo" :key="t.to">
-        <RouterLink :to="t.to" class="flex items-center gap-2 rounded-full bg-bronze-200/60 px-4 py-2 text-sm font-medium ring-1 ring-bronze-500/40 hover:bg-bronze-200">
+        <RouterLink :to="t.to" class="flex items-center gap-2 rounded-lg bg-sun-200/60 px-4 py-2 text-sm font-medium ring-1 ring-sun-500/40 hover:bg-sun-200">
           {{ t.label }}<span class="font-semibold tabular-nums">{{ t.n }}</span>
         </RouterLink>
       </li>
@@ -48,7 +48,7 @@ const statusRows = computed(() => STATUS_OPTIONS.map(([v, l]) => ({ v, l, n: sta
   <div class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" data-test="dashboard-stats">
     <div class="card col-span-2 p-4 ring-1 ring-paper-200 sm:p-5 xl:col-span-1">
       <p class="text-sm text-ink-muted">Doanh thu 30 ngày</p>
-      <p class="mt-2 font-display text-2xl text-tea-900 tabular-nums sm:text-3xl" data-test="revenue-30d">{{ stats ? money(stats.revenue_30d) : '–' }}</p>
+      <p class="mt-2 font-semibold text-2xl text-tea-900 tabular-nums sm:text-3xl" data-test="revenue-30d">{{ stats ? money(stats.revenue_30d) : '–' }}</p>
       <p class="mt-1 text-sm text-ink-muted">{{ stats?.orders_30d ?? '–' }} đơn đặt trong 30 ngày</p>
     </div>
     <StatCard label="Sản phẩm đang bán" :value="stats?.products_active ?? null" icon="box" to="/quan-tri/san-pham?status=active" />
@@ -61,7 +61,7 @@ const statusRows = computed(() => STATUS_OPTIONS.map(([v, l]) => ({ v, l, n: sta
       <h2 class="font-display text-xl">Doanh thu 14 ngày</h2>
       <p class="text-xs text-ink-muted">Đơn hoàn thành, theo ngày hoàn thành</p>
       <div class="mt-4">
-        <div v-if="!stats" class="h-52 animate-pulse rounded-xl bg-leaf-100" />
+        <div v-if="!stats" class="h-52 animate-pulse rounded-[10px] bg-leaf-100" />
         <RevenueBars v-else :data="stats.revenue_14d" />
       </div>
     </section>

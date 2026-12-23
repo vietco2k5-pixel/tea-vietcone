@@ -3,6 +3,7 @@
 namespace App\Http\Api\V1\Catalog;
 
 use App\Domain\Catalog\Category;
+use App\Support\StaticImage;
 use Illuminate\Http\JsonResponse;
 
 class CategoryController
@@ -15,7 +16,7 @@ class CategoryController
             ->filter(fn ($c) => $c->product_count > 0)
             ->map(fn ($c) => [
                 'id' => $c->id, 'name' => $c->name, 'slug' => $c->slug, 'description' => $c->description,
-                'image' => $c->image_path ? asset('images/'.$c->image_path) : null, 'product_count' => $c->product_count,
+                'image' => $c->image_path ? StaticImage::url($c->image_path) : null, 'product_count' => $c->product_count,
             ])->values();
 
         return response()->json(['data' => $categories]);

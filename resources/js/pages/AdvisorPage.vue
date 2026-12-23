@@ -43,18 +43,18 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-    <h1 class="text-4xl">Tư vấn chọn chè</h1>
+  <section class="container-page py-10">
+    <h1 class="text-4xl sm:text-5xl">Tư vấn chọn chè</h1>
     <p class="mt-2 max-w-2xl text-ink-muted">Cho trợ lý biết bạn mua chè để làm gì, ngân sách và khẩu vị.</p>
 
-    <div class="mt-8 grid gap-6 lg:grid-cols-[280px_1fr]">
+    <div class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
       <aside class="order-2 lg:order-1" aria-label="Lịch sử trò chuyện">
         <template v-if="advisor.loggedIn">
           <button type="button" class="btn-primary w-full justify-center" data-test="chat-new" @click="advisor.newSession()"><Icon name="plus" :size="18" />Cuộc trò chuyện mới</button>
-          <h2 class="mt-6 text-sm font-semibold text-ink-muted">Đã trò chuyện</h2>
+          <h2 class="font-sans mt-6 text-sm font-semibold text-ink-muted">Đã trò chuyện</h2>
           <p v-if="advisor.sessions.length === 0" class="mt-2 text-sm text-ink-muted">Chưa có cuộc trò chuyện nào. Câu hỏi đầu tiên của bạn sẽ được lưu ở đây.</p>
           <ul class="mt-2 space-y-1" data-test="chat-sessions">
-            <li v-for="s in advisor.sessions" :key="s.id" class="group flex items-center gap-1 rounded-xl" :class="s.id === advisor.sessionId ? 'bg-leaf-100' : 'hover:bg-white'">
+            <li v-for="s in advisor.sessions" :key="s.id" class="group flex items-center gap-1 rounded-[10px]" :class="s.id === advisor.sessionId ? 'bg-leaf-100' : 'hover:bg-white'">
               <button type="button" class="min-w-0 flex-1 px-3 py-2 text-left" @click="open(s.id)">
                 <span class="block truncate text-sm text-ink">{{ s.title }}</span>
                 <span class="block text-xs text-ink-muted">{{ dateTime(s.last_message_at) }}</span>
@@ -63,13 +63,13 @@ async function confirmDelete() {
             </li>
           </ul>
         </template>
-        <div v-else class="rounded-2xl bg-white p-5 text-sm ring-1 ring-paper-200">
+        <div v-else class="rounded-[var(--radius-card)] bg-sun-200 p-5 text-sm">
           <p class="text-ink">Đăng nhập để lưu cuộc trò chuyện và xem lại gợi ý sau.</p>
           <RouterLink to="/dang-nhap?redirect=/tu-van" class="btn-primary mt-4 w-full justify-center">Đăng nhập</RouterLink>
         </div>
       </aside>
 
-      <div class="order-1 flex h-[70vh] min-h-[480px] flex-col overflow-hidden rounded-3xl bg-paper ring-1 ring-paper-200 lg:order-2">
+      <div class="order-1 flex h-[70vh] min-h-[480px] flex-col overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ring-tea-900 lg:order-2">
         <ChatThread :prefill="prefill" autofocus />
       </div>
     </div>

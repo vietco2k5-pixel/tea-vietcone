@@ -31,7 +31,7 @@ const steps = (text: string) => text.split(/(?<=\.)\s+/).filter(Boolean);
 <template>
   <div class="container-page py-12">
     <header class="max-w-2xl">
-      <h1 class="text-4xl sm:text-5xl">Cách pha chè</h1>
+      <h1 class="text-4xl sm:text-6xl">Cách pha chè</h1>
       <p class="mt-4 text-lg text-ink/80">Mỗi loại búp cần lượng chè, nhiệt độ nước và thời gian hãm khác nhau. Hướng dẫn dưới đây do cửa hàng biên soạn cho từng dòng chè đang bán.</p>
     </header>
 
@@ -40,23 +40,23 @@ const steps = (text: string) => text.split(/(?<=\.)\s+/).filter(Boolean);
     <p v-else-if="entries && !entries.length" class="mt-10 text-ink-muted">Cửa hàng đang biên soạn hướng dẫn.</p>
 
     <nav v-if="groups.byType.length > 1" aria-label="Loại chè" class="mt-8 flex flex-wrap gap-2">
-      <a v-for="g in groups.byType" :key="g.key" :href="`#${g.key}`" class="rounded-full border border-tea-300 bg-white px-4 py-1.5 text-sm hover:bg-leaf-100">{{ g.name }}</a>
+      <a v-for="g in groups.byType" :key="g.key" :href="`#${g.key}`" class="chip">{{ g.name }}</a>
     </nav>
 
     <section v-for="g in groups.byType" :id="g.key" :key="g.key" class="mt-12 scroll-mt-24 border-t border-paper-200 pt-10" data-test="guide-group">
-      <h2 class="text-3xl">{{ g.name }}</h2>
+      <h2 class="text-4xl text-tea-900">{{ g.name }}</h2>
       <div class="mt-6 grid gap-8 lg:grid-cols-[3fr_2fr]">
         <div v-for="e in g.brewing" :key="e.id">
-          <h3 class="font-sans text-sm font-semibold text-tea-700">Pha</h3>
+          <h3 class="text-xl text-cham-900">Pha</h3>
           <ol class="mt-3 space-y-2">
             <li v-for="(s, i) in steps(e.content)" :key="i" class="flex gap-3">
-              <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-leaf-100 text-xs font-semibold text-tea-900">{{ i + 1 }}</span>
-              <span class="leading-relaxed">{{ s }}</span>
+              <span class="w-6 shrink-0 font-display text-2xl leading-7 font-bold text-son-600">{{ i + 1 }}</span>
+              <span class="text-lg leading-relaxed">{{ s }}</span>
             </li>
           </ol>
         </div>
-        <div v-for="e in g.storage" :key="e.id" class="rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-paper-200">
-          <h3 class="font-sans text-sm font-semibold text-tea-700">Bảo quản</h3>
+        <div v-for="e in g.storage" :key="e.id" class="rounded-[var(--radius-card)] bg-sun-200 p-6">
+          <h3 class="text-xl text-cham-900">Bảo quản</h3>
           <p class="mt-3 leading-relaxed text-ink/85">{{ e.content }}</p>
         </div>
       </div>
@@ -70,9 +70,9 @@ const steps = (text: string) => text.split(/(?<=\.)\s+/).filter(Boolean);
       </article>
     </section>
 
-    <aside class="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] bg-tea-900 p-8 text-paper">
-      <p class="max-w-xl font-display text-2xl text-paper">Chưa chắc loại chè của mình pha thế nào? Hỏi trợ lý, câu trả lời lấy từ chính hướng dẫn này.</p>
-      <button class="btn bg-paper text-tea-900 hover:bg-leaf-100" @click="ui.openChat('Pha chè móc câu thế nào cho ngon?')">Hỏi trợ lý chè</button>
+    <aside class="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] bg-tea-900 p-8 text-white sm:p-10">
+      <p class="max-w-xl font-display text-2xl font-semibold text-white">Chưa chắc loại chè của mình pha thế nào? Hỏi trợ lý, câu trả lời lấy từ chính hướng dẫn này.</p>
+      <button class="btn-sun px-7 py-3" @click="ui.openChat('Pha chè móc câu thế nào cho ngon?')">Hỏi trợ lý chè</button>
     </aside>
   </div>
 </template>

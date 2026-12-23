@@ -1,13 +1,15 @@
 <script setup lang="ts">
+import HillScene from '@/components/art/HillScene.vue';
+
 defineProps<{ title: string; subtitle?: string }>();
 </script>
 
 <template>
   <div class="relative overflow-hidden">
-    <div class="tea-rows absolute inset-x-0 top-0 h-40" aria-hidden="true" />
-    <div class="container-page relative flex justify-center py-14 sm:py-20">
-      <div class="card w-full max-w-md p-6 shadow-[0_20px_50px_-30px_rgba(20,42,29,0.5)] sm:p-9">
-        <h1 class="text-3xl">{{ title }}</h1>
+    <HillScene class="hidden lg:absolute lg:inset-y-0 lg:right-0 lg:block lg:h-full lg:w-1/2" />
+    <div class="container-page relative py-10 sm:py-14 lg:min-h-[720px]">
+      <div class="mx-auto w-full max-w-md lg:mx-0">
+        <h1 class="text-4xl sm:text-5xl">{{ title }}</h1>
         <p v-if="subtitle" class="mt-2 text-ink-muted">{{ subtitle }}</p>
         <div class="mt-7"><slot /></div>
       </div>

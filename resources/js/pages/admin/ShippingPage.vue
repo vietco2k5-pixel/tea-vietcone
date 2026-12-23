@@ -103,7 +103,7 @@ async function saveSettings() {
     </div>
     <fieldset>
       <legend class="label">Tỉnh/thành ({{ form.province_codes.length }} đã chọn)</legend>
-      <div class="grid max-h-72 gap-1 overflow-y-auto rounded-xl border border-paper-200 p-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="grid max-h-72 gap-1 overflow-y-auto rounded-[10px] border border-paper-200 p-3 sm:grid-cols-2 lg:grid-cols-3">
         <label v-for="p in provinces" :key="p.code" class="flex items-center gap-2 text-sm" :class="{ 'text-ink-muted': takenBy[p.code] }">
           <input v-model="form.province_codes" type="checkbox" :value="p.code" :disabled="!!takenBy[p.code]" />
           {{ p.name }}<span v-if="takenBy[p.code]" class="text-xs">({{ takenBy[p.code] }})</span>
@@ -117,7 +117,7 @@ async function saveSettings() {
     </div>
   </form>
 
-  <p v-if="uncovered.length && provinces.length" class="mt-4 rounded-xl bg-bronze-200/60 px-4 py-3 text-sm">
+  <p v-if="uncovered.length && provinces.length" class="mt-4 rounded-[10px] bg-sun-200/60 px-4 py-3 text-sm">
     {{ uncovered.length }} tỉnh/thành chưa có khu vực: {{ uncovered.map((p) => p.name).join(', ') }}.
   </p>
 

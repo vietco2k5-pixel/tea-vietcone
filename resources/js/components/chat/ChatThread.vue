@@ -52,16 +52,16 @@ function fromVoice(text: string) {
   <div class="flex min-h-0 flex-1 flex-col">
     <ol ref="list" class="flex-1 space-y-4 overflow-y-auto scroll-smooth px-4 py-4" aria-live="polite" data-test="chat-messages">
       <li class="flex">
-        <p class="max-w-[85%] rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-sm leading-relaxed text-ink">
+        <p class="max-w-[85%] rounded-2xl rounded-bl-md bg-leaf-100 px-4 py-2.5 text-sm leading-relaxed text-ink">
           Xin chào! Mình là trợ lý chè của Chè Việt. Bạn cho mình biết mua chè để làm gì, ngân sách khoảng bao nhiêu và thích vị đậm hay dịu nhé.
         </p>
       </li>
       <li v-for="m in advisor.messages" :key="m.id" :class="m.role === 'user' ? 'flex justify-end' : 'flex flex-col items-start gap-2'">
-        <p v-if="m.role === 'user'" class="max-w-[85%] rounded-2xl rounded-br-md bg-tea-700 px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line text-paper">{{ m.content }}</p>
+        <p v-if="m.role === 'user'" class="max-w-[85%] rounded-2xl rounded-br-md bg-tea-900 px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line text-paper">{{ m.content }}</p>
         <div
           v-else
           class="max-w-[85%] rounded-2xl rounded-bl-md px-4 py-2.5 text-sm leading-relaxed"
-          :class="m.error ? 'bg-white text-danger ring-1 ring-danger/30' : 'bg-white text-ink'"
+          :class="m.error ? 'bg-white text-danger ring-1 ring-danger/30' : 'bg-leaf-100 text-ink'"
           data-test="chat-reply"
         ><RichText :text="m.content" /></div>
         <template v-for="(c, ci) in m.cards ?? []" :key="ci">
@@ -95,14 +95,14 @@ function fromVoice(text: string) {
         </p>
       </li>
       <li v-if="advisor.sending" class="flex" aria-label="Trợ lý đang trả lời">
-        <span class="flex gap-1 rounded-2xl rounded-bl-md bg-white px-4 py-3">
+        <span class="flex gap-1 rounded-2xl rounded-bl-md bg-leaf-100 px-4 py-3">
           <span v-for="i in 3" :key="i" class="size-1.5 animate-bounce rounded-full bg-tea-700" :style="{ animationDelay: `${i * 120}ms` }" />
         </span>
       </li>
     </ol>
 
     <div v-if="advisor.messages.length === 0" class="flex flex-wrap gap-2 px-4 pb-3">
-      <button v-for="s in suggestions" :key="s" type="button" class="rounded-full border border-tea-300 bg-white px-3 py-1.5 text-xs text-tea-900 hover:bg-leaf-100" @click="send(s)">{{ s }}</button>
+      <button v-for="s in suggestions" :key="s" type="button" class="chip px-3 py-1.5 text-left text-xs whitespace-normal" @click="send(s)">{{ s }}</button>
     </div>
 
     <form class="flex items-end gap-2 border-t border-paper-200 p-3" @submit.prevent="send()">
@@ -114,12 +114,12 @@ function fromVoice(text: string) {
         data-test="chat-input"
         rows="1"
         maxlength="500"
-        class="field max-h-32 resize-none rounded-2xl"
+        class="field max-h-32 resize-none"
         placeholder="Nhập câu hỏi…"
         @keydown.enter.exact.prevent="send()"
       />
       <VoiceButton @result="fromVoice" />
-      <button type="submit" class="rounded-full bg-tea-900 p-3 text-paper hover:bg-tea-700 disabled:opacity-40" :disabled="!input.trim() || advisor.sending" aria-label="Gửi" data-test="chat-send">
+      <button type="submit" class="rounded-[10px] bg-tea-900 p-3 text-paper hover:bg-tea-700 disabled:opacity-40" :disabled="!input.trim() || advisor.sending" aria-label="Gửi" data-test="chat-send">
         <Icon name="send" />
       </button>
     </form>

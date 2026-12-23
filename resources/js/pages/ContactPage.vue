@@ -31,11 +31,11 @@ const channels = [
 <template>
   <div class="container-page grid gap-12 py-14 lg:grid-cols-[1fr_1.2fr]">
     <div>
-      <h1 class="text-4xl">Liên hệ</h1>
+      <h1 class="text-4xl sm:text-5xl">Liên hệ</h1>
       <p class="mt-3 max-w-md text-ink/80">Gọi hoặc nhắn Zalo để được tư vấn nhanh. Giờ làm việc 7:30 đến 21:00 hằng ngày.</p>
       <ul class="mt-8 space-y-5">
         <li v-for="c in channels" :key="c.label" class="flex gap-4">
-          <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-leaf-100 text-tea-700"><Icon :name="c.icon" :size="20" /></span>
+          <span class="flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-sun-500 text-tea-950"><Icon :name="c.icon" :size="20" /></span>
           <div>
             <p class="text-sm text-ink-muted">{{ c.label }}</p>
             <a v-if="c.href" :href="c.href" class="font-semibold text-tea-900 hover:underline" :target="c.href.startsWith('http') ? '_blank' : undefined" rel="noopener">{{ c.value }}</a>
@@ -46,7 +46,7 @@ const channels = [
     </div>
     <div class="card p-6 sm:p-8">
       <h2 class="text-2xl">Gửi tin nhắn</h2>
-      <p v-if="done" class="mt-6 rounded-xl bg-leaf-100 p-4 text-tea-900" role="status" data-test="contact-done">{{ done }}</p>
+      <p v-if="done" class="mt-6 rounded-[10px] bg-leaf-100 p-4 text-tea-900" role="status" data-test="contact-done">{{ done }}</p>
       <form v-else class="mt-6 grid gap-4 sm:grid-cols-2" novalidate @submit.prevent="onSubmit">
         <div class="sm:col-span-2"><TextField id="name" v-model="data.name" label="Họ và tên" autocomplete="name" :error="errors.name" required /></div>
         <TextField id="email" v-model="data.email" label="Email" type="email" autocomplete="email" :error="errors.email" required />

@@ -45,10 +45,10 @@ const policy = computed(() => POLICIES[route.params.slug as string]);
 <template>
   <NotFoundPage v-if="!policy" />
   <article v-else class="container-page max-w-3xl py-14">
-    <h1 class="text-4xl">{{ policy.title }}</h1>
+    <h1 class="text-4xl sm:text-5xl">{{ policy.title }}</h1>
     <section v-for="s in policy.sections" :key="s.h" class="mt-8">
-      <h2 class="text-xl">{{ s.h }}</h2>
-      <p class="mt-2 text-ink/80">{{ s.p }}</p>
+      <h2 class="text-2xl text-tea-900">{{ s.h }}</h2>
+      <p class="mt-2 text-lg leading-relaxed text-ink/85">{{ s.p }}</p>
     </section>
   </article>
 </template>

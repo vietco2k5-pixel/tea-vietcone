@@ -77,7 +77,7 @@ async function confirm(note: string) {
       <template #cell-sku="{ row }"><span class="font-mono text-xs">{{ row.sku }}</span></template>
       <template #cell-product="{ row }">{{ row.product.name }} <span class="text-ink-muted">({{ row.label }})</span></template>
       <template #cell-available="{ row }">
-        <span :class="row.available <= row.low_stock_threshold ? 'font-semibold text-bronze-600' : ''">{{ row.available }}</span>
+        <span :class="row.available <= row.low_stock_threshold ? 'font-semibold text-sun-600' : ''">{{ row.available }}</span>
       </template>
       <template #cell-actions="{ row }">
         <div class="flex justify-end gap-1 whitespace-nowrap">

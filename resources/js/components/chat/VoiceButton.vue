@@ -45,8 +45,8 @@ onBeforeUnmount(() => rec?.stop());
   <button
     v-if="Rec"
     type="button"
-    class="rounded-full p-3 transition"
-    :class="listening ? 'animate-pulse bg-bronze-500 text-white' : 'bg-white text-tea-900 ring-1 ring-tea-300 hover:bg-leaf-100'"
+    class="rounded-[10px] p-3 transition"
+    :class="listening ? 'animate-pulse bg-son-600 text-white' : 'bg-white text-tea-900 ring-1 ring-tea-300 hover:bg-leaf-100'"
     :aria-label="listening ? 'Dừng nghe' : 'Nói câu hỏi'"
     :aria-pressed="listening"
     data-test="voice-button"

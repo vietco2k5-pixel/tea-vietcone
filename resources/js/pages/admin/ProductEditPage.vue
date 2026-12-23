@@ -106,6 +106,26 @@ async function upload(e: Event) {
     (e.target as HTMLInputElement).value = '';
   }
 }
+/* Ảnh có sẵn trong repo (public/images/products) */
+interface LibraryImage { path: string; name: string; url: string; used: number }
+const library = ref<LibraryImage[] | null>(null);
+const libraryOpen = ref(false);
+const libraryQuery = ref('');
+const libraryRows = computed(() => (library.value ?? []).filter((i) => i.name.toLowerCase().includes(libraryQuery.value.trim().toLowerCase())).sort((a, b) => Math.min(a.used, 1) - Math.min(b.used, 1)));
+async function toggleLibrary() {
+  libraryOpen.value = !libraryOpen.value;
+  if (libraryOpen.value) library.value = (await api.get<{ data: LibraryImage[] }>('/admin/product-image-library')).data;
+}
+async function addFromLibrary(img: LibraryImage) {
+  try {
+    await api.post(`/admin/products/${id.value}/images`, { library: img.path, alt: data.name });
+    img.used++;
+    ui.toast('Đã thêm ảnh.');
+    load();
+  } catch (err) {
+    ui.toast(err instanceof ApiError ? err.message : 'Không thêm được ảnh.', 'error');
+  }
+}
 async function makePrimary(imageId: number) {
   await api.post(`/admin/images/${imageId}/primary`);
   load();
@@ -184,7 +204,7 @@ async function removeImage(imageId: number) {
         <h2 id="variants-title" class="text-2xl">Biến thể</h2>
         <button class="btn-secondary" data-test="variant-new" @click="editVariant()"><Icon name="plus" :size="18" />Thêm biến thể</button>
       </div>
-      <p v-if="!product.variants?.length" class="mt-2 text-sm text-bronze-600">Sản phẩm cần ít nhất một biến thể đang bán để hiện trên cửa hàng.</p>
+      <p v-if="!product.variants?.length" class="mt-2 text-sm text-sun-600">Sản phẩm cần ít nhất một biến thể đang bán để hiện trên cửa hàng.</p>
       <form v-if="editingVariant !== null" class="card mt-4 grid gap-3 p-5 ring-1 ring-paper-200 sm:grid-cols-3" novalidate @submit.prevent="saveVariant">
         <TextField id="sku" v-model="variantForm.data.sku" label="SKU" :error="variantForm.errors.value.sku" required />
         <div>
@@ -240,19 +260,34 @@ async function removeImage(imageId: number) {
       <h2 id="images-title" class="text-2xl">Ảnh sản phẩm</h2>
       <div class="mt-4 flex flex-wrap gap-4">
         <figure v-for="img in product.images" :key="img.id" class="w-36">
-          <img :src="img.url" :alt="img.alt ?? ''" class="aspect-square w-full rounded-xl object-cover ring-1 ring-paper-200" :class="{ 'ring-2 ring-tea-700': img.is_primary }" />
+          <img :src="img.url" :alt="img.alt ?? ''" class="aspect-square w-full rounded-[10px] object-cover ring-1 ring-paper-200" :class="{ 'ring-2 ring-tea-700': img.is_primary }" />
           <figcaption class="mt-1 flex justify-between text-xs">
             <span v-if="img.is_primary" class="font-semibold text-tea-700">Ảnh chính</span>
             <button v-else class="text-tea-700 hover:underline" @click="makePrimary(img.id)">Đặt làm ảnh chính</button>
             <button class="text-danger hover:underline" @click="removeImage(img.id)">Xóa</button>
           </figcaption>
         </figure>
-        <label class="flex aspect-square w-36 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-paper-200 text-sm text-ink-muted hover:border-tea-500">
+        <label class="flex aspect-square w-36 cursor-pointer flex-col items-center justify-center gap-1 rounded-[10px] border-2 border-dashed border-paper-200 text-sm text-ink-muted hover:border-tea-500">
           <Icon name="plus" :size="22" />{{ uploading ? 'Đang tải…' : 'Thêm ảnh' }}
           <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" :disabled="uploading" @change="upload" />
         </label>
       </div>
       <p class="mt-2 text-xs text-ink-muted">JPG, PNG hoặc WEBP, tối đa 2 MB.</p>
+      <button type="button" class="btn-secondary mt-4" :aria-expanded="libraryOpen" data-test="library-toggle" @click="toggleLibrary">{{ libraryOpen ? 'Đóng danh sách ảnh' : 'Chọn ảnh trong repo' }}</button>
+      <div v-if="libraryOpen" class="card mt-4 p-5 ring-1 ring-paper-200" data-test="library">
+        <p class="text-sm text-ink-muted">Ảnh trong thư mục public/images/products. Thêm ảnh mới vào đó, đẩy lên GitHub và deploy thì ảnh hiện ở đây.</p>
+        <input v-model="libraryQuery" type="search" class="field mt-3 max-w-xs" placeholder="Tìm theo tên file" aria-label="Tìm ảnh theo tên file" />
+        <p v-if="library && !libraryRows.length" class="mt-4 text-sm">Không có ảnh nào khớp.</p>
+        <ul class="mt-4 grid max-h-[26rem] grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-3 overflow-y-auto p-1">
+          <li v-for="img in libraryRows" :key="img.path">
+            <button type="button" class="block w-full text-left text-xs" data-test="library-image" @click="addFromLibrary(img)">
+              <img :src="img.url" alt="" loading="lazy" class="aspect-square w-full rounded-[10px] object-cover ring-1 ring-paper-200 hover:ring-2 hover:ring-tea-700" />
+              <span class="mt-1 block truncate font-medium">{{ img.name }}</span>
+              <span class="text-ink-muted">{{ img.used ? `${img.used} sản phẩm đang dùng` : 'Chưa dùng' }}</span>
+            </button>
+          </li>
+        </ul>
+      </div>
     </section>
   </template>
 </template>

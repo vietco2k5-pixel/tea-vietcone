@@ -34,7 +34,7 @@ class ProductController
     public function show(Request $request, string $slug): ProductDetailResource
     {
         $product = $this->query->base()->where('products.slug', $slug)
-            ->with(['images', 'activeVariants.stock'])->firstOrFail();
+            ->with('images')->firstOrFail();
         if ($user = $request->user('sanctum')) {
             ProductView::record($user, $product->id);
         }

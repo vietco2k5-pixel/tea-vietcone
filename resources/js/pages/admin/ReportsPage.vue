@@ -61,17 +61,17 @@ onMounted(load);
     <div><label for="r-to" class="label">Đến ngày</label><input id="r-to" v-model="range.to" type="date" class="field" required /></div>
     <button type="submit" class="btn-primary" :disabled="loading" data-test="report-apply">Xem thống kê</button>
     <div class="flex gap-1">
-      <button v-for="d in [7, 30, 90, 365]" :key="d" type="button" class="rounded-full px-3 py-1.5 text-sm ring-1 ring-paper-200 hover:bg-white" @click="preset(d)">{{ d }} ngày</button>
+      <button v-for="d in [7, 30, 90, 365]" :key="d" type="button" class="rounded-lg px-3 py-1.5 text-sm ring-1 ring-paper-200 hover:bg-white" @click="preset(d)">{{ d }} ngày</button>
     </div>
   </form>
   <p v-if="error" class="field-error mt-3" role="alert">{{ error }}</p>
 
   <template v-if="report">
     <dl class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="card p-5 ring-1 ring-paper-200"><dt class="text-sm text-ink-muted">Doanh thu</dt><dd class="mt-2 font-display text-3xl tabular-nums text-tea-900" data-test="report-revenue">{{ money(report.total_revenue) }}</dd></div>
-      <div class="card p-5 ring-1 ring-paper-200"><dt class="text-sm text-ink-muted">Đơn hoàn thành</dt><dd class="mt-2 font-display text-3xl tabular-nums">{{ report.completed_orders }}</dd></div>
-      <div class="card p-5 ring-1 ring-paper-200"><dt class="text-sm text-ink-muted">Tỷ lệ hủy</dt><dd class="mt-2 font-display text-3xl tabular-nums">{{ pct(report.cancel_rate.rate) }}</dd><dd class="mt-1 text-sm text-ink-muted">{{ report.cancel_rate.cancelled }}/{{ report.cancel_rate.orders }} đơn đặt trong kỳ</dd></div>
-      <div class="card p-5 ring-1 ring-paper-200"><dt class="text-sm text-ink-muted">Hội thoại trợ lý</dt><dd class="mt-2 font-display text-3xl tabular-nums">{{ report.advisor.sessions }}</dd><dd class="mt-1 text-sm text-ink-muted">{{ report.advisor.messages }} câu trả lời</dd></div>
+      <div class="card p-5 ring-1 ring-paper-200"><dt class="text-sm text-ink-muted">Doanh thu</dt><dd class="mt-2 font-semibold text-3xl tabular-nums text-tea-900" data-test="report-revenue">{{ money(report.total_revenue) }}</dd></div>
+      <div class="card p-5 ring-1 ring-paper-200"><dt class="text-sm text-ink-muted">Đơn hoàn thành</dt><dd class="mt-2 font-semibold text-3xl tabular-nums">{{ report.completed_orders }}</dd></div>
+      <div class="card p-5 ring-1 ring-paper-200"><dt class="text-sm text-ink-muted">Tỷ lệ hủy</dt><dd class="mt-2 font-semibold text-3xl tabular-nums">{{ pct(report.cancel_rate.rate) }}</dd><dd class="mt-1 text-sm text-ink-muted">{{ report.cancel_rate.cancelled }}/{{ report.cancel_rate.orders }} đơn đặt trong kỳ</dd></div>
+      <div class="card p-5 ring-1 ring-paper-200"><dt class="text-sm text-ink-muted">Hội thoại trợ lý</dt><dd class="mt-2 font-semibold text-3xl tabular-nums">{{ report.advisor.sessions }}</dd><dd class="mt-1 text-sm text-ink-muted">{{ report.advisor.messages }} câu trả lời</dd></div>
     </dl>
 
     <section class="card mt-6 p-5 ring-1 ring-paper-200">

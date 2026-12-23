@@ -3,6 +3,9 @@
 namespace App\Domain\Catalog;
 
 use App\Domain\Audit\Audit;
+use App\Domain\Catalog\Enums\ProductStatus;
+use App\Domain\Order\OrderItem;
+use App\Support\StaticImage;
 use App\Support\VietnameseText;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -68,6 +71,39 @@ class ProductAdminService
         return $product;
     }
 
+    /**
+     * Gỡ nhiều sản phẩm khỏi cửa hàng: chưa có đơn thì xóa hẳn, đã có đơn thì chuyển "Ngừng bán" để giữ lịch sử đơn và thống kê.
+     *
+     * @param  list<int>  $ids
+     * @return array{deleted: int, deactivated: int}
+     */
+    public function removeProducts(array $ids): array
+    {
+        $result = ['deleted' => 0, 'deactivated' => 0];
+        $files = [];
+        DB::transaction(function () use ($ids, &$result, &$files) {
+            foreach (Product::with(['images', 'variants'])->whereKey($ids)->lockForUpdate()->get() as $product) {
+                if (OrderItem::whereIn('variant_id', $product->variants->modelKeys())->exists()) {
+                    if ($product->status !== ProductStatus::Inactive) {
+                        $this->updateProduct($product, ['status' => ProductStatus::Inactive->value]);
+                    }
+                    $result['deactivated']++;
+
+                    continue;
+                }
+                array_push($files, ...$product->images->where('disk', '!=', 'static')->all());
+                Audit::record('product.deleted', $product, ['name' => $product->name, 'skus' => $product->variants->pluck('sku')->all()]);
+                $product->delete();
+                $result['deleted']++;
+            }
+        });
+        foreach ($files as $image) {
+            Storage::disk($image->disk)->delete($image->path);
+        }
+
+        return $result;
+    }
+
     public function createVariant(Product $product, array $data): ProductVariant
     {
         $variant = $product->variants()->create($data);
@@ -84,17 +120,35 @@ class ProductAdminService
         return $variant;
     }
 
+    /** Gắn ảnh có sẵn trong repo (public/images/products) cho sản phẩm. */
+    public function addLibraryImage(Product $product, string $path, ?string $alt = null): ProductImage
+    {
+        if (! in_array($path, StaticImage::productLibrary(), true)) {
+            throw ValidationException::withMessages(['library' => 'Không tìm thấy ảnh này trong public/images/products.']);
+        }
+        if ($product->images()->where(['disk' => 'static', 'path' => $path])->exists()) {
+            throw ValidationException::withMessages(['library' => 'Sản phẩm đã có ảnh này.']);
+        }
+
+        return $this->attachImage($product, 'static', $path, $alt);
+    }
+
     public function addImage(Product $product, UploadedFile $file, ?string $alt = null): ProductImage
     {
         $disk = config('filesystems.product_images', 'public');
         $localDisk = in_array(config("filesystems.disks.{$disk}.driver"), ['local', null], true);
         if ($localDisk && ! config('filesystems.allow_local_product_images')) {
             throw ValidationException::withMessages([
-                'image' => 'Chưa cấu hình kho lưu ảnh lâu dài (PRODUCT_IMAGE_DISK=s3). Ảnh lưu trên máy chủ tạm sẽ mất khi máy chủ khởi động lại.',
+                'image' => 'Chưa cấu hình kho lưu ảnh lâu dài (PRODUCT_IMAGE_DISK=s3). Bạn có thể chép ảnh vào public/images/products trong repo, deploy rồi bấm "Chọn ảnh trong repo".',
             ]);
         }
         $path = $file->store('products', $disk);
 
+        return $this->attachImage($product, $disk, $path, $alt);
+    }
+
+    private function attachImage(Product $product, string $disk, string $path, ?string $alt): ProductImage
+    {
         return DB::transaction(function () use ($product, $disk, $path, $alt) {
             $isFirst = ! $product->images()->exists();
             $image = $product->images()->create([

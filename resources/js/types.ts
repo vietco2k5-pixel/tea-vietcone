@@ -26,6 +26,18 @@ export interface ProductCard {
   purposes: string[];
   is_featured: boolean;
   in_stock: boolean;
+  short_description?: string | null;
+  options?: CardOption[];
+}
+
+/** Quy cách rút gọn đi kèm thẻ sản phẩm, đủ để thêm vào giỏ ngay từ danh sách. */
+export interface CardOption {
+  id: number;
+  label: string;
+  weight_g: number;
+  price: number;
+  compare_at_price: number | null;
+  in_stock: boolean;
 }
 
 export interface Variant {
@@ -42,7 +54,6 @@ export interface Variant {
 }
 
 export interface ProductDetail extends ProductCard {
-  short_description: string | null;
   description: string | null;
   origin: string;
   brewing_guide: string | null;
