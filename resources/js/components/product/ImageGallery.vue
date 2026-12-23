@@ -16,7 +16,7 @@ watch(() => props.images, () => (current.value = 0));
         v-for="(img, i) in images"
         :key="img.url"
         type="button"
-        class="size-20 overflow-hidden rounded-[10px] border-2 transition-colors"
+        class="aspect-square w-20 min-w-0 overflow-hidden rounded-[10px] border-2 transition-colors"
         :class="i === current ? 'border-tea-900' : 'border-transparent opacity-70 hover:opacity-100'"
         :aria-label="`Xem ảnh ${i + 1}`"
         :aria-current="i === current"

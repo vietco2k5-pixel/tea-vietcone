@@ -44,7 +44,7 @@ onMounted(load);
     </div>
   </div>
 
-  <div class="mt-6 grid gap-6 xl:grid-cols-[1fr_1fr]">
+  <div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
     <div>
       <p v-if="loading" class="text-sm text-ink-muted">Đang tải…</p>
       <p v-else-if="!rows.length" class="text-sm text-ink-muted">Chưa có hội thoại nào.</p>

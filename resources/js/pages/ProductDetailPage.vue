@@ -65,7 +65,7 @@ async function onAdd(e: { variantId: number; quantity: number }) {
         <span class="mx-2">/</span><span class="text-ink">{{ product.name }}</span>
       </nav>
 
-      <div class="mt-5 grid gap-8 lg:grid-cols-2 lg:gap-14">
+      <div class="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14">
         <div class="lg:sticky lg:top-24 lg:self-start"><ImageGallery :images="product.images" :name="product.name" /></div>
         <div class="lg:py-3">
           <h1 class="text-4xl text-tea-900 sm:text-5xl" data-test="product-name">{{ product.name }}</h1>
