@@ -1,9 +1,10 @@
-# Video đầu trang chủ
+# Đầu trang chủ
 
-Đặt ba file sau vào thư mục này rồi build lại, trang chủ tự dùng. Thiếu file nào trong ba file thì trang giữ cảnh đồi chè vẽ sẵn.
+- `may-tinh.mp4`: video cho máy có chuột, 1600×900, nên dưới 4 MB
+- `may-tinh.jpg`: khung hình đầu của video, hiện trong lúc chờ video
+- `dien-thoai.jpg`: ảnh cho điện thoại và máy tính bảng (không tải video)
 
-- `may-tinh.mp4`: 1920×1080, dưới 3 MB
-- `dien-thoai.mp4`: 960×720, dưới 1,5 MB
-- `anh-bia.jpg`: khung hình đầu tiên của video
+Thiếu một trong ba file thì trang giữ cảnh đồi chè vẽ sẵn. Đổi ảnh hoặc video: ghi đè cùng tên rồi build lại.
+Tạo cả ba từ một video gốc: `tools/make_hero_video.sh video-goc.mp4 [giây bắt đầu vòng lặp] [giây lấy ảnh điện thoại]`
 
-Tạo cả ba từ một video gốc: `tools/make_hero_video.sh video-goc.mov [giây bắt đầu] [số giây]`
+Video hiện tại do chủ cửa hàng cung cấp (23/12/2026), vòng lặp bắt đầu ở giây 9,2333, ảnh điện thoại ở giây 10,6.
