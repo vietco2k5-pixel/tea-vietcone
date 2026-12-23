@@ -67,6 +67,8 @@ jobs:
           for i in $(seq 1 60); do curl -fs localhost:8080/api/v1/health && break; sleep 2; done
           curl -fs localhost:8080/api/v1/health | grep '"status":"ok"'
           curl -fs localhost:8080/san-pham | grep 'id="app"'
+          curl -fs localhost:8080/robots.txt | grep 'sitemap.xml'
+          curl -fs localhost:8080/sitemap.xml | grep '<urlset'
           curl -fsI localhost:8080/images/products/TC001-01.jpg | grep -i 'max-age=3600'
           curl -fsI 'localhost:8080/images/products/TC001-01.jpg?v=1' | grep -i 'immutable'
       - if: failure()

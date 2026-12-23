@@ -4,6 +4,7 @@ use App\Http\Api\V1\Delivery\ViettelPostWebhookController;
 use App\Http\Api\V1\Payment\SepayWebhookController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CronController;
+use App\Http\Controllers\SeoController;
 use Illuminate\Support\Facades\Route;
 
 // Webhook server–server (ngoài CSRF): SePay báo tiền về (xác thực API Key), Viettel Post báo trạng thái vận đơn.
@@ -17,8 +18,11 @@ Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->m
 
 /*
 | SPA Vue: mọi đường dẫn không thuộc API, tài nguyên tĩnh hay webhook đều trả
-| về cùng một trang để Vue Router xử lý (kể cả khi người dùng F5 ở trang sâu).
+| về cùng một trang để Vue Router xử lý (kể cả khi người dùng F5 ở trang sâu),
+| kèm thẻ SEO riêng theo địa chỉ.
 */
-Route::get('/{any?}', fn () => view('app'))
+Route::get('sitemap.xml', [SeoController::class, 'sitemap']);
+Route::get('robots.txt', [SeoController::class, 'robots']);
+Route::get('/{any?}', [SeoController::class, 'page'])
     ->where('any', '^(?!api/|build/|images/|storage/|cron/|payments/|webhooks/|sanctum/|up$).*$')
     ->name('spa');
