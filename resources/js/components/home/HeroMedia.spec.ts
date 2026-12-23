@@ -2,7 +2,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import HeroMedia from './HeroMedia.vue';
 
-const files = { desktop: '/d.mp4', mobile: '/m.mp4', poster: '/p.jpg' };
+const files = { video: '/v.mp4', poster: '/p.jpg', photo: '/a.jpg' };
 const play = vi.fn(() => Promise.resolve());
 const pause = vi.fn();
 let see: (on: boolean) => void;
@@ -33,7 +33,7 @@ test('máy có chuột: trỏ vào thì chạy, rời đi hoặc cuộn qua thì
   device('hover: hover');
   const w = await hero();
   const v = w.get('[data-test="hero-video"]');
-  expect(v.attributes('src')).toBe('/d.mp4');
+  expect(v.attributes('src')).toBe('/v.mp4');
   await v.trigger('canplay');
   expect(play).not.toHaveBeenCalled();
   await w.trigger('pointerenter');
@@ -46,22 +46,9 @@ test('máy có chuột: trỏ vào thì chạy, rời đi hoặc cuộn qua thì
   expect(pause).toHaveBeenCalledTimes(2);
 });
 
-test('điện thoại: tự chạy bản nhỏ, có nút dừng', async () => {
-  device();
-  const w = await hero();
-  const v = w.get('[data-test="hero-video"]');
-  expect(v.attributes('src')).toBe('/m.mp4');
-  expect(v.attributes()).toHaveProperty('loop');
-  await v.trigger('canplay');
-  expect(play).toHaveBeenCalled();
-  pause.mockClear();
-  await w.get('[data-test="hero-toggle"]').trigger('click');
-  expect(pause).toHaveBeenCalledTimes(1);
-});
-
-test('giảm chuyển động: chỉ có ảnh bìa, không tải video', async () => {
-  device('prefers-reduced-motion');
+test.each([['điện thoại', []], ['máy tính bật giảm chuyển động', ['hover: hover', 'prefers-reduced-motion']]])('%s: chỉ có ảnh, không tải video', async (_, media) => {
+  device(...media);
   const w = await hero();
   expect(w.find('video').exists()).toBe(false);
-  expect(w.get('img').attributes('src')).toBe('/p.jpg');
+  expect(w.get('img').attributes('src')).toBe('/a.jpg');
 });
