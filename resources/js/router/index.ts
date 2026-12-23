@@ -93,4 +93,10 @@ router.beforeEach((to) => {
 router.afterEach((to) => {
   const t = to.meta.title as string | undefined;
   if (t) document.title = t.includes('Chè Việt') ? t : `${t} | Chè Việt Tân Cương`;
+  // Máy chủ ghi canonical cho trang mở đầu; chuyển trang trong SPA phải cập nhật, nếu không nút Chia sẻ của điện thoại gửi nhầm địa chỉ cũ.
+  const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (canonical) {
+    const category = to.path === '/san-pham' && typeof to.query.category === 'string' ? `?category=${encodeURIComponent(to.query.category)}` : '';
+    canonical.href = new URL(to.path + category, canonical.href).href;
+  }
 });
