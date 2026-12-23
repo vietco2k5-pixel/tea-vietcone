@@ -28,7 +28,8 @@ class SeoController extends Controller
             $urls[] = ['loc' => PageSeo::siteUrl('san-pham/'.$p->slug), 'lastmod' => $p->updated_at?->toAtomString(), 'image' => $p->primaryImage?->url()];
         }
 
-        return response()->view('sitemap', ['urls' => $urls])
+        // Dòng khai báo XML đặt ở đây, không ở Blade: máy chủ bật short_open_tag sẽ hiểu nhầm "<?xml" là mã PHP.
+        return response('<?xml version="1.0" encoding="UTF-8"?>'."\n".view('sitemap', ['urls' => $urls])->render())
             ->header('Content-Type', 'application/xml; charset=utf-8')->header('Cache-Control', 'public, max-age=3600');
     }
 
