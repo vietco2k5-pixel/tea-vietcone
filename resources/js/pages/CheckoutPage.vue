@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
-import { api, ApiError, ValidationError } from '@/api/client';
+import { useRoute, useRouter } from 'vue-router';
+import { api, ApiError, errorMessage, ValidationError } from '@/api/client';
 import { money } from '@/format';
 import type { Order, PaymentMethod, ShippingQuote } from '@/types';
 import { useCartStore } from '@/stores/cart';
 import { useAuthStore } from '@/stores/auth';
 import AddressPicker from '@/components/order/AddressPicker.vue';
+import QuantityInput from '@/components/ui/QuantityInput.vue';
 import Icon from '@/components/ui/Icon.vue';
 
 /** Đặt hàng (UC-06): địa chỉ → phí theo khu vực → phương thức → đặt, có khóa chống đặt trùng. */
 interface Preview {
-  lines: { variant_id: number; product_name: string; label: string; price: number; quantity: number; line_total: number }[];
+  lines: { variant_id: number; product_name: string; label: string; price: number; quantity: number; available: number; line_total: number }[];
   subtotal: number;
   shipping: ShippingQuote | null;
   total: number;
@@ -24,6 +25,7 @@ const METHODS: Record<PaymentMethod, { title: string; text: string }> = {
 };
 
 const router = useRouter();
+const route = useRoute();
 const cart = useCartStore();
 const auth = useAuthStore();
 const addressId = ref<number | null>(null);
@@ -37,28 +39,43 @@ const error = ref('');
 const priceNotice = ref('');
 const idempotencyKey = crypto.randomUUID();
 
+/** Mua ngay (/thanh-toan?mua=<biến thể>&sl=<số lượng>): đặt đúng món đó, không đụng tới giỏ. Máy chủ kiểm tra lại tất cả. */
+const buyNow = computed(() => {
+  const { mua, sl } = route.query;
+  if (typeof mua !== 'string' || !/^[1-9]\d{0,9}$/.test(mua)) return null;
+  return { variant_id: Number(mua), quantity: typeof sl === 'string' && /^[1-9]\d{0,3}$/.test(sl) ? Number(sl) : 1 };
+});
+const setBuyQuantity = (n: number) => n > 0 && router.replace({ query: { ...route.query, sl: String(n) } });
 const variantIds = computed(() => cart.lines.filter((l) => l.purchasable).map((l) => l.variant_id));
+const selection = computed(() => (buyNow.value ? { items: [buyNow.value] } : { variant_ids: variantIds.value }));
+const isEmpty = computed(() => !buyNow.value && !variantIds.value.length);
 
+let latest = 0;
 async function loadPreview() {
-  if (!variantIds.value.length) return;
+  if (isEmpty.value) return;
+  const mine = ++latest; // đổi địa chỉ hoặc số lượng liên tiếp: chỉ lấy kết quả của lần cuối
   loading.value = true;
   previewError.value = '';
   try {
-    preview.value = (await api.post<{ data: Preview }>('/checkout/preview', { variant_ids: variantIds.value, address_id: addressId.value ?? undefined })).data;
+    const { data } = await api.post<{ data: Preview }>('/checkout/preview', { ...selection.value, address_id: addressId.value ?? undefined });
+    if (mine !== latest) return;
+    preview.value = data;
     if (!preview.value.payment_methods.includes(method.value)) method.value = preview.value.payment_methods[0];
   } catch (e) {
+    if (mine !== latest) return;
     preview.value = null;
-    previewError.value = (e as Error).message;
+    previewError.value = errorMessage(e);
   } finally {
-    loading.value = false;
+    if (mine === latest) loading.value = false;
   }
 }
 
 onMounted(async () => {
+  if (buyNow.value) return loadPreview();
   await cart.load();
-  if (!variantIds.value.length) router.replace('/gio-hang');
+  if (isEmpty.value) router.replace('/gio-hang');
 });
-watch([addressId, () => variantIds.value.join(',')], loadPreview); // SHP-08: đổi địa chỉ thì tính lại phí
+watch([addressId, () => JSON.stringify(selection.value)], loadPreview); // SHP-08: đổi địa chỉ thì tính lại phí
 
 async function place() {
   if (!preview.value || !addressId.value) return;
@@ -67,7 +84,7 @@ async function place() {
   priceNotice.value = '';
   try {
     const res = await api.postWithHeaders<{ data: Order }>('/orders', {
-      address_id: addressId.value, payment_method: method.value, variant_ids: variantIds.value, note: note.value || undefined, expected_total: preview.value.total,
+      address_id: addressId.value, payment_method: method.value, ...selection.value, note: note.value || undefined, expected_total: preview.value.total,
     }, { 'Idempotency-Key': idempotencyKey });
     await cart.load();
     const o = res.data;
@@ -77,8 +94,9 @@ async function place() {
       priceNotice.value = `${e.message} Tổng mới: ${money((e.body as { total: number }).total)}.`;
       await loadPreview();
     } else if (e instanceof ValidationError) {
-      error.value = Object.values(e.errors)[0]?.[0] ?? e.message;
-      await cart.load();
+      error.value = errorMessage(e);
+      if (buyNow.value) await loadPreview();
+      else await cart.load();
     } else error.value = (e as Error).message;
   } finally {
     placing.value = false;
@@ -98,7 +116,7 @@ async function place() {
         <section aria-labelledby="h-address">
           <h2 id="h-address" class="text-2xl">Giao đến</h2>
           <div class="mt-4"><AddressPicker v-model="addressId" /></div>
-          <p v-if="previewError" class="field-error mt-3" role="alert">{{ previewError }}</p>
+          <p v-if="previewError && !buyNow" class="field-error mt-3" role="alert">{{ previewError }}</p>
         </section>
 
         <section v-if="preview" aria-labelledby="h-method">
@@ -128,8 +146,13 @@ async function place() {
             <span class="whitespace-nowrap tabular-nums">{{ money(l.line_total) }}</span>
           </li>
         </ul>
+        <div v-if="buyNow" class="mt-4 flex items-center justify-between gap-3 text-sm">
+          <span>Số lượng</span>
+          <QuantityInput :model-value="buyNow.quantity" label="Số lượng" :max="Math.min(preview?.lines[0]?.available ?? 99, 99)" :invalid="!!previewError" @update:model-value="setBuyQuantity" />
+        </div>
+        <p v-if="buyNow && previewError" class="field-error mt-2" role="alert" data-test="buy-error">{{ previewError }}</p>
         <dl class="mt-4 space-y-2 border-t border-paper-200 pt-4 text-sm" :aria-busy="loading">
-          <div class="flex justify-between"><dt>Tiền hàng</dt><dd class="tabular-nums">{{ money(preview?.subtotal ?? cart.subtotal) }}</dd></div>
+          <div class="flex justify-between"><dt>Tiền hàng</dt><dd class="tabular-nums">{{ money(preview?.subtotal ?? (buyNow ? 0 : cart.subtotal)) }}</dd></div>
           <div class="flex justify-between">
             <dt>Phí vận chuyển<span v-if="preview?.shipping" class="block text-xs text-ink-muted">{{ preview.shipping.zone_name }}</span></dt>
             <dd class="tabular-nums" data-test="shipping-fee">
@@ -138,7 +161,7 @@ async function place() {
               <template v-else>{{ money(preview.shipping.fee) }}</template>
             </dd>
           </div>
-          <div class="flex justify-between border-t border-paper-200 pt-2 text-base font-semibold"><dt>Tổng thanh toán</dt><dd class="tabular-nums" data-test="checkout-total">{{ money(preview?.total ?? cart.subtotal) }}</dd></div>
+          <div class="flex justify-between border-t border-paper-200 pt-2 text-base font-semibold"><dt>Tổng thanh toán</dt><dd class="tabular-nums" data-test="checkout-total">{{ money(preview?.total ?? (buyNow ? 0 : cart.subtotal)) }}</dd></div>
         </dl>
         <p v-if="preview?.shipping?.free_shipping_remaining" class="mt-3 flex gap-2 rounded-lg bg-white p-3 text-sm">
           <Icon name="truck" :size="18" class="shrink-0 text-tea-700" />Mua thêm {{ money(preview.shipping.free_shipping_remaining) }} để được miễn phí giao hàng.

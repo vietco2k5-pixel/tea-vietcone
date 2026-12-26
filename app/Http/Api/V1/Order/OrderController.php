@@ -8,6 +8,7 @@ use App\Domain\Order\Enums\PaymentMethod;
 use App\Domain\Order\Order;
 use App\Domain\Order\PlaceOrder;
 use App\Domain\Payment\ExpireOverduePayments;
+use App\Http\Api\V1\Checkout\CheckoutController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -46,11 +47,12 @@ class OrderController
         $d = $request->validate([
             'address_id' => ['required', 'integer'],
             'payment_method' => ['required', Rule::in(PaymentMethod::selectableValues())],
-            'variant_ids' => ['required', 'array', 'min:1', 'max:50'],
+            ...CheckoutController::buyNowRules(),
+            'variant_ids' => ['required_without:items', 'array', 'min:1', 'max:50'],
             'variant_ids.*' => ['integer'],
             'note' => ['nullable', 'string', 'max:500'],
             'expected_total' => ['required', 'integer', 'min:0'],
-        ], attributes: ['payment_method' => 'phương thức thanh toán', 'address_id' => 'địa chỉ giao hàng']);
+        ], attributes: ['payment_method' => 'phương thức thanh toán', 'address_id' => 'địa chỉ giao hàng', 'items.*.quantity' => 'số lượng']);
 
         $order = $place->handle($request->user(), $d, $key);
 

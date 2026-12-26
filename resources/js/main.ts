@@ -3,6 +3,7 @@ import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import App from './App.vue';
 import { router } from './router';
+import { takeAfterLogin } from './afterLogin';
 import { onApiError } from './api/client';
 import { useAuthStore } from './stores/auth';
 import { useCartStore } from './stores/cart';
@@ -20,6 +21,8 @@ onApiError((e) => {
 });
 
 auth.fetchMe().finally(() => {
+  const back = auth.user && location.pathname === '/' ? takeAfterLogin() : null;
+  if (back) history.replaceState(null, '', back);
   app.use(router).mount('#app');
   useCartStore().load().catch(() => undefined);
 });

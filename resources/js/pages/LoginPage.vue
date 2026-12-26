@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api, ApiError } from '@/api/client';
 import { useAuthStore } from '@/stores/auth';
+import { safePath } from '@/afterLogin';
 import { useForm } from '@/composables/useForm';
 import AuthCard from '@/components/form/AuthCard.vue';
 import TextField from '@/components/form/TextField.vue';
@@ -27,10 +28,7 @@ const googleMessages: Record<string, string> = {
 };
 const googleMessage = typeof route.query.google === 'string' ? googleMessages[route.query.google] : undefined;
 
-const safeRedirect = () => {
-  const r = route.query.redirect;
-  return typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') ? r : '/';
-};
+const safeRedirect = () => safePath(route.query.redirect) ?? '/';
 
 /** Đăng nhập bị chặn vì chưa bấm liên kết kích hoạt trong email → cho gửi lại email kích hoạt. */
 const unverified = ref(false);

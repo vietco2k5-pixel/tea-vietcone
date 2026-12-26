@@ -7,7 +7,7 @@ import Icon from '@/components/ui/Icon.vue';
 
 /** Chọn khối lượng + bao bì; giá, tồn kho và nút thêm giỏ đổi theo biến thể (FR-04). */
 const props = defineProps<{ variants: Variant[]; name?: string; image?: string }>();
-const emit = defineEmits<{ add: [payload: { variantId: number; quantity: number }] }>();
+const emit = defineEmits<{ add: [payload: { variantId: number; quantity: number }]; buy: [payload: { variantId: number; quantity: number }] }>();
 
 const weights = computed(() => [...new Set(props.variants.map((v) => v.weight_g))].sort((a, b) => a - b));
 const firstInStock = () => props.variants.find((v) => v.in_stock) ?? props.variants[0];
@@ -51,6 +51,9 @@ const canAdd = computed(() => !!selected.value?.in_stock && quantity.value <= se
 
 function add() {
   if (selected.value && canAdd.value) emit('add', { variantId: selected.value.id, quantity: quantity.value });
+}
+function buy() {
+  if (selected.value && canAdd.value) emit('buy', { variantId: selected.value.id, quantity: quantity.value });
 }
 </script>
 
@@ -127,6 +130,7 @@ function add() {
         <span v-if="selected.in_stock" class="hidden tabular-nums sm:inline">{{ money(selected.price * quantity) }}</span>
       </button>
     </div>
+    <button v-if="selected.in_stock" type="button" class="btn-sun min-h-13 w-full text-base" data-test="buy-now" :disabled="!canAdd" @click="buy">Mua hàng</button>
 
     <Teleport to="body">
       <div v-if="name && ui.bottomBar" class="fixed inset-x-0 bottom-0 z-30 border-t border-paper-200 bg-paper shadow-[0_-8px_24px_-16px_rgba(6,52,31,.5)]" data-test="sticky-buy">
@@ -136,7 +140,10 @@ function add() {
             <p class="truncate font-display text-lg font-bold text-tea-900">{{ name }}</p>
             <p class="text-sm tabular-nums"><b class="font-semibold">{{ money(selected.price) }}</b> <span class="text-ink-muted">{{ selected.packaging_label }} {{ label(selected.weight_g) }}</span></p>
           </div>
-          <button type="button" class="btn-primary shrink-0 px-6 py-3" :disabled="!canAdd" @click="add">{{ selected.in_stock ? 'Thêm vào giỏ' : 'Hết hàng' }}</button>
+          <button type="button" class="btn-primary shrink-0 px-4 py-3 sm:px-6" :disabled="!canAdd" :aria-label="selected.in_stock ? 'Thêm vào giỏ' : 'Hết hàng'" @click="add">
+            <Icon v-if="selected.in_stock" name="cart" :size="18" class="sm:hidden" /><span :class="{ 'max-sm:hidden': selected.in_stock }">{{ selected.in_stock ? 'Thêm vào giỏ' : 'Hết hàng' }}</span>
+          </button>
+          <button v-if="selected.in_stock" type="button" class="btn-sun shrink-0 px-5 py-3 sm:px-6" :disabled="!canAdd" @click="buy">Mua hàng</button>
         </div>
       </div>
     </Teleport>

@@ -6,6 +6,8 @@ return [
     'auto_confirm_paid' => filter_var(env('AUTO_CONFIRM_PAID', true), FILTER_VALIDATE_BOOL),
 
     'payment_ttl_minutes' => (int) env('PAYMENT_TTL_MINUTES', 30),
+    // Số đơn chờ thanh toán + chờ xác nhận tối đa của một khách (mỗi đơn đều giữ hàng trong kho).
+    'max_open_orders' => (int) env('MAX_OPEN_ORDERS', 5),
     // Giỏ bỏ quên: nhắc qua email sau N ngày không đụng tới, tự xóa sau M ngày kể từ lúc nhắc (người dùng yêu cầu 26/12).
     'cart' => [
         'remind_after_days' => (int) env('CART_REMIND_AFTER_DAYS', 7),

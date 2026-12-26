@@ -47,7 +47,7 @@ class Checkout
     }
 
     /**
-     * Dòng hàng từ danh sách chỉ định (đơn do trợ lý AI soạn), không đọc giỏ. Gộp biến thể trùng, giá hiện hành.
+     * Dòng hàng từ danh sách chỉ định (mua ngay, đơn do trợ lý AI soạn), không đọc giỏ. Gộp biến thể trùng, giá hiện hành.
      *
      * @param  list<array{variant_id: int, quantity: int}>  $items
      * @return list<array{variant: ProductVariant, quantity: int}>
@@ -78,6 +78,24 @@ class Checkout
         return $lines;
     }
 
+    /**
+     * Báo sớm khi xem lại đơn. Chốt chặn thật là InventoryService::reserve() có khóa dòng tồn lúc đặt.
+     *
+     * @param  list<array{variant: ProductVariant, quantity: int}>  $lines
+     */
+    private function assertInStock(array $lines): void
+    {
+        foreach ($lines as $l) {
+            $available = $l['variant']->available();
+            if ($l['quantity'] > $available) {
+                $name = $l['variant']->product->name;
+                throw ValidationException::withMessages([
+                    'quantity' => $available > 0 ? "{$name}: chỉ còn {$available} sản phẩm" : "{$name} vừa hết hàng",
+                ]);
+            }
+        }
+    }
+
     /** @param list<array{variant: ProductVariant, quantity: int}> $lines */
     public function subtotal(array $lines): int
     {
@@ -104,12 +122,16 @@ class Checkout
     }
 
     /**
-     * @param  array<int,int>|null  $variantIds
+     * @param  array<int,int>|null  $variantIds  chọn dòng trong giỏ
+     * @param  list<array{variant_id: int, quantity: int}>|null  $items  mua ngay, không đọc giỏ
      * @return array<string,mixed>
      */
-    public function preview(User $user, ?array $variantIds, ?string $provinceCode): array
+    public function preview(User $user, ?array $variantIds, ?string $provinceCode, ?array $items = null): array
     {
-        $lines = $this->lines($user, $variantIds);
+        $lines = $items === null ? $this->lines($user, $variantIds) : $this->linesFor($items);
+        if ($items !== null) {
+            $this->assertInStock($lines);
+        }
         $subtotal = $this->subtotal($lines);
         $quote = $provinceCode ? $this->quote($provinceCode, $subtotal) : null;
 
@@ -120,6 +142,7 @@ class Checkout
                 'label' => $l['variant']->label(),
                 'price' => $l['variant']->price,
                 'quantity' => $l['quantity'],
+                'available' => $l['variant']->available(),
                 'line_total' => $l['variant']->price * $l['quantity'],
             ], $lines),
             'subtotal' => $subtotal,

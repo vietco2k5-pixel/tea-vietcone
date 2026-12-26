@@ -57,7 +57,9 @@ class PlaceOrder
     /** @param array<string,mixed> $input */
     private function create(User $user, Address $address, PaymentMethod $method, array $input, string $key): Order
     {
-        // Đơn do trợ lý AI soạn mang sẵn danh sách "items" (không đụng giỏ); đơn thường lấy từ giỏ.
+        $this->assertOpenOrderLimit($user);
+
+        // Mua ngay và đơn do trợ lý AI soạn mang sẵn danh sách "items" (không đụng giỏ); đơn thường lấy từ giỏ.
         $fromItems = isset($input['items']);
         $lines = $fromItems ? $this->checkout->linesFor($input['items']) : $this->checkout->lines($user, $input['variant_ids']);
         $subtotal = $this->checkout->subtotal($lines);
@@ -122,5 +124,24 @@ class PlaceOrder
         $this->notifier->placed($order);
 
         return $order;
+    }
+
+    /**
+     * Mỗi đơn chưa xử lý đều giữ hàng trong kho. Chặn một tài khoản đặt liên tiếp để khóa hết hàng của người khác.
+     * Khóa dòng khách để nhiều yêu cầu cùng lúc không cùng lọt qua giới hạn.
+     */
+    private function assertOpenOrderLimit(User $user): void
+    {
+        $max = (int) config('shop.max_open_orders');
+        User::query()->whereKey($user->id)->lockForUpdate()->first();
+        $open = Order::query()->where('user_id', $user->id)
+            ->where(fn ($q) => $q->where('status', OrderStatus::PendingConfirmation)
+                ->orWhere(fn ($w) => $w->where('status', OrderStatus::PendingPayment)->where('payment_expires_at', '>', now())))
+            ->count();
+        if ($open >= $max) {
+            throw ValidationException::withMessages([
+                'order' => "Bạn đang có {$open} đơn chờ thanh toán hoặc chờ xác nhận. Vui lòng hoàn tất hoặc hủy bớt trước khi đặt thêm.",
+            ]);
+        }
     }
 }

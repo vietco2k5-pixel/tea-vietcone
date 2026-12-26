@@ -7,6 +7,7 @@ import { useUiStore } from '@/stores/ui';
 import { useCartStore } from '@/stores/cart';
 import ImageGallery from '@/components/product/ImageGallery.vue';
 import VariantPicker from '@/components/product/VariantPicker.vue';
+import BuyNowDialog from '@/components/product/BuyNowDialog.vue';
 import TasteMeter from '@/components/product/TasteMeter.vue';
 import ProductCard from '@/components/product/ProductCard.vue';
 import NotFoundPage from './NotFoundPage.vue';
@@ -20,10 +21,12 @@ const cart = useCartStore();
 const product = ref<ProductDetail | null>(null);
 const related = ref<Card[]>([]);
 const notFound = ref(false);
+const buying = ref<{ variantId: number; quantity: number } | null>(null);
 
 async function load(slug: string) {
   notFound.value = false;
   product.value = null;
+  buying.value = null;
   try {
     product.value = (await api.get<{ data: ProductDetail }>(`/products/${encodeURIComponent(slug)}`)).data;
     document.title = `${product.value.name} | Chè Việt Tân Cương`;
@@ -58,6 +61,7 @@ async function onAdd(e: { variantId: number; quantity: number }) {
     </div>
   </div>
   <div v-else>
+    <BuyNowDialog v-if="buying" :name="product.name" :image="product.images[0]?.url" :options="product.variants" :variant-id="buying.variantId" :quantity="buying.quantity" @close="buying = null" />
     <div class="container-page py-6 sm:py-8">
       <nav aria-label="Đường dẫn" class="text-sm text-ink-muted">
         <RouterLink to="/" class="hover:text-tea-700">Trang chủ</RouterLink><span class="mx-2">/</span>
@@ -72,7 +76,7 @@ async function onAdd(e: { variantId: number; quantity: number }) {
           <p class="mt-2 text-ink-muted">{{ product.tea_type_label }}, {{ product.origin }}</p>
           <p v-if="product.short_description" class="mt-4 text-lg leading-relaxed">{{ product.short_description }}</p>
           <TasteMeter class="mt-5" :value="product.astringency" :label="product.taste_label" />
-          <div class="mt-6"><VariantPicker :key="product.id" :variants="product.variants" :name="product.name" :image="product.images[0]?.url" @add="onAdd" /></div>
+          <div class="mt-6"><VariantPicker :key="product.id" :variants="product.variants" :name="product.name" :image="product.images[0]?.url" @add="onAdd" @buy="buying = $event" /></div>
           <button type="button" class="mt-5 flex items-center gap-2 text-sm font-semibold text-tea-700 underline underline-offset-4" @click="ui.openChat(`Tư vấn giúp mình về ${product.name}`)">
             <Icon name="chat" :size="18" />Hỏi trợ lý về sản phẩm này
           </button>

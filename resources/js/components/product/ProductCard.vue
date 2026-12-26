@@ -6,12 +6,15 @@ import { money } from '@/format';
 import { useCartStore } from '@/stores/cart';
 import { useUiStore } from '@/stores/ui';
 import TeaArt from '@/components/art/TeaArt.vue';
+import Icon from '@/components/ui/Icon.vue';
+import BuyNowDialog from './BuyNowDialog.vue';
 
-/** Thẻ sản phẩm: chọn quy cách và thêm vào giỏ ngay trên thẻ. Bấm ảnh hoặc tên để xem chi tiết. */
+/** Thẻ sản phẩm: chọn quy cách rồi thêm vào giỏ hoặc mua ngay trên thẻ. Bấm ảnh hoặc tên để xem chi tiết. */
 const props = defineProps<{ product: ProductCard; badge?: string }>();
 const cart = useCartStore();
 const ui = useUiStore();
 const busy = ref(false);
+const buying = ref(false);
 
 const MAX_CHIPS = 3;
 const options = computed(() => props.product.options ?? []);
@@ -77,14 +80,25 @@ async function add() {
         <span v-if="options.length > MAX_CHIPS" class="self-center text-xs text-ink-muted">+{{ options.length - MAX_CHIPS }}</span>
       </div>
     </div>
-    <button
-      v-if="chosen"
-      type="button"
-      class="relative z-10 min-h-12 bg-tea-900 px-2 text-sm font-semibold text-white transition-colors hover:bg-tea-700 focus-visible:-outline-offset-4 focus-visible:outline-sun-500 disabled:bg-paper-200 disabled:text-ink-muted"
-      :disabled="busy || !chosen.in_stock"
-      :aria-label="`Thêm ${product.name} vào giỏ`"
-      data-test="card-add"
-      @click="add"
-    >{{ chosen.in_stock ? 'Thêm vào giỏ' : 'Hết hàng' }}</button>
+    <div v-if="chosen" class="relative z-10 flex">
+      <button
+        type="button"
+        class="grid min-h-12 place-items-center bg-tea-900 px-3 text-sm font-semibold text-white transition-colors hover:bg-tea-700 focus-visible:-outline-offset-4 focus-visible:outline-sun-500 disabled:bg-paper-200 disabled:text-ink-muted"
+        :class="chosen.in_stock ? 'sm:flex-1' : 'flex-1'"
+        :disabled="busy || !chosen.in_stock"
+        :aria-label="`Thêm ${product.name} vào giỏ`"
+        data-test="card-add"
+        @click="add"
+      ><Icon v-if="chosen.in_stock" name="cart" :size="20" class="sm:hidden" /><span :class="{ 'max-sm:hidden': chosen.in_stock }">{{ chosen.in_stock ? 'Thêm vào giỏ' : 'Hết hàng' }}</span></button>
+      <button
+        v-if="chosen.in_stock"
+        type="button"
+        class="min-h-12 flex-1 bg-sun-500 px-2 text-sm font-semibold text-tea-950 transition-colors hover:bg-sun-300 focus-visible:-outline-offset-4 focus-visible:outline-tea-900"
+        :aria-label="`Mua ${product.name}`"
+        data-test="card-buy"
+        @click="buying = true"
+      >Mua hàng</button>
+    </div>
+    <BuyNowDialog v-if="buying && chosen" :name="product.name" :image="product.image" :options="options" :variant-id="chosen.id" @close="buying = false" />
   </article>
 </template>
