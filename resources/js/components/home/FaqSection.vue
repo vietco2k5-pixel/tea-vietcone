@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import Accordion from '@/components/ui/Accordion.vue';
-import TeaArt from '@/components/art/TeaArt.vue';
 
 /** Câu hỏi thường gặp, trả lời khớp với trang chính sách. */
 const faqs = [
@@ -16,7 +15,7 @@ const faqs = [
     <div class="container-page grid gap-8 py-14 sm:py-20 lg:grid-cols-[1fr_2fr] lg:gap-16">
       <div class="flex items-start justify-between gap-6 lg:flex-col">
         <h2 id="faq-title" class="text-3xl sm:text-[2.6rem]">Câu hỏi thường gặp</h2>
-        <TeaArt name="hat" class="size-24 shrink-0 lg:size-44" />
+        <img src="/images/cauhoitg.png" alt="" width="660" height="464" loading="lazy" class="h-auto w-28 shrink-0 sm:w-44 lg:w-72" />
       </div>
       <div class="space-y-4">
         <Accordion v-for="(f, i) in faqs" :key="f.q" :title="f.q" :open="i === 0" tone="sun">{{ f.a }}</Accordion>

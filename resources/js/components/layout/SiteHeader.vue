@@ -63,12 +63,6 @@ const nav = computed(() => [
 </script>
 
 <template>
-  <!-- Dải thông báo, cuộn đi theo trang -->
-  <p class="bg-son-600 px-4 py-2 text-center text-[13px] font-semibold text-white">
-    Miễn phí giao hàng cho đơn từ 500.000 đ<span class="hidden sm:inline">. Cần tư vấn, gọi <a href="tel:0379386955" class="underline underline-offset-2">0379 386 955</a></span>
-  </p>
-
-  <!-- Trang chủ: giữ khung cao 88px (nổi hay không) để nội dung không giật khi cuộn. -->
   <header class="sticky top-0 z-40" :class="{ 'xl:pointer-events-none xl:-mb-[88px] xl:h-[88px]': route.path === '/' }">
     <div class="pointer-events-auto transition-[padding] duration-200" :class="{ 'xl:px-8 xl:pt-4': floating }">
       <div class="mx-auto bg-tea-900 text-white transition-[max-width,border-radius] duration-200" :class="floating ? 'max-w-full xl:max-w-[86rem] xl:rounded-xl' : 'max-w-full'">
@@ -147,7 +141,6 @@ const nav = computed(() => [
       </div>
     </div>
 
-    <!-- Menu điện thoại -->
     <Transition enter-from-class="-translate-x-full" leave-to-class="-translate-x-full">
       <div v-if="mobileOpen" class="fixed inset-0 z-50 xl:hidden" role="dialog" aria-label="Menu" @keydown.esc="mobileOpen = false">
         <div class="absolute inset-0 bg-ink/40" @click="mobileOpen = false" />
