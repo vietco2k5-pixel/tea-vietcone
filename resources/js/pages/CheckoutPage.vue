@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { api, ApiError, errorMessage, ValidationError } from '@/api/client';
 import { money } from '@/format';
 import type { Order, PaymentMethod, ShippingQuote } from '@/types';
-import { useCartStore } from '@/stores/cart';
+import { useCartStore, type CartSummary } from '@/stores/cart';
 import { useAuthStore } from '@/stores/auth';
 import AddressPicker from '@/components/order/AddressPicker.vue';
 import QuantityInput from '@/components/ui/QuantityInput.vue';
@@ -50,6 +50,19 @@ const variantIds = computed(() => cart.lines.filter((l) => l.purchasable).map((l
 const selection = computed(() => (buyNow.value ? { items: [buyNow.value] } : { variant_ids: variantIds.value }));
 const isEmpty = computed(() => !buyNow.value && !variantIds.value.length);
 
+/** Số lượng mua ngay vượt kho (kho vừa giảm, hoặc địa chỉ trang bị sửa): đưa về đúng số còn, trả về false nếu đã hết hàng. */
+const capNotice = ref('');
+async function capToStock(): Promise<boolean> {
+  const b = buyNow.value;
+  if (!b) return false;
+  const s = (await api.post<{ data: CartSummary }>('/cart/preview', { items: [{ variant_id: b.variant_id, quantity: 1 }] })).data;
+  const max = Math.min(s.lines[0]?.available ?? 0, 99);
+  if (max < 1 || b.quantity <= max || buyNow.value?.quantity !== b.quantity) return false;
+  capNotice.value = `Chỉ còn ${max} sản phẩm, số lượng đã được chỉnh lại. Bạn xem lại tổng tiền trước khi đặt.`;
+  await setBuyQuantity(max);
+  return true;
+}
+
 let latest = 0;
 async function loadPreview() {
   if (isEmpty.value) return;
@@ -64,6 +77,8 @@ async function loadPreview() {
   } catch (e) {
     if (mine !== latest) return;
     preview.value = null;
+    if (e instanceof ValidationError && (await capToStock().catch(() => false))) return; // đổi số lượng sẽ tự tính lại đơn
+    if (mine !== latest) return;
     previewError.value = errorMessage(e);
   } finally {
     if (mine === latest) loading.value = false;
@@ -148,8 +163,9 @@ async function place() {
         </ul>
         <div v-if="buyNow" class="mt-4 flex items-center justify-between gap-3 text-sm">
           <span>Số lượng</span>
-          <QuantityInput :model-value="buyNow.quantity" label="Số lượng" :max="Math.min(preview?.lines[0]?.available ?? 99, 99)" :invalid="!!previewError" @update:model-value="setBuyQuantity" />
+          <QuantityInput :model-value="buyNow.quantity" label="Số lượng" :max="Math.min(preview?.lines[0]?.available ?? 99, 99)" :invalid="!!previewError" @capped="capNotice = `Chỉ mua được tối đa ${Math.min(preview?.lines[0]?.available ?? 99, 99)} sản phẩm.`" @update:model-value="capNotice = ''; setBuyQuantity($event)" />
         </div>
+        <p v-if="buyNow && capNotice" class="mt-2 text-sm font-semibold text-son-600" role="status" data-test="buy-capped">{{ capNotice }}</p>
         <p v-if="buyNow && previewError" class="field-error mt-2" role="alert" data-test="buy-error">{{ previewError }}</p>
         <dl class="mt-4 space-y-2 border-t border-paper-200 pt-4 text-sm" :aria-busy="loading">
           <div class="flex justify-between"><dt>Tiền hàng</dt><dd class="tabular-nums">{{ money(preview?.subtotal ?? (buyNow ? 0 : cart.subtotal)) }}</dd></div>

@@ -10,10 +10,11 @@ test('fr06 mua ngay từ thẻ sản phẩm, đăng nhập rồi đặt COD', as
   const dialog = page.locator('[data-test="buy-dialog"]');
   await expect(dialog.locator('[data-test="buy-stock"]')).toContainText('Còn');
 
-  // Vượt tồn: báo ngay, không cho thanh toán
-  await dialog.locator('[data-test="q-input"]').fill('9999');
-  await expect(dialog.locator('[data-test="buy-problem"]')).toContainText('Chỉ còn');
-  await expect(dialog.locator('[data-test="buy-pay"]')).toBeDisabled();
+  // Gõ quá tồn: ô tự về đúng số còn
+  const left = (await dialog.locator('[data-test="buy-stock"]').innerText()).match(/\d+/)![0];
+  await dialog.locator('[data-test="q-input"]').pressSequentially('999');
+  await expect(dialog.locator('[data-test="q-input"]')).toHaveValue(left);
+  await expect(dialog.locator('[data-test="q-plus"]')).toBeDisabled();
   await dialog.locator('[data-test="q-input"]').fill('2');
   await dialog.locator('[data-test="buy-pay"]').click();
 
@@ -24,11 +25,12 @@ test('fr06 mua ngay từ thẻ sản phẩm, đăng nhập rồi đặt COD', as
   await page.waitForURL(/\/thanh-toan\?mua=\d+&sl=2/);
   await expect(page.locator('[data-test="shipping-fee"]')).not.toHaveText('Chọn địa chỉ');
 
-  // Sửa số lượng trên địa chỉ trang: máy chủ vẫn chặn
+  // Sửa số lượng trên địa chỉ trang: máy chủ chặn, trang đưa về đúng số còn
   const url = page.url();
   await page.goto(url.replace('sl=2', 'sl=9999'));
-  await expect(page.locator('[data-test="buy-error"]')).toBeVisible();
-  await expect(page.locator('[data-test="place-order"]')).toBeDisabled();
+  await expect(page.locator('[data-test="buy-capped"]')).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`sl=${left}$`));
+  await expect(page.locator('[data-test="place-order"]')).toBeEnabled();
 
   const cart = () => page.evaluate(async () => JSON.stringify((await (await fetch('/api/v1/cart')).json()).data.lines.map((l: { variant_id: number; quantity: number }) => [l.variant_id, l.quantity])));
   await page.goto(url);

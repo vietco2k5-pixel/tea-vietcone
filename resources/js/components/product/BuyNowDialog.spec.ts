@@ -21,17 +21,44 @@ describe('BuyNowDialog', () => {
     vi.spyOn(api, 'post').mockImplementation(async () => ({ data: { lines: options.map((o) => ({ variant_id: o.id, price: o.price, available: stock[o.id] })) } }) as never);
   });
 
-  it('báo ngay và khóa thanh toán khi vượt tồn hoặc nhập sai', async () => {
+  it('gõ quá số còn thì tự về đúng số còn', async () => {
     const w = await open();
-    for (const [typed, text] of [['4', 'Chỉ còn 3'], ['0', 'từ 1'], ['-2', 'từ 1'], ['1.5', 'từ 1'], ['', 'từ 1']]) {
-      await w.get('[data-test="q-input"]').setValue(typed);
-      expect(w.get('[data-test="buy-problem"]').text()).toContain(text);
-      expect(disabled(w)).toBe(true);
+    const input = w.get<HTMLInputElement>('[data-test="q-input"]');
+    for (const typed of ['4', '30', '9999']) {
+      await input.setValue(typed);
+      expect(input.element.value).toBe('3');
+      expect(w.get('[data-test="buy-stock"]').text()).toContain('Chỉ còn 3');
+      expect(w.get('[data-test="buy-total"]').text()).toContain('150.000');
     }
-    await w.get('[data-test="q-input"]').setValue('3');
-    expect(disabled(w)).toBe(false);
     expect(w.get('[data-test="q-plus"]').attributes('disabled')).toBeDefined();
-    expect(w.get('[data-test="buy-total"]').text()).toContain('150.000');
+    expect(disabled(w)).toBe(false);
+  });
+
+  it('bỏ trống hoặc gõ 0 thì về 1 khi rời ô, bỏ ký tự không phải số', async () => {
+    const w = await open(2);
+    const input = w.get<HTMLInputElement>('[data-test="q-input"]');
+    for (const typed of ['', '0', 'abc']) {
+      await input.setValue('2');
+      await input.setValue(typed);
+      await input.trigger('blur');
+      expect(input.element.value).toBe('1');
+    }
+    await input.setValue('-2');
+    expect(input.element.value).toBe('2');
+  });
+
+  it('đổi sang quy cách còn ít hơn thì số lượng giảm theo', async () => {
+    stock = { 1: 10, 2: 4 };
+    const w = await open(8);
+    await w.get('[data-test="buy-option-2"]').trigger('click');
+    expect(w.get<HTMLInputElement>('[data-test="q-input"]').element.value).toBe('4');
+  });
+
+  it('hết hàng thì khóa thanh toán', async () => {
+    stock = { 1: 0, 2: 4 };
+    const w = await open();
+    expect(w.get('[data-test="buy-problem"]').text()).toContain('hết hàng');
+    expect(disabled(w)).toBe(true);
   });
 
   it('sang trang đặt hàng với đúng quy cách và số lượng', async () => {
@@ -52,6 +79,7 @@ describe('BuyNowDialog', () => {
     await w.get('form').trigger('submit');
     await flushPromises();
     expect(push).not.toHaveBeenCalled();
-    expect(w.get('[data-test="buy-problem"]').text()).toContain('Chỉ còn 1');
+    expect(w.get('[data-test="buy-stock"]').text()).toContain('Chỉ còn 1');
+    expect(w.get<HTMLInputElement>('[data-test="q-input"]').element.value).toBe('1');
   });
 });
