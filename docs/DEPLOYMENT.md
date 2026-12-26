@@ -56,7 +56,8 @@ Mở http://localhost:8080. Compose dựng image giống hệt Vercel và một 
 
 ## 5. Biến môi trường các đợt sau
 
-- Tác vụ định kỳ (hết hạn thanh toán): `CRON_TOKEN` (chuỗi ngẫu nhiên dài, ví dụ `php -r "echo bin2hex(random_bytes(24));"`); để trống thì đường dẫn cron trả 404. Tạo job trên https://cron-job.org gọi `https://<tên-dự-án>.vercel.app/cron/payments/expire?token=<CRON_TOKEN>` mỗi 5 phút.
+- Tác vụ định kỳ (hết hạn thanh toán, nhắc và dọn giỏ hàng bỏ quên): `CRON_TOKEN` (chuỗi ngẫu nhiên dài, ví dụ `php -r "echo bin2hex(random_bytes(24));"`); để trống thì đường dẫn cron trả 404. Tạo job trên https://cron-job.org gọi `https://<tên-dự-án>.vercel.app/cron/payments/expire?token=<CRON_TOKEN>` mỗi 5 phút.
+- Giỏ bỏ quên: `CART_REMIND_AFTER_DAYS` (mặc định 7), `CART_REMOVE_AFTER_DAYS` (mặc định 3, tính từ lúc gửi email nhắc). Cần chạy migration trước khi deploy bản có tính năng này.
 - Thanh toán: `PAYMENT_TTL_MINUTES` (mặc định 30).
 - Chuyển khoản QR qua SePay (thay MoMo). Web nhận webhook, và nếu có `SEPAY_API_TOKEN` thì tự hỏi lịch sử giao dịch SePay khi webhook không đến:
   - Tài khoản nhận tiền: `SEPAY_BANK` (short_name hoặc BIN ngân hàng, ví dụ `MBBank`, `Vietcombank`, `970422`), `SEPAY_ACCOUNT_NO`, `SEPAY_ACCOUNT_NAME` (viết hoa không dấu). Tài khoản này phải đã liên kết trong SePay. Thiếu một trong ba thì chuyển khoản QR bị ẩn ở trang đặt hàng. Biến cũ `VIETQR_*` vẫn được đọc nếu chưa đặt `SEPAY_*`.
