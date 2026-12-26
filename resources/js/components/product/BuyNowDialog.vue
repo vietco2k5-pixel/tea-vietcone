@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { api, errorMessage } from '@/api/client';
 import { money } from '@/format';
@@ -30,10 +30,22 @@ const available = computed(() => live.value[option.value.id]?.available);
 const problem = computed(() => {
   if (available.value === undefined) return '';
   if (available.value === 0) return 'Quy cách này vừa hết hàng.';
-  if (quantity.value < 1) return 'Nhập số lượng từ 1 trở lên.';
-  if (quantity.value > available.value) return `Chỉ còn ${available.value} sản phẩm, bạn giảm số lượng giúp nhé.`;
-  if (quantity.value > MAX) return `Mỗi lần mua tối đa ${MAX} sản phẩm. Cần nhiều hơn, bạn gọi 0379 386 955.`;
   return '';
+});
+/** Số lượng không bao giờ vượt số còn: gõ quá, đổi quy cách hay kho vừa giảm đều tự về mức tối đa và báo cho khách. */
+const max = computed(() => (available.value ? Math.min(available.value, MAX) : undefined));
+const capped = ref(false);
+watch(max, (m) => {
+  if (m && quantity.value > m) {
+    quantity.value = m;
+    capped.value = true;
+  }
+}, { flush: 'sync' });
+watch(chosen, () => (capped.value = false), { flush: 'sync' });
+const stockText = computed(() => {
+  if (available.value === undefined) return 'Đang kiểm tra kho…';
+  if (!capped.value) return `Còn ${available.value} sản phẩm`;
+  return available.value > MAX ? `Mỗi lần mua tối đa ${MAX} sản phẩm` : `Chỉ còn ${available.value} sản phẩm, đã chọn tối đa`;
 });
 const ready = computed(() => available.value !== undefined && !problem.value);
 
@@ -60,7 +72,8 @@ onMounted(() => {
 
 async function pay() {
   if (checking.value || !ready.value) return;
-  if (!(await check()) || !ready.value) return;
+  const wanted = quantity.value;
+  if (!(await check()) || !ready.value || quantity.value !== wanted) return; // kho vừa giảm: để khách xem lại số mới
   emit('close');
   router.push({ path: '/thanh-toan', query: { mua: String(option.value.id), sl: String(quantity.value) } });
 }
@@ -89,8 +102,8 @@ async function pay() {
       <div>
         <p class="label">Số lượng</p>
         <div class="flex flex-wrap items-center gap-3">
-          <QuantityInput v-model="quantity" label="Số lượng" :max="available === undefined ? undefined : Math.min(available, MAX)" :invalid="!!problem" describedby="buy-stock" />
-          <p v-if="!problem" id="buy-stock" class="text-sm text-ink-muted" data-test="buy-stock">{{ available === undefined ? 'Đang kiểm tra kho…' : `Còn ${available} sản phẩm` }}</p>
+          <QuantityInput v-model="quantity" label="Số lượng" :max="max" :invalid="!!problem" describedby="buy-stock" @capped="capped = true" @update:model-value="capped = false" />
+          <p v-if="!problem" id="buy-stock" class="text-sm" :class="capped ? 'font-semibold text-son-600' : 'text-ink-muted'" role="status" data-test="buy-stock">{{ stockText }}</p>
         </div>
         <p v-if="problem" id="buy-stock" class="field-error mt-2" role="alert" data-test="buy-problem">{{ problem }}</p>
         <p v-if="failed" class="field-error mt-2" role="alert">{{ failed }} <button type="button" class="font-semibold underline" @click="check">Kiểm tra lại</button></p>
