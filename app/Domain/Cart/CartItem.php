@@ -12,7 +12,7 @@ class CartItem extends Model
 
     protected function casts(): array
     {
-        return ['quantity' => 'integer'];
+        return ['quantity' => 'integer', 'reminded_at' => 'datetime'];
     }
 
     public function variant(): BelongsTo

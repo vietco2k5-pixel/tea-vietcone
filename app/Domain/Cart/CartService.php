@@ -44,7 +44,14 @@ class CartService
                 'quantity' => $available > 0 ? "Chỉ còn {$available} sản phẩm" : 'Sản phẩm đã hết hàng',
             ]);
         }
-        CartItem::query()->updateOrCreate(['user_id' => $user->id, 'variant_id' => $v->id], ['quantity' => $quantity]);
+        $this->put($user, $v, $quantity);
+    }
+
+    /** Khách vừa đụng vào món này: tính lại từ đầu thời hạn nhắc và tự xóa, kể cả khi số lượng không đổi. */
+    private function put(User $user, ProductVariant $v, int $quantity): void
+    {
+        $item = CartItem::query()->firstOrNew(['user_id' => $user->id, 'variant_id' => $v->id]);
+        $item->forceFill(['quantity' => $quantity, 'reminded_at' => null, 'updated_at' => now()])->save();
     }
 
     /** @param array<int,int> $variantIds */
@@ -69,7 +76,7 @@ class CartService
             $current = (int) CartItem::query()->where('user_id', $user->id)->where('variant_id', $v->id)->value('quantity');
             $qty = min($current + (int) $item['quantity'], $v->available(), self::MAX_PER_LINE);
             if ($qty > 0) {
-                CartItem::query()->updateOrCreate(['user_id' => $user->id, 'variant_id' => $v->id], ['quantity' => $qty]);
+                $this->put($user, $v, $qty);
             }
         }
     }

@@ -6,6 +6,11 @@ return [
     'auto_confirm_paid' => filter_var(env('AUTO_CONFIRM_PAID', true), FILTER_VALIDATE_BOOL),
 
     'payment_ttl_minutes' => (int) env('PAYMENT_TTL_MINUTES', 30),
+    // Giỏ bỏ quên: nhắc qua email sau N ngày không đụng tới, tự xóa sau M ngày kể từ lúc nhắc (người dùng yêu cầu 26/12).
+    'cart' => [
+        'remind_after_days' => (int) env('CART_REMIND_AFTER_DAYS', 7),
+        'remove_after_days' => (int) env('CART_REMOVE_AFTER_DAYS', 3),
+    ],
     // Mã bí mật cho tác vụ định kỳ /cron/* (cron-job.org gọi mỗi 5 phút). Để trống = tắt.
     'cron_token' => env('CRON_TOKEN', ''),
     // Thông tin cửa hàng in trên phiếu bán hàng và email.
