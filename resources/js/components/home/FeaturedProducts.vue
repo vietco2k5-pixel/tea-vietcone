@@ -32,6 +32,7 @@ onMounted(async () => {
         <template v-if="loading">
           <li v-for="i in 4" :key="i" class="aspect-[3/5] w-[72%] shrink-0 animate-pulse rounded-[var(--radius-card)] bg-leaf-100 sm:w-[260px]" />
         </template>
+        <li v-else-if="!products.length" class="w-full text-ink-muted">Cửa hàng đang cập nhật sản phẩm mới, mời bạn quay lại sau.</li>
         <li v-for="(p, i) in products" v-else :key="p.id" class="w-[72%] shrink-0 snap-start sm:w-[260px]">
           <ProductCard :product="p" :badge="i < 3 ? 'Bán chạy' : undefined" />
         </li>

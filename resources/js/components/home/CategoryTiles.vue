@@ -13,7 +13,7 @@ catalog.loadCategories().then(async () => {
 </script>
 
 <template>
-  <section class="container-page pb-14 sm:pb-20" aria-label="Danh mục chè">
+  <section v-if="catalog.categories.length" class="container-page pb-14 sm:pb-20" aria-label="Danh mục chè">
     <Carousel ref="carousel" label="Danh mục chè">
       <template #title><h2 class="text-3xl sm:text-[2.6rem]">Mỗi loại chè một búp, một vị</h2></template>
       <li v-for="c in catalog.categories" :key="c.slug" class="group relative w-[62%] shrink-0 snap-start sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-4rem)/5)]">

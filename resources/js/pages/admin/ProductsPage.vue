@@ -29,10 +29,11 @@ async function load() {
 watch(() => route.query, load, { immediate: true });
 const apply = () => router.replace({ query: { q: q.value || undefined, status: status.value || undefined } });
 
-/* Gỡ sản phẩm: máy chủ xóa hẳn sản phẩm chưa có đơn, sản phẩm đã có đơn thì chuyển "Ngừng bán". */
+/* Gỡ sản phẩm: chưa có đơn thì xóa hẳn, đã có đơn thì "Ngừng bán", trừ khi quản trị viên chọn xóa hẳn. */
 const ui = useUiStore();
 const picked = ref<number[]>([]);
 const confirming = ref(false);
+const permanent = ref(false);
 const removing = ref(false);
 const removeError = ref('');
 const allPicked = computed({
@@ -43,8 +44,8 @@ async function removePicked() {
   removing.value = true;
   removeError.value = '';
   try {
-    const { data } = await api.post<{ data: { deleted: number; deactivated: number } }>('/admin/products/remove', { ids: picked.value });
-    const parts = [data.deleted && `Đã xóa ${data.deleted} sản phẩm.`, data.deactivated && `${data.deactivated} sản phẩm đã có đơn nên chuyển sang Ngừng bán.`];
+    const { data } = await api.post<{ data: { deleted: number; deactivated: number } }>('/admin/products/remove', { ids: picked.value, permanent: permanent.value });
+    const parts = [data.deleted && `Đã xóa ${data.deleted} sản phẩm.`, data.deactivated && `${data.deactivated} sản phẩm ${permanent.value ? 'còn đơn của khách đang xử lý hoặc còn hạn trả hàng' : 'đã có đơn'} nên chuyển sang Ngừng bán.`];
     ui.toast(parts.filter(Boolean).join(' '));
     confirming.value = false;
     await load();
@@ -74,7 +75,7 @@ const stock = (r: Row) => r.variants.reduce((s, v) => s + v.available, 0);
   </form>
   <div v-if="rows.length" class="mt-4 flex min-h-11 flex-wrap items-center gap-4 text-sm">
     <label class="flex items-center gap-2"><input v-model="allPicked" type="checkbox" class="size-4 accent-tea-700" data-test="pick-all" />Chọn cả trang</label>
-    <button v-if="picked.length" type="button" class="btn-ghost text-danger" data-test="products-remove" @click="removeError = ''; confirming = true">
+    <button v-if="picked.length" type="button" class="btn-ghost text-danger" data-test="products-remove" @click="removeError = ''; permanent = false; confirming = true">
       <Icon name="trash" :size="18" />Xóa {{ picked.length }} sản phẩm
     </button>
   </div>
@@ -82,7 +83,12 @@ const stock = (r: Row) => r.variants.reduce((s, v) => s + v.available, 0);
     :open="confirming" danger :title="`Xóa ${picked.length} sản phẩm?`" confirm-label="Xóa sản phẩm" :busy="removing" :error="removeError"
     message="Sản phẩm chưa có đơn sẽ bị xóa hẳn cùng biến thể, tồn kho và ảnh tải lên, không khôi phục được. Sản phẩm đã có đơn chỉ chuyển sang Ngừng bán để giữ lịch sử đơn."
     @confirm="removePicked" @cancel="confirming = false"
-  />
+  >
+    <label class="mt-4 flex cursor-pointer gap-3 rounded-[10px] border border-paper-200 p-3 text-sm has-[:checked]:border-danger">
+      <input v-model="permanent" type="checkbox" class="mt-0.5 size-4 shrink-0 accent-danger" data-test="remove-permanent" />
+      <span><b class="font-semibold">Xóa hẳn cả sản phẩm đã có đơn.</b> Không khôi phục được. Đơn cũ vẫn giữ tên và giá sản phẩm. Sản phẩm trong đơn của khách đang xử lý hoặc còn hạn trả hàng thì chỉ ngừng bán.</span>
+    </label>
+  </ConfirmDialog>
   <div class="mt-2">
     <DataTable
       :rows="rows"

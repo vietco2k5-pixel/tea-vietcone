@@ -4,9 +4,14 @@ namespace App\Domain\Catalog;
 
 use App\Domain\Audit\Audit;
 use App\Domain\Catalog\Enums\ProductStatus;
+use App\Domain\Order\Enums\OrderStatus;
+use App\Domain\Order\Order;
 use App\Domain\Order\OrderItem;
+use App\Domain\Returns\ReturnRequest;
+use App\Domain\Returns\ReturnService;
 use App\Support\StaticImage;
 use App\Support\VietnameseText;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -73,17 +78,20 @@ class ProductAdminService
 
     /**
      * Gỡ nhiều sản phẩm khỏi cửa hàng: chưa có đơn thì xóa hẳn, đã có đơn thì chuyển "Ngừng bán" để giữ lịch sử đơn và thống kê.
+     * $permanent: xóa hẳn cả sản phẩm đã có đơn. Đơn cũ vẫn giữ tên, giá, số lượng đã chụp lúc đặt (variant_id về null).
+     * Sản phẩm nằm trong đơn thật còn đang xử lý hoặc còn hạn trả hàng thì vẫn chỉ ngừng bán, vì các bước đó cần biến thể.
      *
      * @param  list<int>  $ids
      * @return array{deleted: int, deactivated: int}
      */
-    public function removeProducts(array $ids): array
+    public function removeProducts(array $ids, bool $permanent = false): array
     {
         $result = ['deleted' => 0, 'deactivated' => 0];
         $files = [];
-        DB::transaction(function () use ($ids, &$result, &$files) {
+        DB::transaction(function () use ($ids, $permanent, &$result, &$files) {
             foreach (Product::with(['images', 'variants'])->whereKey($ids)->lockForUpdate()->get() as $product) {
-                if (OrderItem::whereIn('variant_id', $product->variants->modelKeys())->exists()) {
+                $items = OrderItem::whereIn('variant_id', $product->variants->modelKeys());
+                if ($permanent ? $items->whereHas('order', $this->needsVariant(...))->exists() : $items->exists()) {
                     if ($product->status !== ProductStatus::Inactive) {
                         $this->updateProduct($product, ['status' => ProductStatus::Inactive->value]);
                     }
@@ -102,6 +110,20 @@ class ProductAdminService
         }
 
         return $result;
+    }
+
+    /**
+     * Đơn thật còn cần biến thể để xuất kho, nhận hàng hoàn hoặc trả hàng. Đơn của khách mẫu (@example.invalid) không tính.
+     *
+     * @param  Builder<Order>  $q
+     */
+    private function needsVariant(Builder $q): void
+    {
+        $q->whereDoesntHave('user', fn ($u) => $u->where('email', 'like', '%@example.invalid'))->where(fn ($w) => $w
+            ->whereNotIn('status', [OrderStatus::Completed, OrderStatus::Cancelled, OrderStatus::Returned])
+            ->orWhere(fn ($c) => $c->where('status', OrderStatus::Completed)
+                ->whereRaw('COALESCE(delivery_completed_at, completed_at) > ?', [now()->subHours(ReturnService::WINDOW_HOURS)]))
+            ->orWhereIn('id', ReturnRequest::query()->whereIn('status', ['pending', 'approved'])->select('order_id')));
     }
 
     public function createVariant(Product $product, array $data): ProductVariant

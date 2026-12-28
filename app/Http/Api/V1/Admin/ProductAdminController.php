@@ -44,12 +44,12 @@ class ProductAdminController
         return (new AdminProductResource($product->load('category')))->response()->setStatusCode(201);
     }
 
-    /** Xóa sản phẩm chưa có đơn, ngừng bán sản phẩm đã có đơn. */
+    /** Xóa sản phẩm chưa có đơn, ngừng bán sản phẩm đã có đơn. permanent: xóa hẳn cả sản phẩm đã có đơn cũ. */
     public function remove(Request $request): JsonResponse
     {
-        $data = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:100'], 'ids.*' => ['integer']]);
+        $data = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:100'], 'ids.*' => ['integer'], 'permanent' => ['sometimes', 'boolean']]);
 
-        return response()->json(['data' => $this->service->removeProducts($data['ids'])]);
+        return response()->json(['data' => $this->service->removeProducts($data['ids'], (bool) ($data['permanent'] ?? false))]);
     }
 
     public function update(ProductRequest $request, Product $product): AdminProductResource
