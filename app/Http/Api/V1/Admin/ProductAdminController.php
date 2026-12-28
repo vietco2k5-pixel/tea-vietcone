@@ -4,6 +4,7 @@ namespace App\Http\Api\V1\Admin;
 
 use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductAdminService;
+use App\Domain\Catalog\Traceability;
 use App\Support\VietnameseText;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -39,7 +40,7 @@ class ProductAdminController
 
     public function store(ProductRequest $request): JsonResponse
     {
-        $product = $this->service->createProduct($request->validated());
+        $product = $this->service->createProduct($this->fields($request));
 
         return (new AdminProductResource($product->load('category')))->response()->setStatusCode(201);
     }
@@ -54,6 +55,17 @@ class ProductAdminController
 
     public function update(ProductRequest $request, Product $product): AdminProductResource
     {
-        return new AdminProductResource($this->service->updateProduct($product, $request->validated())->load('category'));
+        return new AdminProductResource($this->service->updateProduct($product, $this->fields($request))->load('category'));
+    }
+
+    /** @return array<string, mixed> */
+    private function fields(ProductRequest $request): array
+    {
+        $data = $request->validated();
+        if (array_key_exists('traceability', $data)) {
+            $data['traceability'] = Traceability::clean($data['traceability']);
+        }
+
+        return $data;
     }
 }

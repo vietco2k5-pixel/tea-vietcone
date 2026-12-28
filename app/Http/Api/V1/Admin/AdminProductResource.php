@@ -2,7 +2,9 @@
 
 namespace App\Http\Api\V1\Admin;
 
+use App\Domain\Catalog\ImageLibrary;
 use App\Domain\Catalog\Product;
+use App\Domain\Catalog\Traceability;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -26,6 +28,9 @@ class AdminProductResource extends JsonResource
             'purposes' => $this->purposes ?? [],
             'brewing_guide' => $this->brewing_guide,
             'storage_guide' => $this->storage_guide,
+            // Chỉ kèm ở trang sửa một sản phẩm (có nạp images).
+            'traceability' => $this->whenLoaded('images', fn () => $this->traceability),
+            'traceability_images' => $this->whenLoaded('images', fn () => (object) app(ImageLibrary::class)->urls(Traceability::imageRefs($this->traceability))),
             'status' => $this->status->value,
             'is_featured' => $this->is_featured,
             'sold_count' => $this->sold_count,

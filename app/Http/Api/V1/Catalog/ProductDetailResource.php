@@ -3,6 +3,7 @@
 namespace App\Http\Api\V1\Catalog;
 
 use App\Domain\Catalog\Product;
+use App\Domain\Catalog\Traceability;
 use Illuminate\Http\Request;
 
 /** @mixin Product */
@@ -15,6 +16,7 @@ class ProductDetailResource extends ProductCardResource
             'origin' => $this->origin,
             'brewing_guide' => $this->brewing_guide,
             'storage_guide' => $this->storage_guide,
+            'traceability' => Traceability::present($this->traceability),
             'images' => $this->images->map(fn ($i) => ['url' => $i->url(), 'alt' => $i->alt ?? $this->name])->values(),
             'variants' => $this->activeVariants->map(fn ($v) => [
                 'id' => $v->id,

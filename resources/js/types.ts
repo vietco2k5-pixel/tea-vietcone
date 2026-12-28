@@ -53,7 +53,24 @@ export interface Variant {
   in_stock: boolean;
 }
 
+export interface TraceSection {
+  key: string;
+  title: string;
+  icon: string;
+  rows: { key: string; label: string; value: string; map: boolean }[];
+  steps_title: string | null;
+  steps: string[];
+  note: string | null;
+  images: string[];
+}
+
+export interface Traceability {
+  certificates: string[];
+  sections: TraceSection[];
+}
+
 export interface ProductDetail extends ProductCard {
+  traceability: Traceability | null;
   description: string | null;
   origin: string;
   brewing_guide: string | null;

@@ -7,6 +7,7 @@ use App\Domain\Ai\Harness\ToolContext;
 use App\Domain\Ai\Harness\ToolResult;
 use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductVariant;
+use App\Domain\Catalog\Traceability;
 use App\Support\Money;
 use App\Support\VietnameseText;
 
@@ -68,7 +69,8 @@ class ProductDetail implements Tool
         return ToolResult::ok([
             'found' => true, 'name' => $p->name, 'tea_type' => $p->tea_type?->label(), 'taste' => $p->taste?->label(),
             'astringency' => $p->astringency, 'origin' => $p->origin, 'short_description' => $p->short_description,
-            'brewing_guide' => $p->brewing_guide, 'storage_guide' => $p->storage_guide, 'variants' => $variants, 'url' => "/san-pham/{$p->slug}",
+            'brewing_guide' => $p->brewing_guide, 'storage_guide' => $p->storage_guide,
+            'traceability' => Traceability::text($p->traceability) ?: null, 'variants' => $variants, 'url' => "/san-pham/{$p->slug}",
         ], "{$p->name}:\n".implode("\n", $lines), products: $products, sources: [['title' => $p->name, 'url' => "/san-pham/{$p->slug}"]]);
     }
 

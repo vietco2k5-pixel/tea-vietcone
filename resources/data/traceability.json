@@ -1,0 +1,54 @@
+[
+  {
+    "key": "material", "title": "Nguồn nguyên liệu", "icon": "leaf", "steps": "Quy trình chăm sóc và thu hái",
+    "fields": [
+      { "key": "region", "label": "Vùng trồng", "hint": "Tên đồi chè hoặc hợp tác xã" },
+      { "key": "region_code", "label": "Mã vùng trồng" },
+      { "key": "grower", "label": "Đơn vị canh tác" },
+      { "key": "variety", "label": "Giống chè", "hint": "Trung du, LDP1, Kim Tuyên…" },
+      { "key": "area", "label": "Diện tích trồng", "hint": "Ví dụ: 2 ha" },
+      { "key": "water", "label": "Nguồn nước tưới" },
+      { "key": "harvest_date", "label": "Ngày thu hái" },
+      { "key": "harvest_method", "label": "Cách thu hái", "hint": "Hái tay một tôm hai lá…" },
+      { "key": "address", "label": "Địa chỉ vùng trồng", "map": true }
+    ]
+  },
+  {
+    "key": "facility", "title": "Thông tin cơ sở", "icon": "home", "steps": null,
+    "fields": [
+      { "key": "name", "label": "Tên cơ sở chế biến" },
+      { "key": "business_code", "label": "Mã số doanh nghiệp" },
+      { "key": "representative", "label": "Người đại diện" },
+      { "key": "founded", "label": "Năm thành lập" },
+      { "key": "scale", "label": "Quy mô sản xuất" },
+      { "key": "capacity", "label": "Công suất", "hint": "Ví dụ: 50 kg mỗi ngày" },
+      { "key": "phone", "label": "Số điện thoại" },
+      { "key": "address", "label": "Địa chỉ cơ sở", "map": true }
+    ]
+  },
+  {
+    "key": "processing", "title": "Kỹ thuật chế biến", "icon": "flame", "steps": "Quy trình sản xuất",
+    "fields": [
+      { "key": "method", "label": "Phương thức chế biến", "hint": "Thủ công, bán thủ công, máy…" },
+      { "key": "date", "label": "Ngày chế biến" },
+      { "key": "maker", "label": "Người hoặc tổ thực hiện" },
+      { "key": "temperature", "label": "Nhiệt độ sao" },
+      { "key": "moisture", "label": "Độ ẩm sau sao" },
+      { "key": "duration", "label": "Thời gian chế biến" },
+      { "key": "packing", "label": "Cách đóng gói", "hint": "Hút chân không…" },
+      { "key": "packaging", "label": "Loại bao bì" }
+    ]
+  },
+  {
+    "key": "finished", "title": "Thông tin thành phẩm", "icon": "box", "steps": null,
+    "fields": [
+      { "key": "batch", "label": "Mã lô" },
+      { "key": "made_on", "label": "Ngày sản xuất" },
+      { "key": "expiry", "label": "Hạn sử dụng", "hint": "Ví dụ: 12 tháng kể từ ngày sản xuất" },
+      { "key": "ingredients", "label": "Thành phần" },
+      { "key": "standard", "label": "Tiêu chuẩn chất lượng" },
+      { "key": "origin", "label": "Xuất xứ" },
+      { "key": "warning", "label": "Lưu ý an toàn" }
+    ]
+  }
+]

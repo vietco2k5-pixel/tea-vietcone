@@ -204,6 +204,8 @@ Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(f
     Route::post('products', [ProductAdminController::class, 'store']);
     Route::post('products/remove', [ProductAdminController::class, 'remove']);
     Route::get('product-image-library', [ProductImageAdminController::class, 'library']);
+    Route::post('product-image-library', [ProductImageAdminController::class, 'upload']);
+    Route::delete('product-image-library/{media}', [ProductImageAdminController::class, 'destroyMedia'])->whereNumber('media');
     Route::get('products/{product}', [ProductAdminController::class, 'show']);
     Route::patch('products/{product}', [ProductAdminController::class, 'update']);
     Route::post('products/{product}/variants', [VariantAdminController::class, 'store']);

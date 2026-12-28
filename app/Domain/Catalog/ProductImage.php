@@ -4,7 +4,6 @@ namespace App\Domain\Catalog;
 
 use App\Support\StaticImage;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class ProductImage extends Model
 {
@@ -15,11 +14,11 @@ class ProductImage extends Model
         return ['is_primary' => 'boolean'];
     }
 
-    /** Ảnh dữ liệu mẫu nằm sẵn trong public/images (disk "static"); ảnh tải lên nằm trên disk cấu hình. */
+    /** Ảnh dữ liệu mẫu nằm sẵn trong public/images (disk "static"); ảnh tải lên xem MediaImage. */
     public function url(): string
     {
         return $this->disk === 'static'
             ? StaticImage::url($this->path)
-            : Storage::disk($this->disk)->url($this->path);
+            : MediaImage::urlFor($this->disk, $this->path);
     }
 }

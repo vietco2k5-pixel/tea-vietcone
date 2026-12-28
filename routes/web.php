@@ -4,6 +4,7 @@ use App\Http\Api\V1\Delivery\ViettelPostWebhookController;
 use App\Http\Api\V1\Payment\SepayWebhookController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CronController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\SeoController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,9 @@ Route::match(['get', 'post'], 'cron/payments/expire', [CronController::class, 'e
 // Đăng nhập nhanh bằng Google (cần phiên web nên đặt ở đây, không ở /api).
 Route::get('auth/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:20,1,google')->name('google.redirect');
 Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:20,1,google')->name('google.callback');
+
+// Ảnh tải lên lưu trong CSDL: không cần phiên, để trình duyệt và CDN lưu đệm được.
+Route::get('kho-anh/{path}', MediaController::class)->where('path', 'products/[a-f0-9]{64}\.[a-z]+')->withoutMiddleware('web')->name('media');
 
 /*
 | SPA Vue: mọi đường dẫn không thuộc API, tài nguyên tĩnh hay webhook đều trả

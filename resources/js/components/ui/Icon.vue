@@ -32,6 +32,8 @@ const paths: Record<string, string> = {
   logout: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10',
   map: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  flame: 'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.500 2-4.500 0 1.500.5 2.500 1.500 3C9.500 9 10 6 12 3Z',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
   dashboard: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z',

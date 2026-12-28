@@ -173,8 +173,8 @@ class AdminCatalogTest extends TestCase
         $this->assertMatchesRegularExpression('/\?v=[0-9a-f]{8}$/', $first['url']);
 
         $url = "/api/v1/admin/products/{$p->id}/images";
-        $this->postJson($url, ['library' => $first['path']])->assertCreated()->assertJsonPath('data.url', $first['url'])->assertJsonPath('data.is_primary', true);
-        $this->postJson($url, ['library' => $first['path']])->assertUnprocessable();
+        $this->postJson($url, ['library' => $first['ref']])->assertCreated()->assertJsonPath('data.url', $first['url'])->assertJsonPath('data.is_primary', true);
+        $this->postJson($url, ['library' => $first['ref']])->assertUnprocessable();
         $this->postJson($url, ['library' => 'products/../../index.php'])->assertUnprocessable();
         $this->postJson($url, [])->assertUnprocessable();
     }

@@ -31,6 +31,11 @@ test('fr13 fr14 fr15 tạo danh mục, sản phẩm 2 biến thể, nhập kho r
   await page.locator('[data-test="field-name"]').fill(productName);
   await page.locator('[data-test="field-category_id"]').selectOption({ label: categoryName });
   await page.locator('[data-test="field-status"]').selectOption('active');
+  // Hai ảnh từ máy và một mục truy xuất nguồn gốc, nhập ngay khi thêm sản phẩm.
+  await page.locator('[data-test="images-file"]').setInputFiles(['public/images/tro-ly-che.jpg', 'public/images/products/TC001-01.jpg']);
+  await expect(page.locator('[data-test="product-images"] li')).toHaveCount(2);
+  await page.locator('[data-test="trace-material"]').click();
+  await page.getByLabel('Vùng trồng', { exact: true }).fill('Đồi chè Hồng Thái');
   await page.locator('[data-test="product-save"]').click();
   await expect(page).toHaveURL(/\/quan-tri\/san-pham\/\d+$/);
 
@@ -54,4 +59,6 @@ test('fr13 fr14 fr15 tạo danh mục, sản phẩm 2 biến thể, nhập kho r
   await expect(card).toBeVisible();
   await card.getByRole('link').click();
   await expect(page.locator('[data-test="stock"]')).toContainText('Còn 10 sản phẩm');
+  await expect(page.locator('[data-test="trace-section-material"]')).toContainText('Đồi chè Hồng Thái');
+  await expect(page.getByRole('button', { name: 'Xem ảnh 2' })).toBeVisible();
 });

@@ -6,6 +6,7 @@ use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Enums\Purpose;
 use App\Domain\Catalog\Enums\Taste;
 use App\Domain\Catalog\Enums\TeaType;
+use App\Domain\Catalog\Traceability;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,7 +15,7 @@ class ProductRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['name' => 'tên sản phẩm', 'tea_type' => 'loại chè', 'taste' => 'vị', 'status' => 'trạng thái', 'astringency' => 'độ chát'];
+        return ['name' => 'tên sản phẩm', 'tea_type' => 'loại chè', 'taste' => 'vị', 'status' => 'trạng thái', 'astringency' => 'độ chát', 'images' => 'ảnh sản phẩm'] + Traceability::attributes();
     }
 
     public function rules(): array
@@ -37,6 +38,8 @@ class ProductRequest extends FormRequest
             'storage_guide' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'status' => [$req, Rule::enum(ProductStatus::class)],
             'is_featured' => ['sometimes', 'boolean'],
-        ];
+            'images' => ['sometimes', 'array', 'max:12'],
+            'images.*' => ['string', 'max:191'],
+        ] + Traceability::rules();
     }
 }

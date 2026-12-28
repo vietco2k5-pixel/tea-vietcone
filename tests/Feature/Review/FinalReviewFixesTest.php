@@ -40,7 +40,7 @@ class FinalReviewFixesTest extends TestCase
     }
 
     /** Ảnh tải lên không được ghi vào ổ đĩa tạm của container khi chạy production. */
-    public function test_image_upload_is_refused_on_local_disk_in_production(): void
+    public function test_image_upload_on_local_disk_in_production_goes_to_database(): void
     {
         Storage::fake('public');
         config(['filesystems.product_images' => 'public', 'filesystems.allow_local_product_images' => false]);
@@ -48,7 +48,9 @@ class FinalReviewFixesTest extends TestCase
         $product = Product::factory()->create();
 
         $this->actingAs($admin)->postJson("/api/v1/admin/products/{$product->id}/images", ['image' => UploadedFile::fake()->image('a.jpg')])
-            ->assertUnprocessable()->assertJsonValidationErrors('image');
+            ->assertCreated();
+        $this->assertSame([], Storage::disk('public')->allFiles());
+        $this->assertSame('database', $product->images()->sole()->disk);
     }
 
     /** Đổi mật khẩu thì thiết bị "ghi nhớ đăng nhập" cũ phải đăng nhập lại. */

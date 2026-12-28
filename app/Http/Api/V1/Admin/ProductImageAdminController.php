@@ -2,33 +2,47 @@
 
 namespace App\Http\Api\V1\Admin;
 
+use App\Domain\Catalog\ImageLibrary;
+use App\Domain\Catalog\MediaImage;
 use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductAdminService;
 use App\Domain\Catalog\ProductImage;
-use App\Support\StaticImage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 class ProductImageAdminController
 {
-    public function __construct(private ProductAdminService $service) {}
+    private const FILE_RULES = ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'];
 
-    /** Ảnh có sẵn trong repo và số sản phẩm đang dùng từng ảnh. */
+    public function __construct(private ProductAdminService $service, private ImageLibrary $library) {}
+
+    /** Kho ảnh: ảnh đã tải lên và ảnh trong repo, kèm số sản phẩm đang dùng. */
     public function library(): JsonResponse
     {
-        $used = ProductImage::where('disk', 'static')->selectRaw('path, count(*) as n')->groupBy('path')->pluck('n', 'path');
+        return response()->json(['data' => $this->library->all()]);
+    }
 
-        return response()->json(['data' => array_map(fn (string $path) => [
-            'path' => $path, 'name' => mb_substr($path, mb_strlen('products/')), 'url' => StaticImage::url($path), 'used' => (int) ($used[$path] ?? 0),
-        ], StaticImage::productLibrary())]);
+    public function upload(Request $request): JsonResponse
+    {
+        $data = $request->validate(['image' => ['required', ...self::FILE_RULES]]);
+        $image = $this->library->store($data['image']);
+
+        return response()->json(['data' => ['ref' => $image->ref(), 'name' => $image->name, 'url' => $image->url(), 'used' => 0, 'deletable' => true]], 201);
+    }
+
+    public function destroyMedia(MediaImage $media): Response
+    {
+        $this->library->delete($media);
+
+        return response()->noContent();
     }
 
     public function store(Request $request, Product $product): JsonResponse
     {
         $data = $request->validate([
             'library' => ['nullable', 'string', 'max:191'],
-            'image' => ['required_without:library', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image' => ['required_without:library', ...self::FILE_RULES],
             'alt' => ['nullable', 'string', 'max:191'],
         ]);
         $alt = $data['alt'] ?? null;

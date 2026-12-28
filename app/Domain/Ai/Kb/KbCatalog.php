@@ -5,6 +5,7 @@ namespace App\Domain\Ai\Kb;
 use App\Domain\Catalog\Enums\Purpose;
 use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductVariant;
+use App\Domain\Catalog\Traceability;
 use App\Domain\Order\CancelReason;
 use App\Domain\Payment\Gateways\SepayGateway;
 use App\Domain\Settings\Setting;
@@ -55,6 +56,10 @@ class KbCatalog
             if ($p->storage_guide) {
                 $lines[] = '## Bảo quản';
                 $lines[] = trim($p->storage_guide);
+            }
+            foreach (Traceability::text($p->traceability) as $title => $rows) {
+                $lines[] = "## {$title}";
+                array_push($lines, ...$rows);
             }
             $docs[] = [
                 'source_key' => "product:{$p->id}", 'doc_type' => 'product', 'source_id' => $p->id, 'title' => $p->name,

@@ -81,7 +81,7 @@ const stock = (r: Row) => r.variants.reduce((s, v) => s + v.available, 0);
   </div>
   <ConfirmDialog
     :open="confirming" danger :title="`Xóa ${picked.length} sản phẩm?`" confirm-label="Xóa sản phẩm" :busy="removing" :error="removeError"
-    message="Sản phẩm chưa có đơn sẽ bị xóa hẳn cùng biến thể, tồn kho và ảnh tải lên, không khôi phục được. Sản phẩm đã có đơn chỉ chuyển sang Ngừng bán để giữ lịch sử đơn."
+    message="Sản phẩm chưa có đơn sẽ bị xóa hẳn cùng biến thể và tồn kho, không khôi phục được. Ảnh đã tải lên vẫn ở trong kho ảnh. Sản phẩm đã có đơn chỉ chuyển sang Ngừng bán để giữ lịch sử đơn."
     @confirm="removePicked" @cancel="confirming = false"
   >
     <label class="mt-4 flex cursor-pointer gap-3 rounded-[10px] border border-paper-200 p-3 text-sm has-[:checked]:border-danger">

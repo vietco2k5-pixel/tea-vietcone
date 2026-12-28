@@ -6,6 +6,7 @@ use App\Domain\Catalog\Category;
 use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductQuery;
 use App\Domain\Catalog\ProductVariant;
+use App\Domain\Catalog\Traceability;
 use App\Domain\TeaGuide\TeaKnowledge;
 use App\Support\StaticImage;
 use Illuminate\Http\Request;
@@ -133,6 +134,7 @@ class PageSeo
                 $p->description, $p->origin ? 'Xuất xứ: '.$p->origin : null,
                 ...$variants->map(fn (ProductVariant $v) => $v->label().': '.number_format($v->price, 0, ',', '.').' đ')->all(),
                 $p->brewing_guide ? 'Cách pha: '.$p->brewing_guide : null, $p->storage_guide ? 'Bảo quản: '.$p->storage_guide : null,
+                ...array_map(fn ($title, $lines) => $title.'. '.implode('. ', $lines), array_keys($trace = Traceability::text($p->traceability)), $trace),
             ])),
             'links' => [['url' => self::siteUrl('san-pham').'?category='.$p->category->slug, 'text' => $p->category->name]],
             'json_ld' => [
