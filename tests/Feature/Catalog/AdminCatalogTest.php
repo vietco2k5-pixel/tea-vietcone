@@ -6,6 +6,7 @@ use App\Domain\Catalog\Category;
 use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductVariant;
 use App\Domain\Order\Order;
+use App\Domain\Returns\ReturnRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -119,6 +120,49 @@ class AdminCatalogTest extends TestCase
         $this->assertSame('inactive', $sold->fresh()->status->value);
         $this->assertSame($variant->id, $order->items()->first()->variant_id);
         $this->assertDatabaseHas('audit_logs', ['action' => 'product.deleted']);
+    }
+
+    public function test_permanent_remove_deletes_sold_products_but_keeps_old_orders_and_protects_live_ones(): void
+    {
+        $sell = function (array $order): array {
+            $variant = ProductVariant::factory()->for(Product::factory()->create(['status' => 'active']))->create();
+            $o = Order::factory()->create();
+            $o->forceFill($order)->save();
+            $o->items()->create(['variant_id' => $variant->id, 'product_name' => 'Chè cũ', 'variant_label' => 'Gói 100g', 'sku' => $variant->sku,
+                'unit_price' => 100000, 'quantity' => 2, 'line_total' => 200000]);
+
+            return [$variant->product, $o];
+        };
+        $old = ['status' => 'completed', 'completed_at' => now()->subDays(10), 'delivery_completed_at' => now()->subDays(10)];
+        $gone = [
+            $sell($old),
+            $sell(['status' => 'cancelled']),
+            $sell(['status' => 'shipping', 'user_id' => User::factory()->create(['email' => 'kh01@example.invalid'])->id]),
+        ];
+        $returning = $sell($old);
+        ReturnRequest::query()->create(['order_id' => $returning[1]->id, 'user_id' => $returning[1]->user_id, 'reason' => 'san_pham_loi', 'items' => [], 'status' => 'pending']);
+        $kept = [
+            $sell(['status' => 'shipping', 'idempotency_key' => 'seed-gia-mao']),
+            $sell(['status' => 'completed', 'completed_at' => now()->subDay(), 'delivery_completed_at' => now()->subDay()]),
+            $returning,
+        ];
+        $ids = array_map(fn ($p) => $p[0]->id, [...$gone, ...$kept]);
+
+        $this->actingAs($this->admin())->postJson('/api/v1/admin/products/remove', ['ids' => $ids, 'permanent' => true])
+            ->assertOk()->assertJsonPath('data', ['deleted' => 3, 'deactivated' => 3]);
+
+        foreach ($gone as [$product, $order]) {
+            $this->assertModelMissing($product);
+            $item = $order->items()->sole();
+            $this->assertNull($item->variant_id);
+            $this->assertSame(['Chè cũ', 200000], [$item->product_name, $item->line_total]);
+            $this->getJson("/api/v1/admin/orders/{$order->order_code}")->assertOk();
+        }
+        foreach ($kept as [$product, $order]) {
+            $this->assertSame('inactive', $product->fresh()->status->value);
+            $this->assertNotNull($order->items()->sole()->variant_id);
+        }
+        $this->getJson('/api/v1/admin/reports')->assertSuccessful();
     }
 
     public function test_admin_picks_product_image_from_repo_library(): void
