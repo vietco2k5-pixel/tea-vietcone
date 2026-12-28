@@ -22,7 +22,7 @@ class CartReminderVi extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $m = (new MailMessage)
-            ->subject('Giỏ hàng của quý khách còn sản phẩm chưa đặt – Chè Việt Tân Cương')
+            ->subject('Giỏ hàng của quý khách còn sản phẩm chưa đặt – Chè Thái Nguyên')
             ->greeting('Xin chào '.$notifiable->name.'!')
             ->line('Quý khách có sản phẩm đã thêm vào giỏ nhưng chưa thực hiện mua:');
         foreach ($this->items as $item) {
@@ -34,6 +34,6 @@ class CartReminderVi extends Notification
             ->action('Mở giỏ hàng', url('/gio-hang'))
             ->line('Nếu không còn nhu cầu, xin hãy xóa sản phẩm khỏi giỏ, hoặc hệ thống sẽ tự xóa sau '
                 .config('shop.cart.remove_after_days').' ngày (từ '.$this->removeAt->timezone('Asia/Ho_Chi_Minh')->format('H:i d/m/Y').').')
-            ->salutation('Trân trọng, Chè Việt Tân Cương');
+            ->salutation('Trân trọng, Chè Thái Nguyên');
     }
 }

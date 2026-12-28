@@ -23,8 +23,8 @@ async function onSubmit() {
 const channels = [
   { icon: 'phone', label: 'Điện thoại', value: '0379 386 955', href: 'tel:0379386955' },
   { icon: 'chat', label: 'Zalo', value: '0379 386 955', href: 'https://zalo.me/0379386955' },
-  { icon: 'mail', label: 'Email', value: 'lienhe@cheviet.example', href: 'mailto:lienhe@cheviet.example' },
-  { icon: 'map', label: 'Địa chỉ', value: 'Xã Tân Cương, Thái Nguyên', href: '' },
+  { icon: 'mail', label: 'Email', value: 'vietco2k5@gmail.com', href: 'mailto:vietco2k5@gmail.com' },
+  { icon: 'map', label: 'Địa chỉ', value: 'Thái Nguyên, Việt Nam', href: '' },
 ];
 </script>
 

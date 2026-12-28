@@ -20,11 +20,11 @@ class ResetPasswordVi extends ResetPassword
         $minutes = config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
 
         return (new MailMessage)
-            ->subject('Đặt lại mật khẩu – Chè Việt Tân Cương')
+            ->subject('Đặt lại mật khẩu – Chè Thái Nguyên')
             ->greeting('Xin chào!')
             ->line('Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn.')
             ->action('Đặt lại mật khẩu', $url)
             ->line("Liên kết có hiệu lực trong {$minutes} phút. Nếu bạn không yêu cầu, hãy bỏ qua email này.")
-            ->salutation('Trân trọng, Chè Việt Tân Cương');
+            ->salutation('Trân trọng, Chè Thái Nguyên');
     }
 }

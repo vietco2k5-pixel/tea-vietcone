@@ -14,7 +14,7 @@ class ReplyWriter
     public function write(string $question, AdvisorReply $draft): string
     {
         return $this->llm->chat([
-            ['role' => 'system', 'content' => 'Bạn là nhân viên tư vấn của cửa hàng chè Tân Cương. Trả lời bằng tiếng Việt, thân thiện, tối đa 120 từ, không dùng markdown. '
+            ['role' => 'system', 'content' => 'Bạn là nhân viên tư vấn của cửa hàng chè Thái Nguyên. Trả lời bằng tiếng Việt, thân thiện, tối đa 120 từ, không dùng markdown. '
                 .'Chỉ dùng thông tin trong phần DỮ LIỆU; không nêu sản phẩm, mã, giá hay chính sách nào khác; không nói chè chữa được bệnh. '
                 .'Nếu DỮ LIỆU ghi không có sản phẩm phù hợp thì nói rõ là không có và gợi ý khách đổi ngân sách hoặc loại chè.'],
             ['role' => 'user', 'content' => 'Câu hỏi: '.PiiScrubber::scrub($question)."\n\nDỮ LIỆU:\n".$this->context($draft)],

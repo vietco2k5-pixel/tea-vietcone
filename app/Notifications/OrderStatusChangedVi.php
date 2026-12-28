@@ -27,16 +27,16 @@ class OrderStatusChangedVi extends Notification
             OrderStatus::Confirmed => 'Cửa hàng đã xác nhận đơn và sẽ chuẩn bị hàng sớm.',
             OrderStatus::Shipping => 'Đơn đã được bàn giao cho đơn vị vận chuyển'.($o->tracking_code ? ", mã vận đơn {$o->tracking_code}" : '').'.',
             OrderStatus::DeliveryFailed => 'Lần giao vừa rồi chưa thành công. Cửa hàng sẽ liên hệ để sắp xếp giao lại.',
-            OrderStatus::Completed => 'Đơn đã giao thành công. Cảm ơn bạn đã tin chọn chè Tân Cương. Bạn có thể tải phiếu bán hàng trong trang đơn hàng.',
+            OrderStatus::Completed => 'Đơn đã giao thành công. Cảm ơn bạn đã tin chọn chè Thái Nguyên. Bạn có thể tải phiếu bán hàng trong trang đơn hàng.',
             OrderStatus::Cancelled => 'Đơn đã bị hủy'.($this->note ? ": {$this->note}" : '.'),
             default => 'Trạng thái đơn: '.$this->status->label().'.',
         };
 
         return (new MailMessage)
-            ->subject("Đơn {$o->order_code}: {$this->status->label()} – Chè Việt Tân Cương")
+            ->subject("Đơn {$o->order_code}: {$this->status->label()} – Chè Thái Nguyên")
             ->greeting('Xin chào '.$o->recipient_name.'!')
             ->line($line)
             ->action('Xem đơn hàng', url('/tai-khoan/don-hang/'.$o->order_code))
-            ->salutation('Trân trọng, Chè Việt Tân Cương');
+            ->salutation('Trân trọng, Chè Thái Nguyên');
     }
 }

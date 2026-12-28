@@ -21,11 +21,11 @@ class VerifyEmailVi extends VerifyEmail
     protected function buildMailMessage($url): MailMessage
     {
         return (new MailMessage)
-            ->subject('Xác minh địa chỉ email – Chè Việt Tân Cương')
+            ->subject('Xác minh địa chỉ email – Chè Thái Nguyên')
             ->greeting('Xin chào!')
-            ->line('Cảm ơn bạn đã đăng ký tài khoản tại Chè Việt Tân Cương. Vui lòng bấm nút bên dưới để xác minh email.')
+            ->line('Cảm ơn bạn đã đăng ký tài khoản tại Chè Thái Nguyên. Vui lòng bấm nút bên dưới để xác minh email.')
             ->action('Xác minh email', $url)
             ->line('Liên kết có hiệu lực trong '.self::EXPIRE_MINUTES.' phút. Nếu bạn không đăng ký, hãy bỏ qua email này.')
-            ->salutation('Trân trọng, Chè Việt Tân Cương');
+            ->salutation('Trân trọng, Chè Thái Nguyên');
     }
 }

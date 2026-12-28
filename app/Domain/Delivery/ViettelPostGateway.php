@@ -113,7 +113,7 @@ class ViettelPostGateway implements CarrierGateway
         $items = $o->items;
         $weight = fn (OrderItem $i) => (int) ($i->variant?->weight_g ?? 0) * $i->quantity;
         $first = $items->first();
-        $name = $first ? $first->product_name.($items->count() > 1 ? ' và '.($items->count() - 1).' sản phẩm khác' : '') : 'Chè Tân Cương';
+        $name = $first ? $first->product_name.($items->count() > 1 ? ' và '.($items->count() - 1).' sản phẩm khác' : '') : 'Chè Thái Nguyên';
         $cod = $o->payment_method === PaymentMethod::Cod && $o->payment_status !== PaymentStatus::Paid;
         $store = config('shop.store');
 
@@ -126,7 +126,7 @@ class ViettelPostGateway implements CarrierGateway
             'RECEIVER_ADDRESS' => $o->shipping_address,
             'RECEIVER_PHONE' => $o->recipient_phone,
             'PRODUCT_NAME' => $name,
-            'PRODUCT_DESCRIPTION' => 'Chè Tân Cương, hàng dễ hút ẩm',
+            'PRODUCT_DESCRIPTION' => 'Chè Thái Nguyên, hàng dễ hút ẩm',
             'PRODUCT_QUANTITY' => (int) $items->sum('quantity'),
             'PRODUCT_PRICE' => (int) $o->subtotal,
             'PRODUCT_WEIGHT' => max(1, (int) $items->sum($weight)),

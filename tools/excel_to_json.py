@@ -1,4 +1,4 @@
-"""Chuyển kho_du_lieu_che_tan_cuong.xlsx thành JSON cho seeder (đã đổi sang thương hiệu "Chè Việt Tân Cương").
+"""Chuyển kho_du_lieu_che_tan_cuong.xlsx thành JSON cho seeder (đã đổi sang thương hiệu "Chè Thái Nguyên").
 
 Cách dùng: python3 tools/excel_to_json.py <file.xlsx> <thư_mục_ra>
 - Gộp các SKU cùng thương hiệu gốc + tên gốc thành một sản phẩm, mỗi SKU là một biến thể (giữ mã TC001…TC040).
@@ -15,7 +15,7 @@ import openpyxl
 
 OLD_BRANDS = ['Chè Tân Cương Thái Nguyên', 'Trà Đại Gia', 'Hảo Đạt', 'Tiến Yên', 'Hải Trà', 'Đại Gia']
 CATEGORY = {
-    1: ('Chè xanh đặc sản', 'dac_san', 'Chè xanh Tân Cương sao suốt truyền thống, hương cốm, nước xanh vàng.'),
+    1: ('Chè xanh đặc sản', 'dac_san', 'Chè xanh Thái Nguyên sao suốt truyền thống, hương cốm, nước xanh vàng.'),
     2: ('Chè móc câu', 'moc_cau', 'Búp chè cuộn cong như lưỡi câu, vị đậm, hậu ngọt sâu.'),
     3: ('Chè nõn tôm', 'non_tom', 'Búp non một tôm một lá, nước trong, vị dịu và thơm.'),
     4: ('Chè đinh', 'dinh', 'Chỉ hái phần nõn nhỏ như chiếc đinh, dòng chè cao cấp nhất.'),
@@ -26,7 +26,7 @@ PURPOSE = {'uống hàng ngày': 'uong_hang_ngay', 'quà biếu': 'qua_bieu'}
 PACKAGING = {'gói': 'goi', 'hộp': 'hop'}
 TASTE_TEXT = {
     'diu': 'vị dịu, ít chát', 'diu_nhe': 'vị dịu nhẹ, thanh', 'dam_vua': 'vị đậm vừa, cân bằng',
-    'dam': 'vị đậm, chát mạnh và hậu ngọt rõ', 'chua_xac_dinh': 'hương vị đặc trưng vùng Tân Cương',
+    'dam': 'vị đậm, chát mạnh và hậu ngọt rõ', 'chua_xac_dinh': 'hương vị đặc trưng vùng Thái Nguyên',
 }
 BREWING = {
     'moc_cau': 'Tráng ấm chén bằng nước sôi. Dùng 5–7 g chè cho ấm 150 ml, nước 85–90 °C. Tráng chè nhanh 5 giây rồi bỏ nước đầu. Hãm 30–45 giây cho nước đầu, các nước sau tăng thêm 10–15 giây. Pha được 3–4 nước.',
@@ -41,10 +41,10 @@ NAME_BY_SKU = {
     'TC005': 'Chè nõn tôm đặc biệt', 'TC007': 'Chè xanh đặc sản', 'TC008': 'Hộp quà chè đinh',
     'TC009': 'Hộp quà chè móc câu', 'TC010': 'Chè nõn tôm thượng hạng', 'TC011': 'Chè đinh đặc sản',
     'TC012': 'Chè nõn tôm hảo hạng', 'TC013': 'Hộp quà chè nõn tôm', 'TC014': 'Chè móc câu búp nhỏ',
-    'TC015': 'Hộp quà chè xanh Tân Cương', 'TC016': 'Chè nõn tôm Hồng Thái', 'TC017': 'Chè xanh sao suốt',
+    'TC015': 'Hộp quà chè xanh Thái Nguyên', 'TC016': 'Chè nõn tôm Hồng Thái', 'TC017': 'Chè xanh sao suốt',
     'TC018': 'Chè nõn tôm truyền thống', 'TC020': 'Hộp quà chè đinh thượng hạng',
-    'TC021': 'Trà tuyển chọn hộp sơn mài', 'TC022': 'Trà tuyển chọn hộp gỗ cao cấp', 'TC023': 'Chè xanh Tân Cương',
-    'TC024': 'Chè đinh Tân Cương', 'TC025': 'Chè móc câu Tân Cương', 'TC027': 'Chè nõn tôm Tân Cương',
+    'TC021': 'Trà tuyển chọn hộp sơn mài', 'TC022': 'Trà tuyển chọn hộp gỗ cao cấp', 'TC023': 'Chè xanh Thái Nguyên',
+    'TC024': 'Chè đinh Thái Nguyên', 'TC025': 'Chè móc câu Thái Nguyên', 'TC027': 'Chè nõn tôm Thái Nguyên',
     'TC028': 'Trà tuyển chọn hảo hạng', 'TC029': 'Chè móc câu gia đình', 'TC032': 'Chè nõn tôm gia đình',
     'TC035': 'Chè đinh nõn', 'TC039': 'Chè nõn tôm búp đều', 'TC040': 'Chè đinh cao cấp',
 }
@@ -53,7 +53,7 @@ STORAGE = 'Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực 
 
 def strip_brand(text: str) -> str:
     for b in OLD_BRANDS:
-        text = text.replace(b, 'Tân Cương' if text.strip().endswith(b) and 'Trà xanh' in text else '')
+        text = text.replace(b, 'Thái Nguyên' if text.strip().endswith(b) and 'Trà xanh' in text else '')
     return re.sub(r'\s+', ' ', re.sub(r'\s+–\s*$', '', text)).strip(' –')
 
 
@@ -100,8 +100,8 @@ def main(xlsx: str, out: str) -> None:
         purposes = sorted({PURPOSE[(r['purpose'] or '').strip()] for r in items if r['purpose']})
         weights = ', '.join(f"{r['weight_g']}g" for r in items)
         packs = sorted({r['packaging'] for r in items})
-        short = f'{cat_name} vùng Tân Cương, Thái Nguyên, {TASTE_TEXT[taste]}.'
-        desc = (f'{name} thuộc dòng {cat_name.lower()} của Chè Việt Tân Cương, được chọn từ các vùng chè Tân Cương, '
+        short = f'{cat_name} vùng Thái Nguyên, {TASTE_TEXT[taste]}.'
+        desc = (f'{name} thuộc dòng {cat_name.lower()} của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên, '
                 f'Thái Nguyên. {CATEGORY[first["category_id"]][2]} Sản phẩm có {TASTE_TEXT[taste]}, '
                 f'phù hợp {"làm quà biếu" if "qua_bieu" in purposes else "uống hằng ngày"}. '
                 f'Quy cách: {" và ".join(packs)}, khối lượng {weights}.')

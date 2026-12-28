@@ -8,7 +8,7 @@ import Icon from '@/components/ui/Icon.vue';
     <div class="container-page grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:py-14 lg:grid-cols-4">
       <div class="col-span-2 space-y-4 lg:col-span-1">
         <BrandLogo inverse />
-        <p class="max-w-xs text-lg leading-relaxed font-medium">Chè Tân Cương chọn từ những đồi chè quanh hồ Núi Cốc, đóng gói tại Thái Nguyên và giao tận tay bạn.</p>
+        <p class="max-w-xs text-lg leading-relaxed font-medium">Chè chọn từ những đồi chè quanh hồ Núi Cốc, đóng gói tại Thái Nguyên và giao tận tay bạn.</p>
       </div>
       <div>
         <h2 class="mb-4 text-xl text-white">Mua sắm</h2>
@@ -32,7 +32,7 @@ import Icon from '@/components/ui/Icon.vue';
       <div class="col-span-2 lg:col-span-1">
         <h2 class="mb-4 text-xl text-white">Liên hệ</h2>
         <ul class="space-y-3 text-sm">
-          <li class="flex gap-2"><Icon name="map" :size="18" class="mt-0.5 shrink-0" />Xã Tân Cương, Thái Nguyên</li>
+          <li class="flex gap-2"><Icon name="map" :size="18" class="mt-0.5 shrink-0" />Thái Nguyên, Việt Nam</li>
           <li class="flex gap-2"><Icon name="phone" :size="18" class="mt-0.5 shrink-0" /><a href="tel:0379386955" class="hover:underline underline-offset-4">0379 386 955</a></li>
           <li class="flex gap-2"><Icon name="mail" :size="18" class="mt-0.5 shrink-0" /><a href="mailto:vietco2k5@gmail.com" class="hover:underline underline-offset-4">vietco2k5@gmail.com</a></li>
         </ul>
@@ -40,7 +40,7 @@ import Icon from '@/components/ui/Icon.vue';
     </div>
     <div class="border-t border-white/20">
       <div class="container-page flex flex-col gap-2 py-5 text-xs text-white/80 sm:flex-row sm:justify-between">
-        <p>© 2026 Chè Tân Cương</p>
+        <p>© 2026 Chè Thái Nguyên</p>
       </div>
     </div>
   </footer>

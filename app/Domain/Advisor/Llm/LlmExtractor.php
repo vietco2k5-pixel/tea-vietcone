@@ -60,7 +60,7 @@ class LlmExtractor
         $list = fn (string $class) => implode(', ', array_map(fn ($c) => $c->value, $class::cases()));
 
         return <<<TXT
-        Bạn trích thông tin từ câu hỏi mua chè của khách cửa hàng chè Tân Cương. Chỉ trả về MỘT đối tượng JSON, không giải thích.
+        Bạn trích thông tin từ câu hỏi mua chè của khách cửa hàng chè Thái Nguyên. Chỉ trả về MỘT đối tượng JSON, không giải thích.
         Khóa và miền giá trị (không nhắc tới thì để null, không được đoán):
         - intent: một trong buy, brewing, storage, product_info, compare, policy, other
         - max_budget, min_budget: số nguyên VND ("200k" = 200000, "1tr5" = 1500000; "khoảng X" thì min = 0.8X, max = 1.2X; "đổi từ X lên Y" thì max = Y)

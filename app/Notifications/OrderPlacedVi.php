@@ -20,7 +20,7 @@ class OrderPlacedVi extends Notification
     {
         $o = $this->order;
         $m = (new MailMessage)
-            ->subject("Đã nhận đơn {$o->order_code} – Chè Việt Tân Cương")
+            ->subject("Đã nhận đơn {$o->order_code} – Chè Thái Nguyên")
             ->greeting('Xin chào '.$o->recipient_name.'!')
             ->line("Cửa hàng đã nhận đơn {$o->order_code}, tổng thanh toán ".number_format($o->total_amount, 0, ',', '.').' đ.')
             ->line('Phương thức thanh toán: '.$o->payment_method->label().'.');
@@ -29,6 +29,6 @@ class OrderPlacedVi extends Notification
         }
 
         return $m->action('Xem đơn hàng', url('/tai-khoan/don-hang/'.$o->order_code))
-            ->salutation('Trân trọng, Chè Việt Tân Cương');
+            ->salutation('Trân trọng, Chè Thái Nguyên');
     }
 }

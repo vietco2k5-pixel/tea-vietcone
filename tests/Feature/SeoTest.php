@@ -36,7 +36,7 @@ class SeoTest extends TestCase
         config(['seo.site_url' => 'https://che.test']);
         $this->product();
         $res = $this->get('/san-pham/che-moc-cau-thu')->assertOk()
-            ->assertSee('<title>Chè móc câu thử | Chè Việt Tân Cương</title>', false)
+            ->assertSee('<title>Chè móc câu thử | Chè Thái Nguyên</title>', false)
             ->assertSee('<meta name="description" content="Vị đậm, hậu ngọt. Giá từ 120.000 đ, giao toàn quốc.">', false)
             ->assertSee('<link rel="canonical" href="https://che.test/san-pham/che-moc-cau-thu">', false)
             ->assertDontSee('noindex');

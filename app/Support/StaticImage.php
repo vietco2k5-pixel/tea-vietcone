@@ -27,6 +27,18 @@ class StaticImage
         return asset('images/'.str_replace('%2F', '/', rawurlencode($path))).(is_file($file) ? '?v='.hash_file('crc32b', $file) : '');
     }
 
+    /** Địa chỉ logo cửa hàng: chép file vào public/images/logo.(svg|png|webp|jpg) là web tự dùng. */
+    public static function logo(): ?string
+    {
+        foreach (['svg', 'png', 'webp', 'jpg'] as $ext) {
+            if (is_file(public_path("images/logo.{$ext}"))) {
+                return self::url("logo.{$ext}");
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Ảnh có thể chọn cho sản phẩm, đường dẫn tính từ public/images, xếp theo tên.
      *

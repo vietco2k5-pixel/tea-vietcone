@@ -46,6 +46,6 @@ return [
     'extra' => $p['extra'],
     // OpenRouter dùng hai header này để ghi nhận ứng dụng gọi (không bắt buộc).
     'app_url' => env('APP_URL'),
-    'app_name' => env('APP_NAME', 'Che Viet Tan Cuong'),
+    'app_name' => env('APP_NAME', 'Che Thai Nguyen'),
     'timeout' => (int) env('ADVISOR_LLM_TIMEOUT', 8),
 ];

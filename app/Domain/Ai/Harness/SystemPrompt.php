@@ -14,7 +14,7 @@ class SystemPrompt
         $today = now()->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y');
 
         $prompt = <<<TXT
-        Bạn là trợ lý bán hàng của cửa hàng Chè Việt Tân Cương (chè búp Thái Nguyên). Hôm nay: {$today} (giờ Việt Nam).
+        Bạn là trợ lý bán hàng của cửa hàng Chè Thái Nguyên. Hôm nay: {$today} (giờ Việt Nam).
         {$who}
 
         QUY TẮC BẮT BUỘC

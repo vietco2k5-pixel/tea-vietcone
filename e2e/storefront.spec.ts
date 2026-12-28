@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 
 test('fr02 trang chủ có header 7 mục và nút chat nổi', async ({ page, isMobile }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chè búp Tân Cương');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(/Chè búp Thái\sNguyên/);
   if (!isMobile) {
     await expect(page.locator('[data-test="main-nav"] > li')).toHaveCount(7);
   }

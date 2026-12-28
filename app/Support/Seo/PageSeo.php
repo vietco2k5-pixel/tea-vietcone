@@ -91,7 +91,7 @@ class PageSeo
                 ['@type' => 'WebSite', 'name' => $name, 'url' => self::siteUrl(), 'inLanguage' => 'vi'],
                 [
                     '@type' => 'Store', 'name' => $name, 'url' => self::siteUrl(), 'telephone' => config('seo.phone'), 'image' => $this->shareImage(),
-                    'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Tân Cương', 'addressRegion' => 'Thái Nguyên', 'addressCountry' => 'VN'],
+                    'address' => ['@type' => 'PostalAddress', 'addressRegion' => 'Thái Nguyên', 'addressCountry' => 'VN'],
                     'openingHours' => 'Mo-Su 07:30-21:00',
                 ],
             ],
@@ -112,7 +112,7 @@ class PageSeo
         $url = self::siteUrl('san-pham').'?category='.$category->slug;
 
         return $this->page([
-            'title' => $category->name, 'description' => $this->shorten($category->description ?: "{$category->name} Tân Cương, Thái Nguyên. ".$page['description']),
+            'title' => $category->name, 'description' => $this->shorten($category->description ?: "{$category->name} Thái Nguyên. ".$page['description']),
         ], $url, $extra + ['json_ld' => [$this->breadcrumb([['Trang chủ', self::siteUrl()], ['Sản phẩm', self::siteUrl('san-pham')], [$category->name, $url]])]]);
     }
 
@@ -166,7 +166,7 @@ class PageSeo
 
         return $extra + [
             'status' => 200,
-            'title' => str_contains($title, 'Chè Việt') ? $title : "{$title} | {$site}",
+            'title' => str_contains($title, $site) ? $title : "{$title} | {$site}",
             'heading' => $page['heading'] ?? $title,
             'description' => $page['description'],
             'canonical' => $path === null ? null : (str_starts_with($path, 'http') ? $path : self::siteUrl($path)),

@@ -27,7 +27,7 @@ const product = ref<AdminProduct | null>(null);
 const categories = ref<{ id: number; name: string }[]>([]);
 
 const blank = {
-  category_id: '' as number | '', name: '', tea_type: 'moc_cau', origin: 'Tân Cương, Thái Nguyên', short_description: '', description: '',
+  category_id: '' as number | '', name: '', tea_type: 'moc_cau', origin: 'Thái Nguyên, Việt Nam', short_description: '', description: '',
   taste: 'dam', astringency: 3 as number | null, purposes: ['uong_hang_ngay'] as string[], brewing_guide: '', storage_guide: '', status: 'draft', is_featured: false,
 };
 const { data, errors, message, busy, submit } = useForm({ ...blank });

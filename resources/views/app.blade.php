@@ -30,7 +30,12 @@
     @foreach ($seo['json_ld'] as $ld)
     <script type="application/ld+json">{!! \App\Support\Seo\PageSeo::encodeJsonLd($ld) !!}</script>
     @endforeach
+    @if ($logo = \App\Support\StaticImage::logo())
+    <meta name="brand-logo" content="{{ $logo }}">
+    <link rel="icon" href="{{ $logo }}">
+    @else
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    @endif
     <meta name="theme-color" content="#0a5a36">
     @vite(['resources/css/app.css', 'resources/js/main.ts'])
 </head>

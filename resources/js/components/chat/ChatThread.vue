@@ -53,7 +53,7 @@ function fromVoice(text: string) {
     <ol ref="list" class="flex-1 space-y-4 overflow-y-auto scroll-smooth px-4 py-4" aria-live="polite" data-test="chat-messages">
       <li class="flex">
         <p class="max-w-[85%] rounded-2xl rounded-bl-md bg-leaf-100 px-4 py-2.5 text-sm leading-relaxed text-ink">
-          Xin chào! Mình là trợ lý chè của Chè Việt. Bạn cho mình biết mua chè để làm gì, ngân sách khoảng bao nhiêu và thích vị đậm hay dịu nhé.
+          Xin chào! Mình là trợ lý chè của Chè Thái Nguyên. Bạn cho mình biết mua chè để làm gì, ngân sách khoảng bao nhiêu và thích vị đậm hay dịu nhé.
         </p>
       </li>
       <li v-for="m in advisor.messages" :key="m.id" :class="m.role === 'user' ? 'flex justify-end' : 'flex flex-col items-start gap-2'">

@@ -2,7 +2,7 @@
 import TeaArt from '@/components/art/TeaArt.vue';
 
 const items = [
-  { art: 'bud', title: 'Chè vùng Tân Cương' },
+  { art: 'bud', title: 'Chè vùng Thái Nguyên' },
   { art: 'pot', title: 'Ghi rõ loại búp và vị' },
   { art: 'truck', title: 'Giao hàng toàn quốc' },
   { art: 'return', title: 'Đổi trả trong 3 ngày' },

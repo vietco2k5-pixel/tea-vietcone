@@ -36,7 +36,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/',
     component: ShopLayout,
     children: [
-      { path: '', component: HomePage, meta: { title: 'Chè Việt Tân Cương – Chè búp Thái Nguyên' } },
+      { path: '', component: HomePage, meta: { title: 'Chè Thái Nguyên – Chè búp hái sớm, sao tay' } },
       { path: 'san-pham', component: () => import('@/pages/ProductListPage.vue'), meta: { title: 'Sản phẩm' } },
       { path: 'san-pham/:slug', component: () => import('@/pages/ProductDetailPage.vue') },
       { path: 'qua-bieu', component: () => import('@/pages/ProductListPage.vue'), props: { gift: true }, meta: { title: 'Quà biếu' } },
@@ -92,7 +92,7 @@ router.beforeEach((to) => {
 
 router.afterEach((to) => {
   const t = to.meta.title as string | undefined;
-  if (t) document.title = t.includes('Chè Việt') ? t : `${t} | Chè Việt Tân Cương`;
+  if (t) document.title = t.includes('Chè Thái Nguyên') ? t : `${t} | Chè Thái Nguyên`;
   // Máy chủ ghi canonical cho trang mở đầu; chuyển trang trong SPA phải cập nhật, nếu không nút Chia sẻ của điện thoại gửi nhầm địa chỉ cũ.
   const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (canonical) {

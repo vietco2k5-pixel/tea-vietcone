@@ -30,7 +30,7 @@ async function load(slug: string) {
   buying.value = null;
   try {
     product.value = (await api.get<{ data: ProductDetail }>(`/products/${encodeURIComponent(slug)}`)).data;
-    document.title = `${product.value.name} | Chè Việt Tân Cương`;
+    document.title = `${product.value.name} | Chè Thái Nguyên`;
     related.value = (await api.get<{ data: Card[] }>(`/products/${encodeURIComponent(slug)}/related`)).data;
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) notFound.value = true;

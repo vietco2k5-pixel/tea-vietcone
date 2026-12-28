@@ -40,7 +40,7 @@ const justPaid = route.query['thanh-toan'] === '1';
 async function load() {
   try {
     order.value = (await api.get<{ data: Order }>(`/orders/${encodeURIComponent(code)}`)).data;
-    document.title = `Đơn ${code} | Chè Việt Tân Cương`;
+    document.title = `Đơn ${code} | Chè Thái Nguyên`;
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) notFound.value = true;
     else throw e;
