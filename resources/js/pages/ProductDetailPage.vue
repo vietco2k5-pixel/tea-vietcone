@@ -11,6 +11,7 @@ import BuyNowDialog from '@/components/product/BuyNowDialog.vue';
 import TasteMeter from '@/components/product/TasteMeter.vue';
 import ProductCard from '@/components/product/ProductCard.vue';
 import NotFoundPage from './NotFoundPage.vue';
+import TraceSections from '@/components/product/TraceSections.vue';
 import Accordion from '@/components/ui/Accordion.vue';
 import Icon from '@/components/ui/Icon.vue';
 
@@ -29,7 +30,7 @@ async function load(slug: string) {
   buying.value = null;
   try {
     product.value = (await api.get<{ data: ProductDetail }>(`/products/${encodeURIComponent(slug)}`)).data;
-    document.title = `${product.value.name} | Chè Việt Tân Cương`;
+    document.title = `${product.value.name} | Chè Thái Nguyên`;
     related.value = (await api.get<{ data: Card[] }>(`/products/${encodeURIComponent(slug)}/related`)).data;
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) notFound.value = true;
@@ -82,7 +83,7 @@ async function onAdd(e: { variantId: number; quantity: number }) {
           </button>
 
           <div class="mt-8 space-y-4">
-            <Accordion v-if="product.description" title="Mô tả" open><p class="whitespace-pre-line">{{ product.description }}</p></Accordion>
+            <Accordion v-if="product.description && !product.traceability?.sections.length" title="Mô tả" open><p class="whitespace-pre-line">{{ product.description }}</p></Accordion>
             <Accordion v-if="brewSteps.length" title="Cách pha">
               <ol class="space-y-2">
                 <li v-for="(s, i) in brewSteps" :key="i" class="flex gap-3"><b class="font-display text-lg leading-6 text-tea-700">{{ i + 1 }}</b><span>{{ s }}</span></li>
@@ -96,6 +97,7 @@ async function onAdd(e: { variantId: number; quantity: number }) {
           </div>
         </div>
       </div>
+      <TraceSections v-if="product.traceability" :key="product.id" class="mt-12 sm:mt-16" :trace="product.traceability" :name="product.name" />
     </div>
 
     <section v-if="related.length" class="mt-10 bg-leaf-100 py-14 sm:py-16">

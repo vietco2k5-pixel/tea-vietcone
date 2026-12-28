@@ -6,6 +6,7 @@ use App\Domain\Catalog\Category;
 use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductQuery;
 use App\Domain\Catalog\ProductVariant;
+use App\Domain\Catalog\Traceability;
 use App\Domain\TeaGuide\TeaKnowledge;
 use App\Support\StaticImage;
 use Illuminate\Http\Request;
@@ -90,7 +91,7 @@ class PageSeo
                 ['@type' => 'WebSite', 'name' => $name, 'url' => self::siteUrl(), 'inLanguage' => 'vi'],
                 [
                     '@type' => 'Store', 'name' => $name, 'url' => self::siteUrl(), 'telephone' => config('seo.phone'), 'image' => $this->shareImage(),
-                    'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Tân Cương', 'addressRegion' => 'Thái Nguyên', 'addressCountry' => 'VN'],
+                    'address' => ['@type' => 'PostalAddress', 'addressRegion' => 'Thái Nguyên', 'addressCountry' => 'VN'],
                     'openingHours' => 'Mo-Su 07:30-21:00',
                 ],
             ],
@@ -111,7 +112,7 @@ class PageSeo
         $url = self::siteUrl('san-pham').'?category='.$category->slug;
 
         return $this->page([
-            'title' => $category->name, 'description' => $this->shorten($category->description ?: "{$category->name} Tân Cương, Thái Nguyên. ".$page['description']),
+            'title' => $category->name, 'description' => $this->shorten($category->description ?: "{$category->name} Thái Nguyên. ".$page['description']),
         ], $url, $extra + ['json_ld' => [$this->breadcrumb([['Trang chủ', self::siteUrl()], ['Sản phẩm', self::siteUrl('san-pham')], [$category->name, $url]])]]);
     }
 
@@ -133,6 +134,7 @@ class PageSeo
                 $p->description, $p->origin ? 'Xuất xứ: '.$p->origin : null,
                 ...$variants->map(fn (ProductVariant $v) => $v->label().': '.number_format($v->price, 0, ',', '.').' đ')->all(),
                 $p->brewing_guide ? 'Cách pha: '.$p->brewing_guide : null, $p->storage_guide ? 'Bảo quản: '.$p->storage_guide : null,
+                ...array_map(fn ($title, $lines) => $title.'. '.implode('. ', $lines), array_keys($trace = Traceability::text($p->traceability)), $trace),
             ])),
             'links' => [['url' => self::siteUrl('san-pham').'?category='.$p->category->slug, 'text' => $p->category->name]],
             'json_ld' => [
@@ -164,7 +166,7 @@ class PageSeo
 
         return $extra + [
             'status' => 200,
-            'title' => str_contains($title, 'Chè Việt') ? $title : "{$title} | {$site}",
+            'title' => str_contains($title, $site) ? $title : "{$title} | {$site}",
             'heading' => $page['heading'] ?? $title,
             'description' => $page['description'],
             'canonical' => $path === null ? null : (str_starts_with($path, 'http') ? $path : self::siteUrl($path)),

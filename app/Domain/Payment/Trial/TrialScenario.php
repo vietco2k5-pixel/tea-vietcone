@@ -109,7 +109,7 @@ class TrialScenario
         $sepay = config('services.sepay');
         config(['services.sepay' => array_merge($sepay, [
             'bank' => $sepay['bank'] ?: 'Vietcombank', 'account_no' => $sepay['account_no'] ?: '0000000000',
-            'account_name' => $sepay['account_name'] ?: 'CHE VIET TAN CUONG', 'api_key' => $sepay['api_key'] ?: 'trial-'.Str::random(24),
+            'account_name' => $sepay['account_name'] ?: 'CHE THAI NGUYEN', 'api_key' => $sepay['api_key'] ?: 'trial-'.Str::random(24),
         ])]);
     }
 

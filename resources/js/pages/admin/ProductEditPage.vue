@@ -1,17 +1,21 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { api, ApiError } from '@/api/client';
+import { api, firstError } from '@/api/client';
 import { money, PACKAGING, PRODUCT_STATUS, PURPOSE, TASTE, TEA_TYPES } from '@/format';
 import { useUiStore } from '@/stores/ui';
 import { useForm } from '@/composables/useForm';
 import TextField from '@/components/form/TextField.vue';
 import Icon from '@/components/ui/Icon.vue';
+import ImageAdder, { type LibraryImage } from '@/components/admin/ImageAdder.vue';
+import TraceabilityEditor from '@/components/admin/TraceabilityEditor.vue';
+import { fromTraceForm, toTraceForm, type TraceData } from '@/traceability';
 
 interface AdminVariant { id: number; sku: string; weight_g: number; packaging: string; price: number; compare_at_price: number | null; status: string; on_hand: number; reserved: number; available: number }
 interface AdminProduct {
   id: number; category_id: number; name: string; slug: string; tea_type: string; origin: string; short_description: string | null; description: string | null;
   taste: string; astringency: number | null; purposes: string[]; brewing_guide: string | null; storage_guide: string | null; status: string; is_featured: boolean;
+  traceability: TraceData | null; traceability_images: Record<string, string>;
   images?: { id: number; url: string; alt: string | null; is_primary: boolean }[]; variants?: AdminVariant[];
 }
 
@@ -23,15 +27,21 @@ const product = ref<AdminProduct | null>(null);
 const categories = ref<{ id: number; name: string }[]>([]);
 
 const blank = {
-  category_id: '' as number | '', name: '', slug: '', tea_type: 'moc_cau', origin: 'Tân Cương, Thái Nguyên', short_description: '', description: '',
+  category_id: '' as number | '', name: '', tea_type: 'moc_cau', origin: 'Thái Nguyên, Việt Nam', short_description: '', description: '',
   taste: 'dam', astringency: 3 as number | null, purposes: ['uong_hang_ngay'] as string[], brewing_guide: '', storage_guide: '', status: 'draft', is_featured: false,
 };
 const { data, errors, message, busy, submit } = useForm({ ...blank });
+const trace = ref(toTraceForm());
+const traceUrls = ref<Record<string, string>>({});
+/* Ảnh đã chọn khi thêm sản phẩm mới, gắn vào sản phẩm lúc lưu. Ảnh đầu tiên là ảnh chính. */
+const pending = ref<LibraryImage[]>([]);
 
 async function load() {
   if (!id.value) {
     // Đặt giá trị mặc định trước khi tải danh mục để không ghi đè những gì người dùng đã gõ.
     Object.assign(data, blank);
+    trace.value = toTraceForm();
+    pending.value = [];
     product.value = null;
   }
   categories.value = (await api.get<{ data: { id: number; name: string }[] }>('/admin/categories')).data;
@@ -42,20 +52,25 @@ async function load() {
   product.value = (await api.get<{ data: AdminProduct }>(`/admin/products/${id.value}`)).data;
   const p = product.value;
   Object.assign(data, {
-    category_id: p.category_id, name: p.name, slug: p.slug, tea_type: p.tea_type, origin: p.origin, short_description: p.short_description ?? '',
+    category_id: p.category_id, name: p.name, tea_type: p.tea_type, origin: p.origin, short_description: p.short_description ?? '',
     description: p.description ?? '', taste: p.taste, astringency: p.astringency, purposes: [...p.purposes], brewing_guide: p.brewing_guide ?? '',
     storage_guide: p.storage_guide ?? '', status: p.status, is_featured: p.is_featured,
   });
+  traceUrls.value = p.traceability_images;
+  trace.value = toTraceForm(p.traceability);
 }
 onMounted(load);
 watch(id, load);
 
 async function save() {
-  const payload = { ...data, slug: data.slug || undefined };
+  const payload = { ...data, traceability: fromTraceForm(trace.value), ...(id.value ? {} : { images: pending.value.map((i) => i.ref) }) };
   const r = await submit(() =>
     id.value ? api.patch<{ data: AdminProduct }>(`/admin/products/${id.value}`, payload) : api.post<{ data: AdminProduct }>('/admin/products', payload),
   );
-  if (!r) return;
+  if (!r) {
+    if (Object.keys(errors.value).length) message.value = 'Chưa lưu được, kiểm tra lại các ô báo lỗi.';
+    return;
+  }
   ui.toast('Đã lưu sản phẩm.');
   if (!id.value) router.replace(`/quan-tri/san-pham/${r.data.id}`);
   else load();
@@ -82,58 +97,41 @@ async function saveVariant() {
   if (ok) {
     editingVariant.value = null;
     ui.toast('Đã lưu biến thể.');
-    load();
+    reloadParts();
   }
 }
 
 /* Ảnh */
-const uploading = ref(false);
-async function upload(e: Event) {
-  const file = (e.target as HTMLInputElement).files?.[0];
-  if (!file || !id.value) return;
-  const fd = new FormData();
-  fd.append('image', file);
-  fd.append('alt', data.name);
-  uploading.value = true;
-  try {
-    await api.post(`/admin/products/${id.value}/images`, fd);
-    ui.toast('Đã tải ảnh lên.');
-    load();
-  } catch (err) {
-    ui.toast(err instanceof ApiError ? err.message : 'Không tải được ảnh.', 'error');
-  } finally {
-    uploading.value = false;
-    (e.target as HTMLInputElement).value = '';
+/** Tải lại riêng ảnh và biến thể để không mất nội dung đang gõ dở ở form. */
+async function reloadParts() {
+  const fresh = (await api.get<{ data: AdminProduct }>(`/admin/products/${id.value}`)).data;
+  if (product.value) Object.assign(product.value, { images: fresh.images, variants: fresh.variants });
+}
+async function addImage(img: LibraryImage) {
+  if (!id.value) {
+    if (pending.value.some((i) => i.ref === img.ref)) return;
+    if (pending.value.length >= 12) return ui.toast('Mỗi sản phẩm mới có tối đa 12 ảnh.', 'error');
+    pending.value.push(img);
+    return;
   }
-}
-/* Ảnh có sẵn trong repo (public/images/products) */
-interface LibraryImage { path: string; name: string; url: string; used: number }
-const library = ref<LibraryImage[] | null>(null);
-const libraryOpen = ref(false);
-const libraryQuery = ref('');
-const libraryRows = computed(() => (library.value ?? []).filter((i) => i.name.toLowerCase().includes(libraryQuery.value.trim().toLowerCase())).sort((a, b) => Math.min(a.used, 1) - Math.min(b.used, 1)));
-async function toggleLibrary() {
-  libraryOpen.value = !libraryOpen.value;
-  if (libraryOpen.value) library.value = (await api.get<{ data: LibraryImage[] }>('/admin/product-image-library')).data;
-}
-async function addFromLibrary(img: LibraryImage) {
   try {
-    await api.post(`/admin/products/${id.value}/images`, { library: img.path, alt: data.name });
-    img.used++;
+    await api.post(`/admin/products/${id.value}/images`, { library: img.ref, alt: data.name });
     ui.toast('Đã thêm ảnh.');
-    load();
+    await reloadParts();
   } catch (err) {
-    ui.toast(err instanceof ApiError ? err.message : 'Không thêm được ảnh.', 'error');
+    ui.toast(firstError(err, 'library') ?? (err as Error).message, 'error');
   }
+}
+function pendingFirst(i: number) {
+  pending.value.unshift(...pending.value.splice(i, 1));
 }
 async function makePrimary(imageId: number) {
   await api.post(`/admin/images/${imageId}/primary`);
-  load();
+  reloadParts();
 }
 async function removeImage(imageId: number) {
-  if (!window.confirm('Xóa ảnh này?')) return;
   await api.delete(`/admin/images/${imageId}`);
-  load();
+  reloadParts();
 }
 </script>
 
@@ -142,6 +140,33 @@ async function removeImage(imageId: number) {
   <h1 class="mt-1 text-3xl">{{ id ? data.name || 'Sản phẩm' : 'Thêm sản phẩm' }}</h1>
 
   <form class="card mt-6 grid gap-4 p-5 ring-1 ring-paper-200 sm:grid-cols-2 sm:p-6" novalidate @submit.prevent="save">
+    <section class="sm:col-span-2" aria-labelledby="images-title">
+      <h2 id="images-title" class="text-2xl">Ảnh sản phẩm</h2>
+      <ul v-if="product?.images?.length || pending.length" class="mt-3 flex flex-wrap gap-4" data-test="product-images">
+        <template v-if="id">
+          <li v-for="img in product?.images" :key="img.id" class="w-32 text-xs">
+            <img :src="img.url" :alt="img.alt ?? ''" class="aspect-square w-full rounded-[10px] object-cover" :class="img.is_primary ? 'ring-2 ring-tea-700' : 'ring-1 ring-paper-200'" />
+            <span class="mt-1 flex justify-between gap-1">
+              <b v-if="img.is_primary" class="text-tea-700">Ảnh chính</b>
+              <button v-else type="button" class="text-tea-700 hover:underline" @click="makePrimary(img.id)">Đặt làm chính</button>
+              <button type="button" class="text-danger hover:underline" @click="removeImage(img.id)">Gỡ</button>
+            </span>
+          </li>
+        </template>
+        <template v-else>
+          <li v-for="(img, i) in pending" :key="img.ref" class="w-32 text-xs">
+            <img :src="img.url" alt="" class="aspect-square w-full rounded-[10px] object-cover" :class="i ? 'ring-1 ring-paper-200' : 'ring-2 ring-tea-700'" />
+            <span class="mt-1 flex justify-between gap-1">
+              <b v-if="!i" class="text-tea-700">Ảnh chính</b>
+              <button v-else type="button" class="text-tea-700 hover:underline" @click="pendingFirst(i)">Đặt làm chính</button>
+              <button type="button" class="text-danger hover:underline" @click="pending.splice(i, 1)">Gỡ</button>
+            </span>
+          </li>
+        </template>
+      </ul>
+      <ImageAdder id="images" class="mt-3" :taken="pending.map((i) => i.ref)" @add="addImage" />
+      <p v-if="errors.images || errors.library" class="field-error">{{ errors.images || errors.library }}</p>
+    </section>
     <TextField id="name" v-model="data.name" label="Tên sản phẩm" :error="errors.name" required />
     <div>
       <label class="label" for="category_id">Danh mục</label>
@@ -165,13 +190,11 @@ async function removeImage(imageId: number) {
       </div>
     </div>
     <TextField id="origin" v-model="data.origin" label="Xuất xứ" :error="errors.origin" />
-    <TextField id="slug" v-model="data.slug" label="Đường dẫn (để trống để tự tạo)" :error="errors.slug" />
-    <div class="sm:col-span-2">
-      <TextField id="short_description" v-model="data.short_description" label="Mô tả ngắn" :error="errors.short_description" />
-    </div>
+    <TextField id="short_description" v-model="data.short_description" label="Mô tả ngắn" :error="errors.short_description" />
     <div class="sm:col-span-2">
       <label class="label" for="description">Mô tả chi tiết</label>
       <textarea id="description" v-model="data.description" rows="4" class="field" />
+      <p class="mt-1 text-sm text-ink-muted">Khách chỉ thấy mô tả này khi chưa điền phần truy xuất nguồn gốc. Google và trợ lý AI luôn đọc được.</p>
     </div>
     <div>
       <label class="label" for="brewing_guide">Cách pha</label>
@@ -194,6 +217,7 @@ async function removeImage(imageId: number) {
       </div>
       <label class="flex items-center gap-2 pb-3 text-sm"><input v-model="data.is_featured" type="checkbox" class="size-4 accent-tea-700" />Nổi bật</label>
     </div>
+    <TraceabilityEditor v-model="trace" v-model:urls="traceUrls" class="border-t border-paper-200 pt-6 sm:col-span-2" :product-id="id" :errors="errors" />
     <p v-if="message" class="field-error sm:col-span-2" role="alert">{{ message }}</p>
     <div class="sm:col-span-2"><button type="submit" class="btn-primary" :disabled="busy" data-test="product-save">Lưu sản phẩm</button></div>
   </form>
@@ -253,40 +277,6 @@ async function removeImage(imageId: number) {
             </tr>
           </tbody>
         </table>
-      </div>
-    </section>
-
-    <section class="mt-10" aria-labelledby="images-title">
-      <h2 id="images-title" class="text-2xl">Ảnh sản phẩm</h2>
-      <div class="mt-4 flex flex-wrap gap-4">
-        <figure v-for="img in product.images" :key="img.id" class="w-36">
-          <img :src="img.url" :alt="img.alt ?? ''" class="aspect-square w-full rounded-[10px] object-cover ring-1 ring-paper-200" :class="{ 'ring-2 ring-tea-700': img.is_primary }" />
-          <figcaption class="mt-1 flex justify-between text-xs">
-            <span v-if="img.is_primary" class="font-semibold text-tea-700">Ảnh chính</span>
-            <button v-else class="text-tea-700 hover:underline" @click="makePrimary(img.id)">Đặt làm ảnh chính</button>
-            <button class="text-danger hover:underline" @click="removeImage(img.id)">Xóa</button>
-          </figcaption>
-        </figure>
-        <label class="flex aspect-square w-36 cursor-pointer flex-col items-center justify-center gap-1 rounded-[10px] border-2 border-dashed border-paper-200 text-sm text-ink-muted hover:border-tea-500">
-          <Icon name="plus" :size="22" />{{ uploading ? 'Đang tải…' : 'Thêm ảnh' }}
-          <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" :disabled="uploading" @change="upload" />
-        </label>
-      </div>
-      <p class="mt-2 text-xs text-ink-muted">JPG, PNG hoặc WEBP, tối đa 2 MB.</p>
-      <button type="button" class="btn-secondary mt-4" :aria-expanded="libraryOpen" data-test="library-toggle" @click="toggleLibrary">{{ libraryOpen ? 'Đóng danh sách ảnh' : 'Chọn ảnh trong repo' }}</button>
-      <div v-if="libraryOpen" class="card mt-4 p-5 ring-1 ring-paper-200" data-test="library">
-        <p class="text-sm text-ink-muted">Ảnh trong thư mục public/images/products. Thêm ảnh mới vào đó, đẩy lên GitHub và deploy thì ảnh hiện ở đây.</p>
-        <input v-model="libraryQuery" type="search" class="field mt-3 max-w-xs" placeholder="Tìm theo tên file" aria-label="Tìm ảnh theo tên file" />
-        <p v-if="library && !libraryRows.length" class="mt-4 text-sm">Không có ảnh nào khớp.</p>
-        <ul class="mt-4 grid max-h-[26rem] grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-3 overflow-y-auto p-1">
-          <li v-for="img in libraryRows" :key="img.path">
-            <button type="button" class="block w-full text-left text-xs" data-test="library-image" @click="addFromLibrary(img)">
-              <img :src="img.url" alt="" loading="lazy" class="aspect-square w-full rounded-[10px] object-cover ring-1 ring-paper-200 hover:ring-2 hover:ring-tea-700" />
-              <span class="mt-1 block truncate font-medium">{{ img.name }}</span>
-              <span class="text-ink-muted">{{ img.used ? `${img.used} sản phẩm đang dùng` : 'Chưa dùng' }}</span>
-            </button>
-          </li>
-        </ul>
       </div>
     </section>
   </template>

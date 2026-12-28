@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Cảnh đồi chè Tân Cương lúc sáng sớm: núi Tam Đảo, mặt trời, các luống chè và người hái chè đội nón lá.
+ * Cảnh đồi chè Thái Nguyên lúc sáng sớm: núi Tam Đảo, mặt trời, các luống chè và người hái chè đội nón lá.
  * Luống chè là nét đứt đầu tròn chạy theo sườn đồi nên phóng to không vỡ hình.
  */
 withDefaults(defineProps<{ align?: string }>(), { align: 'xMaxYMax slice' });

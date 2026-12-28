@@ -5,6 +5,7 @@ namespace App\Domain\Ai\Kb;
 use App\Domain\Catalog\Enums\Purpose;
 use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductVariant;
+use App\Domain\Catalog\Traceability;
 use App\Domain\Order\CancelReason;
 use App\Domain\Payment\Gateways\SepayGateway;
 use App\Domain\Settings\Setting;
@@ -35,7 +36,7 @@ class KbCatalog
         foreach ($products as $p) {
             $purposes = collect($p->purposes ?? [])->map(fn ($v) => Purpose::tryFrom($v)?->label())->filter()->implode(', ');
             $lines = ["# {$p->name}", '## Tổng quan'];
-            $lines[] = 'Loại: '.($p->tea_type?->label() ?? 'chè').'. Danh mục: '.($p->category?->name ?? '').'. Vùng: '.($p->origin ?: 'Tân Cương, Thái Nguyên').'.';
+            $lines[] = 'Loại: '.($p->tea_type?->label() ?? 'chè').'. Danh mục: '.($p->category?->name ?? '').'. Vùng: '.($p->origin ?: 'Thái Nguyên, Việt Nam').'.';
             $lines[] = 'Vị: '.($p->taste?->label() ?? 'chưa xác định').($p->astringency ? ". Độ chát {$p->astringency}/5" : '').($purposes ? ". Phù hợp: {$purposes}" : '').'.';
             if ($p->short_description) {
                 $lines[] = trim($p->short_description);
@@ -55,6 +56,10 @@ class KbCatalog
             if ($p->storage_guide) {
                 $lines[] = '## Bảo quản';
                 $lines[] = trim($p->storage_guide);
+            }
+            foreach (Traceability::text($p->traceability) as $title => $rows) {
+                $lines[] = "## {$title}";
+                array_push($lines, ...$rows);
             }
             $docs[] = [
                 'source_key' => "product:{$p->id}", 'doc_type' => 'product', 'source_id' => $p->id, 'title' => $p->name,

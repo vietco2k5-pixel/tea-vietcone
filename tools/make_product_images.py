@@ -99,8 +99,8 @@ def draw_package(img, tea_type, weight, box, cx, cy, k=1.0, angle=0):
     leaf(d, W - 10, 620, 210, -140, (59, 154, 95))
     leaf(d, W + 10, 620, 210, -40, (10, 90, 54))
     leaf(d, W, 610, 220, -90, (120, 180, 70))
-    text(318, 'Chè Việt', SERIF, 92, color)
-    text(430, 'Tân Cương', SANS, 34, INK)
+    text(338, 'Thái Nguyên', SERIF, 64, color)
+    text(430, 'Chè búp', SANS, 34, INK)
     d.rounded_rectangle(q(136, 496, 504, 568), 20, fill=color)
     text(506, TYPE_LABEL[tea_type], SANS, 40, GOLD)
     if weight:

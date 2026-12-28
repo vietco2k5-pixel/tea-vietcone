@@ -17,8 +17,8 @@ return [
     'cron_token' => env('CRON_TOKEN', ''),
     // Thông tin cửa hàng in trên phiếu bán hàng và email.
     'store' => [
-        'name' => env('STORE_NAME', 'Chè Việt Tân Cương'),
-        'address' => env('STORE_ADDRESS', 'Xã Tân Cương, Thái Nguyên'),
+        'name' => env('STORE_NAME', 'Chè Thái Nguyên'),
+        'address' => env('STORE_ADDRESS', 'Thái Nguyên, Việt Nam'),
         'phone' => env('STORE_PHONE', '0379 386 955'),
     ],
 ];

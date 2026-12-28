@@ -15,10 +15,10 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
-    // Nơi lưu ảnh sản phẩm do quản trị viên tải lên (public khi chạy máy, blob trên Vercel).
-    'product_images' => env('PRODUCT_IMAGE_DISK', 'public'),
+    // Nơi lưu ảnh sản phẩm do quản trị viên tải lên: database (mặc định, bảng media_images), public hoặc s3.
+    'product_images' => env('PRODUCT_IMAGE_DISK', 'database'),
 
-    // Ổ đĩa của container Vercel là tạm thời: production phải dùng kho S3 tương thích (R2, S3...).
+    // Ổ đĩa của container Vercel là tạm thời: production mà cấu hình ổ cục bộ thì tự chuyển sang database.
     'allow_local_product_images' => (bool) env('ALLOW_LOCAL_PRODUCT_IMAGES', env('APP_ENV') !== 'production'),
 
     /*

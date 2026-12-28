@@ -59,7 +59,7 @@ class Contextualizer
         $docText = is_array($doc) ? $doc['content'] : $doc->content;
         try {
             $out = $this->llm->chat([
-                ['role' => 'system', 'content' => 'Bạn viết ngữ cảnh ngắn cho một đoạn tài liệu của cửa hàng chè Tân Cương để phục vụ tìm kiếm. '
+                ['role' => 'system', 'content' => 'Bạn viết ngữ cảnh ngắn cho một đoạn tài liệu của cửa hàng chè Thái Nguyên để phục vụ tìm kiếm. '
                     .'Trả đúng 2 dòng tiếng Việt, không lời dẫn: dòng 1 nói đoạn này nói về gì trong tài liệu; dòng 2 bắt đầu bằng "Từ khóa:" liệt kê từ đồng nghĩa Việt/Anh. '
                     .'Không thêm con số, giá hay thông tin không có trong tài liệu.'],
                 ['role' => 'user', 'content' => "<tai_lieu>\n".mb_substr($docText, 0, 3000)."\n</tai_lieu>\n<doan>\n{$content}\n</doan>"],

@@ -21,9 +21,12 @@ class Product extends Model
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
 
+    // Cột trong CSDL còn mặc định theo tên vùng cũ.
+    protected $attributes = ['origin' => 'Thái Nguyên, Việt Nam'];
+
     protected $fillable = [
         'category_id', 'name', 'slug', 'tea_type', 'origin', 'short_description', 'description', 'taste',
-        'astringency', 'purposes', 'brewing_guide', 'storage_guide', 'status', 'is_featured',
+        'astringency', 'purposes', 'brewing_guide', 'storage_guide', 'traceability', 'status', 'is_featured',
     ];
 
     protected function casts(): array
@@ -33,6 +36,7 @@ class Product extends Model
             'taste' => Taste::class,
             'status' => ProductStatus::class,
             'purposes' => 'array',
+            'traceability' => 'array',
             'is_featured' => 'boolean',
             'astringency' => 'integer',
         ];

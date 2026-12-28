@@ -1,4 +1,4 @@
-# Chè Việt Tân Cương
+# Chè Thái Nguyên
 
 Website thương mại điện tử kinh doanh chè Tân Cương Thái Nguyên, tích hợp AI Chatbot tư vấn và gợi ý sản phẩm. Đồ án tốt nghiệp — Hoàng Quốc Việt (CNTT K22I, ICTU).
 

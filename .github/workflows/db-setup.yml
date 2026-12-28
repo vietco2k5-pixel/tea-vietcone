@@ -8,12 +8,12 @@ on:
       mode:
         description: "fresh = XÓA toàn bộ bảng rồi tạo lại + nạp dữ liệu mẫu; migrate = chỉ chạy migration còn thiếu"
         type: choice
-        options: [fresh, migrate]
-        default: fresh
+        options: [migrate, fresh]
+        default: migrate
       seed:
-        description: "Nạp dữ liệu mẫu (sản phẩm, khách, đơn...)"
+        description: "Nạp dữ liệu mẫu (sản phẩm, khách, đơn...). Đừng tích khi đã bán hàng thật: sản phẩm mẫu sẽ quay lại"
         type: boolean
-        default: true
+        default: false
 jobs:
   db:
     runs-on: ubuntu-latest
