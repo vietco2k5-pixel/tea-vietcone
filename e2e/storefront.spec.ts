@@ -28,15 +28,16 @@ test('fr03 bộ lọc giữ nguyên sau khi tải lại trang', async ({ page })
   await expect(page.locator('[data-test="filter-sort"]')).toHaveValue('price_asc');
 });
 
-test('fr04 đổi biến thể thì giá đổi, F5 tại trang chi tiết vẫn hiển thị', async ({ page }) => {
-  await page.goto('/san-pham/che-moc-cau-dac-biet');
-  await expect(page.locator('[data-test="product-name"]')).toHaveText('Chè móc câu đặc biệt');
-  const price = page.locator('[data-test="price"]');
-  const before = await price.innerText();
-  await page.locator('[data-test="weight-200"]').click();
-  await expect(price).not.toHaveText(before);
+test('fr04 trang chi tiết có giá và ảnh của đúng mã, F5 vẫn hiển thị', async ({ page }) => {
+  await page.goto('/san-pham/che-moc-cau-dac-biet-100g');
+  const check = async () => {
+    await expect(page.locator('[data-test="product-name"]')).toHaveText('Chè móc câu đặc biệt 100g');
+    await expect(page.locator('[data-test="price"]')).toContainText('30.000');
+    await expect(page.locator('img[src*="/products/TC003-01.webp"]').first()).toBeVisible();
+  };
+  await check();
   await page.reload();
-  await expect(page.locator('[data-test="product-name"]')).toHaveText('Chè móc câu đặc biệt');
+  await check();
 });
 
 test('fr01 đăng ký tài khoản mới thấy nhắc kích hoạt qua email rồi sang đăng nhập', async ({ page }) => {

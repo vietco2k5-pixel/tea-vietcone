@@ -61,6 +61,15 @@ test('fr13 fr14 fr15 tạo danh mục, sản phẩm 2 biến thể, nhập kho r
   await expect(page.locator('[data-test="stock"]')).toContainText('Còn 10 sản phẩm');
   await expect(page.locator('[data-test="trace-section-material"]')).toContainText('Đồi chè Hồng Thái');
   await expect(page.getByRole('button', { name: 'Xem ảnh 2' })).toBeVisible();
+  // FR-04: đổi khối lượng thì giá đổi theo.
+  await expect(page.locator('[data-test="price"]')).toContainText('90.000');
+  await page.locator('[data-test="weight-200"]').click();
+  await expect(page.locator('[data-test="price"]')).toContainText('170.000');
+
+  // Nút Sửa ở danh sách mở đúng sản phẩm, tìm được theo mã.
+  await page.goto(`/quan-tri/san-pham?q=E2E${stamp}A`);
+  await page.locator('[data-test="product-edit"]').click();
+  await expect(page.locator('[data-test="field-name"]')).toHaveValue(productName);
 
   await page.goto('/quan-tri');
   await page.locator('[data-test="admin-logout"]').click();
