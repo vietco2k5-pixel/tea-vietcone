@@ -1,6 +1,6 @@
 # Nạp sản phẩm, ảnh mới và nút sửa sản phẩm
 
-Ngày 01/01/2027. Trạng thái: chờ duyệt.
+Ngày 01/01/2027. Trạng thái: đã duyệt 01/01/2027.
 
 ## Mục đích
 
@@ -26,7 +26,7 @@ Web thật đang có 0 sản phẩm hiển thị. Cần nạp lại đủ sản 
 | 1 (đề xuất) | 37 sản phẩm: cùng loại chè, khác khối lượng thì chung một trang. Mỗi khối lượng vẫn là một mã riêng, chọn khối lượng thì ảnh chuyển sang ảnh của mã đó | Khách so giá 100 g, 500 g, 1 kg ngay một chỗ; danh sách không lặp tên | Thêm phần gắn ảnh theo mã |
 | 2 | 48 sản phẩm: mỗi mã một trang | Khớp từng mã một, đơn giản nhất | Danh sách có nhiều sản phẩm gần trùng tên, chỉ khác khối lượng; tên phải kèm khối lượng |
 
-Người dùng chọn: chưa có.
+Người dùng chọn: cách 2, tách thành 48 sản phẩm. Tên kèm khối lượng chỉ ở các loại có nhiều mã (ví dụ "Chè móc câu đặc biệt 100g").
 
 ## 8 mã mới từ `anhSP`
 
@@ -49,7 +49,9 @@ Giá tham khảo bảng giá ngày 15/09/2026 của HTX Tâm Trà Việt và kho
 
 ## TC001–TC040
 
-Giữ tên, giá, tồn kho, mô tả đã có trong `database/data/catalog.json`.
+Giữ tên, giá, tồn kho, mô tả đã có trong `database/data/catalog.json`. Hai tên đổi vì ảnh thật không phải hộp sơn mài hay hộp gỗ: TC021 thành "Đỉnh Thái Trà hộp quà", TC022 thành "Đỉnh Vương Trà hộp quà" (tên in trên hộp).
+
+Nếu CSDL còn sản phẩm mẫu cũ đã ngừng bán và không còn ảnh, lệnh nạp chuyển mã sang sản phẩm mới, giữ đơn cũ và tồn kho. Mã đang dùng ở sản phẩm khác thì bỏ qua và báo lại.
 
 ## Trang quản trị
 
