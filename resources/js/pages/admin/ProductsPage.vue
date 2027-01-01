@@ -67,7 +67,7 @@ const stock = (r: Row) => r.variants.reduce((s, v) => s + v.available, 0);
     <RouterLink to="/quan-tri/san-pham/moi" class="btn-primary" data-test="product-new"><Icon name="plus" :size="18" />Thêm sản phẩm</RouterLink>
   </div>
   <form class="mt-6 flex flex-wrap gap-3" @submit.prevent="apply">
-    <input v-model="q" type="search" class="field max-w-xs" placeholder="Tên sản phẩm hoặc SKU" aria-label="Tìm sản phẩm" />
+    <input v-model="q" type="search" class="field max-w-xs" placeholder="Tên hoặc mã sản phẩm" aria-label="Tìm sản phẩm" />
     <select v-model="status" class="field w-auto" aria-label="Trạng thái" @change="apply">
       <option value="">Mọi trạng thái</option>
       <option v-for="(l, k) in PRODUCT_STATUS" :key="k" :value="k">{{ l }}</option>

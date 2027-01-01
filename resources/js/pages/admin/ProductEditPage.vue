@@ -230,7 +230,7 @@ async function removeImage(imageId: number) {
       </div>
       <p v-if="!product.variants?.length" class="mt-2 text-sm text-sun-600">Sản phẩm cần ít nhất một mã đang bán để hiện trên cửa hàng.</p>
       <form v-if="editingVariant !== null" class="card mt-4 grid gap-3 p-5 ring-1 ring-paper-200 sm:grid-cols-3" novalidate @submit.prevent="saveVariant">
-        <TextField id="sku" v-model="variantForm.data.sku" label="SKU" :error="variantForm.errors.value.sku" required />
+        <TextField id="sku" v-model="variantForm.data.sku" label="Mã sản phẩm" :error="variantForm.errors.value.sku" required />
         <div>
           <label class="label" for="weight_g">Khối lượng (g)</label>
           <input id="weight_g" v-model.number="variantForm.data.weight_g" type="number" min="1" class="field" data-test="field-weight_g" />
@@ -262,7 +262,7 @@ async function removeImage(imageId: number) {
       </form>
       <div class="card mt-4 overflow-x-auto ring-1 ring-paper-200">
         <table class="w-full min-w-[560px] text-sm">
-          <thead class="bg-leaf-50 text-left text-ink-muted"><tr><th class="px-4 py-3">SKU</th><th class="px-4 py-3">Quy cách</th><th class="px-4 py-3 text-right">Giá</th><th class="px-4 py-3 text-right">Tồn / Khả dụng</th><th class="px-4 py-3">Trạng thái</th><th /></tr></thead>
+          <thead class="bg-leaf-50 text-left text-ink-muted"><tr><th class="px-4 py-3">Mã</th><th class="px-4 py-3">Quy cách</th><th class="px-4 py-3 text-right">Giá</th><th class="px-4 py-3 text-right">Tồn / Khả dụng</th><th class="px-4 py-3">Trạng thái</th><th /></tr></thead>
           <tbody class="divide-y divide-paper-200">
             <tr v-for="v in product.variants" :key="v.id">
               <td class="px-4 py-3 font-mono text-xs">{{ v.sku }}</td>
