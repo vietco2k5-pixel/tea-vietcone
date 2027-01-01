@@ -33,7 +33,7 @@
  ],
  "products": [
   {
-   "name": "Chè móc câu đặc biệt",
+   "name": "Chè móc câu đặc biệt 200g",
    "category": "Chè móc câu",
    "tea_type": "moc_cau",
    "taste": "dam",
@@ -42,22 +42,11 @@
     "uong_hang_ngay"
    ],
    "short_description": "Chè móc câu vùng Thái Nguyên, vị đậm, chát mạnh và hậu ngọt rõ.",
-   "description": "Chè móc câu đặc biệt thuộc dòng chè móc câu của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp chè cuộn cong như lưỡi câu, vị đậm, hậu ngọt sâu. Sản phẩm có vị đậm, chát mạnh và hậu ngọt rõ, phù hợp uống hằng ngày. Quy cách: gói, khối lượng 200g, 100g.",
+   "description": "Chè móc câu đặc biệt 200g là chè móc câu vùng Thái Nguyên. Cánh chè xoăn nhỏ, cong như lưỡi câu, nước xanh vàng, chát đậm lúc đầu rồi ngọt dần ở hậu vị.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 200g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Tráng ấm chén bằng nước sôi. Dùng 5–7 g chè cho ấm 150 ml, nước 85–90 °C. Tráng chè nhanh 5 giây rồi bỏ nước đầu. Hãm 30–45 giây cho nước đầu, các nước sau tăng thêm 10–15 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
    "variants": [
-    {
-     "sku": "TC003",
-     "weight_g": 100,
-     "packaging": "goi",
-     "price": 30000,
-     "stock": 13,
-     "images": [
-      "TC003-01.jpg",
-      "TC003-02.jpg"
-     ]
-    },
     {
      "sku": "TC001",
      "weight_g": 200,
@@ -65,8 +54,8 @@
      "price": 60000,
      "stock": 91,
      "images": [
-      "TC001-01.jpg",
-      "TC001-02.jpg"
+      "TC001-01.webp",
+      "TC001-02.webp"
      ]
     }
    ],
@@ -85,7 +74,7 @@
     "uong_hang_ngay"
    ],
    "short_description": "Chè móc câu vùng Thái Nguyên, vị đậm, chát mạnh và hậu ngọt rõ.",
-   "description": "Chè móc câu cao cấp thuộc dòng chè móc câu của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp chè cuộn cong như lưỡi câu, vị đậm, hậu ngọt sâu. Sản phẩm có vị đậm, chát mạnh và hậu ngọt rõ, phù hợp uống hằng ngày. Quy cách: gói, khối lượng 200g.",
+   "description": "Chè móc câu cao cấp là chè móc câu vùng Thái Nguyên. Cánh chè xoăn nhỏ, cong như lưỡi câu, nước xanh vàng, chát đậm lúc đầu rồi ngọt dần ở hậu vị.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 200g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Tráng ấm chén bằng nước sôi. Dùng 5–7 g chè cho ấm 150 ml, nước 85–90 °C. Tráng chè nhanh 5 giây rồi bỏ nước đầu. Hãm 30–45 giây cho nước đầu, các nước sau tăng thêm 10–15 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -97,8 +86,40 @@
      "price": 80000,
      "stock": 24,
      "images": [
-      "TC002-01.jpg",
-      "TC002-02.jpg"
+      "TC002-01.webp",
+      "TC002-02.webp"
+     ]
+    }
+   ],
+   "_reference_source": {
+    "brand": "Hảo Đạt",
+    "url": "https://chetancuonghaodat.vn/mua/"
+   }
+  },
+  {
+   "name": "Chè móc câu đặc biệt 100g",
+   "category": "Chè móc câu",
+   "tea_type": "moc_cau",
+   "taste": "dam",
+   "astringency": 4,
+   "purposes": [
+    "uong_hang_ngay"
+   ],
+   "short_description": "Chè móc câu vùng Thái Nguyên, vị đậm, chát mạnh và hậu ngọt rõ.",
+   "description": "Chè móc câu đặc biệt 100g là chè móc câu vùng Thái Nguyên. Cánh chè xoăn nhỏ, cong như lưỡi câu, nước xanh vàng, chát đậm lúc đầu rồi ngọt dần ở hậu vị.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 100g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
+   "brewing_guide": "Tráng ấm chén bằng nước sôi. Dùng 5–7 g chè cho ấm 150 ml, nước 85–90 °C. Tráng chè nhanh 5 giây rồi bỏ nước đầu. Hãm 30–45 giây cho nước đầu, các nước sau tăng thêm 10–15 giây. Pha được 3–4 nước.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": false,
+   "variants": [
+    {
+     "sku": "TC003",
+     "weight_g": 100,
+     "packaging": "goi",
+     "price": 30000,
+     "stock": 13,
+     "images": [
+      "TC003-01.webp",
+      "TC003-02.webp"
      ]
     }
    ],
@@ -117,7 +138,7 @@
     "uong_hang_ngay"
    ],
    "short_description": "Chè nõn tôm vùng Thái Nguyên, vị dịu, ít chát.",
-   "description": "Chè nõn tôm cao cấp thuộc dòng chè nõn tôm của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp non một tôm một lá, nước trong, vị dịu và thơm. Sản phẩm có vị dịu, ít chát, phù hợp uống hằng ngày. Quy cách: gói, khối lượng 200g.",
+   "description": "Chè nõn tôm cao cấp là chè nõn tôm vùng Thái Nguyên. Chè hái phần búp non một tôm một lá, cánh nhỏ và đều, nước trong, thơm cốm, chát nhẹ.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 200g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C để giữ hương cốm và vị dịu. Tráng chè nhanh, hãm 30 giây cho nước đầu, các nước sau tăng thêm 10 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -129,8 +150,8 @@
      "price": 120000,
      "stock": 45,
      "images": [
-      "TC004-01.jpg",
-      "TC004-02.jpg"
+      "TC004-01.webp",
+      "TC004-02.webp"
      ]
     }
    ],
@@ -140,7 +161,7 @@
    }
   },
   {
-   "name": "Chè nõn tôm đặc biệt",
+   "name": "Chè nõn tôm đặc biệt 200g",
    "category": "Chè nõn tôm",
    "tea_type": "non_tom",
    "taste": "diu",
@@ -149,7 +170,39 @@
     "uong_hang_ngay"
    ],
    "short_description": "Chè nõn tôm vùng Thái Nguyên, vị dịu, ít chát.",
-   "description": "Chè nõn tôm đặc biệt thuộc dòng chè nõn tôm của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp non một tôm một lá, nước trong, vị dịu và thơm. Sản phẩm có vị dịu, ít chát, phù hợp uống hằng ngày. Quy cách: gói, khối lượng 200g, 100g.",
+   "description": "Chè nõn tôm đặc biệt 200g là chè nõn tôm vùng Thái Nguyên. Chè hái phần búp non một tôm một lá, cánh nhỏ và đều, nước trong, thơm cốm, chát nhẹ.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 200g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
+   "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C để giữ hương cốm và vị dịu. Tráng chè nhanh, hãm 30 giây cho nước đầu, các nước sau tăng thêm 10 giây. Pha được 3–4 nước.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": false,
+   "variants": [
+    {
+     "sku": "TC005",
+     "weight_g": 200,
+     "packaging": "goi",
+     "price": 100000,
+     "stock": 41,
+     "images": [
+      "TC005-01.webp",
+      "TC005-02.webp"
+     ]
+    }
+   ],
+   "_reference_source": {
+    "brand": "Hảo Đạt",
+    "url": "https://chetancuonghaodat.vn/mua/"
+   }
+  },
+  {
+   "name": "Chè nõn tôm đặc biệt 100g",
+   "category": "Chè nõn tôm",
+   "tea_type": "non_tom",
+   "taste": "diu",
+   "astringency": 2,
+   "purposes": [
+    "uong_hang_ngay"
+   ],
+   "short_description": "Chè nõn tôm vùng Thái Nguyên, vị dịu, ít chát.",
+   "description": "Chè nõn tôm đặc biệt 100g là chè nõn tôm vùng Thái Nguyên. Chè hái phần búp non một tôm một lá, cánh nhỏ và đều, nước trong, thơm cốm, chát nhẹ.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 100g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C để giữ hương cốm và vị dịu. Tráng chè nhanh, hãm 30 giây cho nước đầu, các nước sau tăng thêm 10 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -161,19 +214,8 @@
      "price": 50000,
      "stock": 38,
      "images": [
-      "TC006-01.jpg",
-      "TC006-02.jpg"
-     ]
-    },
-    {
-     "sku": "TC005",
-     "weight_g": 200,
-     "packaging": "goi",
-     "price": 100000,
-     "stock": 41,
-     "images": [
-      "TC005-01.jpg",
-      "TC005-02.jpg"
+      "TC006-01.webp",
+      "TC006-02.webp"
      ]
     }
    ],
@@ -192,7 +234,7 @@
     "uong_hang_ngay"
    ],
    "short_description": "Chè xanh đặc sản vùng Thái Nguyên, vị đậm vừa, cân bằng.",
-   "description": "Chè xanh đặc sản thuộc dòng chè xanh đặc sản của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Chè xanh Thái Nguyên sao suốt truyền thống, hương cốm, nước xanh vàng. Sản phẩm có vị đậm vừa, cân bằng, phù hợp uống hằng ngày. Quy cách: gói, khối lượng 200g.",
+   "description": "Chè xanh đặc sản là chè xanh đặc sản vùng Thái Nguyên. Chè xanh sao suốt theo lối truyền thống, hương cốm, nước xanh vàng, vị chát vừa phải.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 200g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Dùng 6–8 g chè cho ấm 150–200 ml, nước 85–90 °C. Tráng chè nhanh, hãm 40 giây. Có thể pha 3–4 nước, mỗi nước sau tăng thêm 15 giây.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -204,8 +246,8 @@
      "price": 50000,
      "stock": 27,
      "images": [
-      "TC007-01.jpg",
-      "TC007-02.jpg"
+      "TC007-01.webp",
+      "TC007-02.webp"
      ]
     }
    ],
@@ -224,7 +266,7 @@
     "qua_bieu"
    ],
    "short_description": "Chè đinh vùng Thái Nguyên, vị dịu nhẹ, thanh.",
-   "description": "Hộp quà chè đinh thuộc dòng chè đinh của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Chỉ hái phần nõn nhỏ như chiếc đinh, dòng chè cao cấp nhất. Sản phẩm có vị dịu nhẹ, thanh, phù hợp làm quà biếu. Quy cách: hộp, khối lượng 200g.",
+   "description": "Hộp quà chè đinh là chè đinh vùng Thái Nguyên. Chè chỉ hái phần nõn non nhỏ như chiếc đinh nên sản lượng ít, nước trong, thơm dịu và ngọt hậu.\nHộp giấy đỏ, bên trong chia thành gói nhỏ đủ pha một ấm. Khối lượng tịnh 200g.\nHợp làm quà biếu và tiếp khách.",
    "brewing_guide": "Chè đinh là búp rất non nên dùng nước 75–80 °C. Dùng 4–5 g chè cho ấm 150 ml, hãm 40–60 giây. Không dùng nước sôi già để tránh làm chín búp và mất vị ngọt.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": true,
@@ -236,8 +278,8 @@
      "price": 200000,
      "stock": 23,
      "images": [
-      "TC008-01.jpg",
-      "TC008-02.jpg"
+      "TC008-01.webp",
+      "TC008-02.webp"
      ]
     }
    ],
@@ -256,7 +298,7 @@
     "qua_bieu"
    ],
    "short_description": "Chè móc câu vùng Thái Nguyên, vị đậm, chát mạnh và hậu ngọt rõ.",
-   "description": "Hộp quà chè móc câu thuộc dòng chè móc câu của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp chè cuộn cong như lưỡi câu, vị đậm, hậu ngọt sâu. Sản phẩm có vị đậm, chát mạnh và hậu ngọt rõ, phù hợp làm quà biếu. Quy cách: hộp, khối lượng 200g.",
+   "description": "Hộp quà chè móc câu là chè móc câu vùng Thái Nguyên. Cánh chè xoăn nhỏ, cong như lưỡi câu, nước xanh vàng, chát đậm lúc đầu rồi ngọt dần ở hậu vị.\nHộp giấy xanh, bên trong chia thành gói nhỏ đủ pha một ấm. Khối lượng tịnh 200g.\nHợp làm quà biếu và tiếp khách.",
    "brewing_guide": "Tráng ấm chén bằng nước sôi. Dùng 5–7 g chè cho ấm 150 ml, nước 85–90 °C. Tráng chè nhanh 5 giây rồi bỏ nước đầu. Hãm 30–45 giây cho nước đầu, các nước sau tăng thêm 10–15 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -268,8 +310,8 @@
      "price": 60000,
      "stock": 96,
      "images": [
-      "TC009-01.jpg",
-      "TC009-02.jpg"
+      "TC009-01.webp",
+      "TC009-02.webp"
      ]
     }
    ],
@@ -288,7 +330,7 @@
     "uong_hang_ngay"
    ],
    "short_description": "Chè nõn tôm vùng Thái Nguyên, vị dịu, ít chát.",
-   "description": "Chè nõn tôm thượng hạng thuộc dòng chè nõn tôm của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp non một tôm một lá, nước trong, vị dịu và thơm. Sản phẩm có vị dịu, ít chát, phù hợp uống hằng ngày. Quy cách: gói, khối lượng 200g.",
+   "description": "Chè nõn tôm thượng hạng là chè nõn tôm vùng Thái Nguyên. Chè hái phần búp non một tôm một lá, cánh nhỏ và đều, nước trong, thơm cốm, chát nhẹ.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 200g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C để giữ hương cốm và vị dịu. Tráng chè nhanh, hãm 30 giây cho nước đầu, các nước sau tăng thêm 10 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -300,8 +342,8 @@
      "price": 140000,
      "stock": 79,
      "images": [
-      "TC010-01.jpg",
-      "TC010-02.jpg"
+      "TC010-01.webp",
+      "TC010-02.webp"
      ]
     }
    ],
@@ -320,7 +362,7 @@
     "qua_bieu"
    ],
    "short_description": "Chè đinh vùng Thái Nguyên, vị dịu nhẹ, thanh.",
-   "description": "Chè đinh đặc sản thuộc dòng chè đinh của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Chỉ hái phần nõn nhỏ như chiếc đinh, dòng chè cao cấp nhất. Sản phẩm có vị dịu nhẹ, thanh, phù hợp làm quà biếu. Quy cách: gói, khối lượng 200g.",
+   "description": "Chè đinh đặc sản là chè đinh vùng Thái Nguyên. Chè chỉ hái phần nõn non nhỏ như chiếc đinh nên sản lượng ít, nước trong, thơm dịu và ngọt hậu.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 200g.\nHợp làm quà biếu và tiếp khách.",
    "brewing_guide": "Chè đinh là búp rất non nên dùng nước 75–80 °C. Dùng 4–5 g chè cho ấm 150 ml, hãm 40–60 giây. Không dùng nước sôi già để tránh làm chín búp và mất vị ngọt.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -332,8 +374,8 @@
      "price": 200000,
      "stock": 21,
      "images": [
-      "TC011-01.jpg",
-      "TC011-02.jpg"
+      "TC011-01.webp",
+      "TC011-02.webp"
      ]
     }
    ],
@@ -352,7 +394,7 @@
     "uong_hang_ngay"
    ],
    "short_description": "Chè nõn tôm vùng Thái Nguyên, vị dịu, ít chát.",
-   "description": "Chè nõn tôm hảo hạng thuộc dòng chè nõn tôm của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp non một tôm một lá, nước trong, vị dịu và thơm. Sản phẩm có vị dịu, ít chát, phù hợp uống hằng ngày. Quy cách: gói, khối lượng 100g.",
+   "description": "Chè nõn tôm hảo hạng là chè nõn tôm vùng Thái Nguyên. Chè hái phần búp non một tôm một lá, cánh nhỏ và đều, nước trong, thơm cốm, chát nhẹ.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 100g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C để giữ hương cốm và vị dịu. Tráng chè nhanh, hãm 30 giây cho nước đầu, các nước sau tăng thêm 10 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -364,8 +406,8 @@
      "price": 90000,
      "stock": 85,
      "images": [
-      "TC012-01.jpg",
-      "TC012-02.jpg"
+      "TC012-01.webp",
+      "TC012-02.webp"
      ]
     }
    ],
@@ -384,7 +426,7 @@
     "qua_bieu"
    ],
    "short_description": "Chè nõn tôm vùng Thái Nguyên, vị dịu, ít chát.",
-   "description": "Hộp quà chè nõn tôm thuộc dòng chè nõn tôm của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp non một tôm một lá, nước trong, vị dịu và thơm. Sản phẩm có vị dịu, ít chát, phù hợp làm quà biếu. Quy cách: hộp, khối lượng 200g.",
+   "description": "Hộp quà chè nõn tôm là chè nõn tôm vùng Thái Nguyên. Chè hái phần búp non một tôm một lá, cánh nhỏ và đều, nước trong, thơm cốm, chát nhẹ.\nHộp giấy vàng, bên trong chia thành gói nhỏ đủ pha một ấm. Khối lượng tịnh 200g.\nHợp làm quà biếu và tiếp khách.",
    "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C để giữ hương cốm và vị dịu. Tráng chè nhanh, hãm 30 giây cho nước đầu, các nước sau tăng thêm 10 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -396,8 +438,8 @@
      "price": 100000,
      "stock": 64,
      "images": [
-      "TC013-01.jpg",
-      "TC013-02.jpg"
+      "TC013-01.webp",
+      "TC013-02.webp"
      ]
     }
    ],
@@ -416,7 +458,7 @@
     "uong_hang_ngay"
    ],
    "short_description": "Chè móc câu vùng Thái Nguyên, vị đậm, chát mạnh và hậu ngọt rõ.",
-   "description": "Chè móc câu búp nhỏ thuộc dòng chè móc câu của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp chè cuộn cong như lưỡi câu, vị đậm, hậu ngọt sâu. Sản phẩm có vị đậm, chát mạnh và hậu ngọt rõ, phù hợp uống hằng ngày. Quy cách: gói, khối lượng 100g.",
+   "description": "Chè móc câu búp nhỏ là chè móc câu vùng Thái Nguyên. Cánh chè xoăn nhỏ, cong như lưỡi câu, nước xanh vàng, chát đậm lúc đầu rồi ngọt dần ở hậu vị.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 100g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Tráng ấm chén bằng nước sôi. Dùng 5–7 g chè cho ấm 150 ml, nước 85–90 °C. Tráng chè nhanh 5 giây rồi bỏ nước đầu. Hãm 30–45 giây cho nước đầu, các nước sau tăng thêm 10–15 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -428,8 +470,8 @@
      "price": 35000,
      "stock": 14,
      "images": [
-      "TC014-01.jpg",
-      "TC014-02.jpg"
+      "TC014-01.webp",
+      "TC014-02.webp"
      ]
     }
    ],
@@ -448,7 +490,7 @@
     "qua_bieu"
    ],
    "short_description": "Chè xanh đặc sản vùng Thái Nguyên, vị đậm vừa, cân bằng.",
-   "description": "Hộp quà chè xanh Thái Nguyên thuộc dòng chè xanh đặc sản của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Chè xanh Thái Nguyên sao suốt truyền thống, hương cốm, nước xanh vàng. Sản phẩm có vị đậm vừa, cân bằng, phù hợp làm quà biếu. Quy cách: hộp, khối lượng 200g.",
+   "description": "Hộp quà chè xanh Thái Nguyên là chè xanh đặc sản vùng Thái Nguyên. Chè xanh sao suốt theo lối truyền thống, hương cốm, nước xanh vàng, vị chát vừa phải.\nHộp quà xanh nắp gập kèm túi xách, chè chia sẵn thành gói nhỏ. Khối lượng tịnh 200g.\nHợp làm quà biếu và tiếp khách.",
    "brewing_guide": "Dùng 6–8 g chè cho ấm 150–200 ml, nước 85–90 °C. Tráng chè nhanh, hãm 40 giây. Có thể pha 3–4 nước, mỗi nước sau tăng thêm 15 giây.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -460,8 +502,8 @@
      "price": 200000,
      "stock": 13,
      "images": [
-      "TC015-01.jpg",
-      "TC015-02.jpg"
+      "TC015-01.webp",
+      "TC015-02.webp"
      ]
     }
    ],
@@ -471,32 +513,20 @@
    }
   },
   {
-   "name": "Chè nõn tôm Hồng Thái",
+   "name": "Chè nõn tôm Hồng Thái hộp 200g",
    "category": "Chè nõn tôm",
    "tea_type": "non_tom",
    "taste": "diu",
    "astringency": 2,
    "purposes": [
-    "qua_bieu",
-    "uong_hang_ngay"
+    "qua_bieu"
    ],
    "short_description": "Chè nõn tôm vùng Thái Nguyên, vị dịu, ít chát.",
-   "description": "Chè nõn tôm Hồng Thái thuộc dòng chè nõn tôm của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp non một tôm một lá, nước trong, vị dịu và thơm. Sản phẩm có vị dịu, ít chát, phù hợp làm quà biếu. Quy cách: gói và hộp, khối lượng 200g, 200g.",
+   "description": "Chè nõn tôm Hồng Thái hộp 200g là chè nõn tôm vùng Thái Nguyên. Chè hái phần búp non một tôm một lá, cánh nhỏ và đều, nước trong, thơm cốm, chát nhẹ.\nHộp nhựa trong, chè chia sẵn thành gói nhỏ đủ pha một ấm. Khối lượng tịnh 200g.\nHợp làm quà biếu và tiếp khách.",
    "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C để giữ hương cốm và vị dịu. Tráng chè nhanh, hãm 30 giây cho nước đầu, các nước sau tăng thêm 10 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
    "variants": [
-    {
-     "sku": "TC019",
-     "weight_g": 200,
-     "packaging": "goi",
-     "price": 140000,
-     "stock": 74,
-     "images": [
-      "TC019-01.jpg",
-      "TC019-02.jpg"
-     ]
-    },
     {
      "sku": "TC016",
      "weight_g": 200,
@@ -504,8 +534,8 @@
      "price": 140000,
      "stock": 21,
      "images": [
-      "TC016-01.jpg",
-      "TC016-02.jpg"
+      "TC016-01.webp",
+      "TC016-02.webp"
      ]
     }
    ],
@@ -524,7 +554,7 @@
     "uong_hang_ngay"
    ],
    "short_description": "Chè xanh đặc sản vùng Thái Nguyên, vị đậm vừa, cân bằng.",
-   "description": "Chè xanh sao suốt thuộc dòng chè xanh đặc sản của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Chè xanh Thái Nguyên sao suốt truyền thống, hương cốm, nước xanh vàng. Sản phẩm có vị đậm vừa, cân bằng, phù hợp uống hằng ngày. Quy cách: gói, khối lượng 200g.",
+   "description": "Chè xanh sao suốt là chè xanh đặc sản vùng Thái Nguyên. Chè xanh sao suốt theo lối truyền thống, hương cốm, nước xanh vàng, vị chát vừa phải.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 200g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Dùng 6–8 g chè cho ấm 150–200 ml, nước 85–90 °C. Tráng chè nhanh, hãm 40 giây. Có thể pha 3–4 nước, mỗi nước sau tăng thêm 15 giây.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -536,8 +566,8 @@
      "price": 70000,
      "stock": 37,
      "images": [
-      "TC017-01.jpg",
-      "TC017-02.jpg"
+      "TC017-01.webp",
+      "TC017-02.webp"
      ]
     }
    ],
@@ -556,7 +586,7 @@
     "uong_hang_ngay"
    ],
    "short_description": "Chè nõn tôm vùng Thái Nguyên, vị dịu, ít chát.",
-   "description": "Chè nõn tôm truyền thống thuộc dòng chè nõn tôm của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp non một tôm một lá, nước trong, vị dịu và thơm. Sản phẩm có vị dịu, ít chát, phù hợp uống hằng ngày. Quy cách: gói, khối lượng 200g.",
+   "description": "Chè nõn tôm truyền thống là chè nõn tôm vùng Thái Nguyên. Chè hái phần búp non một tôm một lá, cánh nhỏ và đều, nước trong, thơm cốm, chát nhẹ.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 200g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C để giữ hương cốm và vị dịu. Tráng chè nhanh, hãm 30 giây cho nước đầu, các nước sau tăng thêm 10 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -568,8 +598,40 @@
      "price": 100000,
      "stock": 39,
      "images": [
-      "TC018-01.jpg",
-      "TC018-02.jpg"
+      "TC018-01.webp",
+      "TC018-02.webp"
+     ]
+    }
+   ],
+   "_reference_source": {
+    "brand": "Tiến Yên",
+    "url": "https://chetienyen.vn/"
+   }
+  },
+  {
+   "name": "Chè nõn tôm Hồng Thái gói 200g",
+   "category": "Chè nõn tôm",
+   "tea_type": "non_tom",
+   "taste": "diu",
+   "astringency": 2,
+   "purposes": [
+    "uong_hang_ngay"
+   ],
+   "short_description": "Chè nõn tôm vùng Thái Nguyên, vị dịu, ít chát.",
+   "description": "Chè nõn tôm Hồng Thái gói 200g là chè nõn tôm vùng Thái Nguyên. Chè hái phần búp non một tôm một lá, cánh nhỏ và đều, nước trong, thơm cốm, chát nhẹ.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 200g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
+   "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C để giữ hương cốm và vị dịu. Tráng chè nhanh, hãm 30 giây cho nước đầu, các nước sau tăng thêm 10 giây. Pha được 3–4 nước.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": false,
+   "variants": [
+    {
+     "sku": "TC019",
+     "weight_g": 200,
+     "packaging": "goi",
+     "price": 140000,
+     "stock": 74,
+     "images": [
+      "TC019-01.webp",
+      "TC019-02.webp"
      ]
     }
    ],
@@ -588,7 +650,7 @@
     "qua_bieu"
    ],
    "short_description": "Chè đinh vùng Thái Nguyên, vị dịu nhẹ, thanh.",
-   "description": "Hộp quà chè đinh thượng hạng thuộc dòng chè đinh của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Chỉ hái phần nõn nhỏ như chiếc đinh, dòng chè cao cấp nhất. Sản phẩm có vị dịu nhẹ, thanh, phù hợp làm quà biếu. Quy cách: hộp, khối lượng 200g.",
+   "description": "Hộp quà chè đinh thượng hạng là chè đinh vùng Thái Nguyên. Chè chỉ hái phần nõn non nhỏ như chiếc đinh nên sản lượng ít, nước trong, thơm dịu và ngọt hậu.\nHộp quà đỏ kèm túi xách cùng màu. Khối lượng tịnh 200g.\nHợp làm quà biếu và tiếp khách.",
    "brewing_guide": "Chè đinh là búp rất non nên dùng nước 75–80 °C. Dùng 4–5 g chè cho ấm 150 ml, hãm 40–60 giây. Không dùng nước sôi già để tránh làm chín búp và mất vị ngọt.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": true,
@@ -600,8 +662,8 @@
      "price": 600000,
      "stock": 87,
      "images": [
-      "TC020-01.jpg",
-      "TC020-02.jpg"
+      "TC020-01.webp",
+      "TC020-02.webp"
      ]
     }
    ],
@@ -611,7 +673,7 @@
    }
   },
   {
-   "name": "Trà tuyển chọn hộp sơn mài",
+   "name": "Đỉnh Thái Trà hộp quà",
    "category": "Trà tuyển chọn",
    "tea_type": "tuyen_chon",
    "taste": "chua_xac_dinh",
@@ -620,7 +682,7 @@
     "qua_bieu"
    ],
    "short_description": "Trà tuyển chọn vùng Thái Nguyên, hương vị đặc trưng vùng Thái Nguyên.",
-   "description": "Trà tuyển chọn hộp sơn mài thuộc dòng trà tuyển chọn của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Những dòng trà tuyển chọn đặc biệt, phù hợp làm quà. Sản phẩm có hương vị đặc trưng vùng Thái Nguyên, phù hợp làm quà biếu. Quy cách: hộp, khối lượng 300g.",
+   "description": "Đỉnh Thái Trà hộp quà là trà tuyển chọn vùng Thái Nguyên. Dòng trà tuyển chọn đóng hộp trang trọng, hợp bày biện và biếu tặng.\nHộp quà đỏ nắp gập, lót vải vàng, bên trong có ba hộp nhỏ. Khối lượng tịnh 300g.\nHợp làm quà biếu và tiếp khách.",
    "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C. Tráng chè nhanh, hãm 40–50 giây. Nên dùng ấm sứ hoặc ấm tử sa để giữ nhiệt ổn định.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": true,
@@ -632,8 +694,8 @@
      "price": 800000,
      "stock": 13,
      "images": [
-      "TC021-01.jpg",
-      "TC021-02.jpg"
+      "TC021-01.webp",
+      "TC021-02.webp"
      ]
     }
    ],
@@ -643,7 +705,7 @@
    }
   },
   {
-   "name": "Trà tuyển chọn hộp gỗ cao cấp",
+   "name": "Đỉnh Vương Trà hộp quà",
    "category": "Trà tuyển chọn",
    "tea_type": "tuyen_chon",
    "taste": "chua_xac_dinh",
@@ -652,7 +714,7 @@
     "qua_bieu"
    ],
    "short_description": "Trà tuyển chọn vùng Thái Nguyên, hương vị đặc trưng vùng Thái Nguyên.",
-   "description": "Trà tuyển chọn hộp gỗ cao cấp thuộc dòng trà tuyển chọn của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Những dòng trà tuyển chọn đặc biệt, phù hợp làm quà. Sản phẩm có hương vị đặc trưng vùng Thái Nguyên, phù hợp làm quà biếu. Quy cách: hộp, khối lượng 300g.",
+   "description": "Đỉnh Vương Trà hộp quà là trà tuyển chọn vùng Thái Nguyên. Dòng trà tuyển chọn đóng hộp trang trọng, hợp bày biện và biếu tặng.\nHộp quà màu vàng, dáng chữ nhật. Khối lượng tịnh 300g.\nHợp làm quà biếu và tiếp khách.",
    "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C. Tráng chè nhanh, hãm 40–50 giây. Nên dùng ấm sứ hoặc ấm tử sa để giữ nhiệt ổn định.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": true,
@@ -664,8 +726,8 @@
      "price": 1200000,
      "stock": 81,
      "images": [
-      "TC022-01.jpg",
-      "TC022-02.jpg"
+      "TC022-01.webp",
+      "TC022-02.webp"
      ]
     }
    ],
@@ -684,7 +746,7 @@
     "uong_hang_ngay"
    ],
    "short_description": "Chè xanh đặc sản vùng Thái Nguyên, vị đậm vừa, cân bằng.",
-   "description": "Chè xanh Thái Nguyên thuộc dòng chè xanh đặc sản của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Chè xanh Thái Nguyên sao suốt truyền thống, hương cốm, nước xanh vàng. Sản phẩm có vị đậm vừa, cân bằng, phù hợp uống hằng ngày. Quy cách: gói, khối lượng 100g.",
+   "description": "Chè xanh Thái Nguyên là chè xanh đặc sản vùng Thái Nguyên. Chè xanh sao suốt theo lối truyền thống, hương cốm, nước xanh vàng, vị chát vừa phải.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 100g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Dùng 6–8 g chè cho ấm 150–200 ml, nước 85–90 °C. Tráng chè nhanh, hãm 40 giây. Có thể pha 3–4 nước, mỗi nước sau tăng thêm 15 giây.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -696,8 +758,8 @@
      "price": 90000,
      "stock": 35,
      "images": [
-      "TC023-01.jpg",
-      "TC023-02.jpg"
+      "TC023-01.webp",
+      "TC023-02.webp"
      ]
     }
    ],
@@ -716,7 +778,7 @@
     "qua_bieu"
    ],
    "short_description": "Chè đinh vùng Thái Nguyên, vị dịu nhẹ, thanh.",
-   "description": "Chè đinh Thái Nguyên thuộc dòng chè đinh của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Chỉ hái phần nõn nhỏ như chiếc đinh, dòng chè cao cấp nhất. Sản phẩm có vị dịu nhẹ, thanh, phù hợp làm quà biếu. Quy cách: gói, khối lượng 100g.",
+   "description": "Chè đinh Thái Nguyên là chè đinh vùng Thái Nguyên. Chè chỉ hái phần nõn non nhỏ như chiếc đinh nên sản lượng ít, nước trong, thơm dịu và ngọt hậu.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 100g.\nHợp làm quà biếu và tiếp khách.",
    "brewing_guide": "Chè đinh là búp rất non nên dùng nước 75–80 °C. Dùng 4–5 g chè cho ấm 150 ml, hãm 40–60 giây. Không dùng nước sôi già để tránh làm chín búp và mất vị ngọt.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -728,8 +790,8 @@
      "price": 230000,
      "stock": 93,
      "images": [
-      "TC024-01.jpg",
-      "TC024-02.jpg"
+      "TC024-01.webp",
+      "TC024-02.webp"
      ]
     }
    ],
@@ -739,17 +801,16 @@
    }
   },
   {
-   "name": "Chè móc câu Thái Nguyên",
+   "name": "Chè móc câu Thái Nguyên gói 100g",
    "category": "Chè móc câu",
    "tea_type": "moc_cau",
    "taste": "dam",
    "astringency": 4,
    "purposes": [
-    "qua_bieu",
     "uong_hang_ngay"
    ],
    "short_description": "Chè móc câu vùng Thái Nguyên, vị đậm, chát mạnh và hậu ngọt rõ.",
-   "description": "Chè móc câu Thái Nguyên thuộc dòng chè móc câu của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp chè cuộn cong như lưỡi câu, vị đậm, hậu ngọt sâu. Sản phẩm có vị đậm, chát mạnh và hậu ngọt rõ, phù hợp làm quà biếu. Quy cách: gói và hộp, khối lượng 100g, 100g.",
+   "description": "Chè móc câu Thái Nguyên gói 100g là chè móc câu vùng Thái Nguyên. Cánh chè xoăn nhỏ, cong như lưỡi câu, nước xanh vàng, chát đậm lúc đầu rồi ngọt dần ở hậu vị.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 100g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Tráng ấm chén bằng nước sôi. Dùng 5–7 g chè cho ấm 150 ml, nước 85–90 °C. Tráng chè nhanh 5 giây rồi bỏ nước đầu. Hãm 30–45 giây cho nước đầu, các nước sau tăng thêm 10–15 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -761,10 +822,31 @@
      "price": 75000,
      "stock": 99,
      "images": [
-      "TC025-01.jpg",
-      "TC025-02.jpg"
+      "TC025-01.webp",
+      "TC025-02.webp"
      ]
-    },
+    }
+   ],
+   "_reference_source": {
+    "brand": "Trà Đại Gia",
+    "url": "https://tradaigia.vn/key/tra-tan-cuong/"
+   }
+  },
+  {
+   "name": "Chè móc câu Thái Nguyên hộp 100g",
+   "category": "Chè móc câu",
+   "tea_type": "moc_cau",
+   "taste": "dam",
+   "astringency": 4,
+   "purposes": [
+    "qua_bieu"
+   ],
+   "short_description": "Chè móc câu vùng Thái Nguyên, vị đậm, chát mạnh và hậu ngọt rõ.",
+   "description": "Chè móc câu Thái Nguyên hộp 100g là chè móc câu vùng Thái Nguyên. Cánh chè xoăn nhỏ, cong như lưỡi câu, nước xanh vàng, chát đậm lúc đầu rồi ngọt dần ở hậu vị.\nHộp giấy đỏ hoa văn vàng, gọn nhẹ, dễ mang đi biếu. Khối lượng tịnh 100g.\nHợp làm quà biếu và tiếp khách.",
+   "brewing_guide": "Tráng ấm chén bằng nước sôi. Dùng 5–7 g chè cho ấm 150 ml, nước 85–90 °C. Tráng chè nhanh 5 giây rồi bỏ nước đầu. Hãm 30–45 giây cho nước đầu, các nước sau tăng thêm 10–15 giây. Pha được 3–4 nước.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": false,
+   "variants": [
     {
      "sku": "TC026",
      "weight_g": 100,
@@ -772,8 +854,8 @@
      "price": 145000,
      "stock": 79,
      "images": [
-      "TC026-01.jpg",
-      "TC026-02.jpg"
+      "TC026-01.webp",
+      "TC026-02.webp"
      ]
     }
    ],
@@ -792,7 +874,7 @@
     "uong_hang_ngay"
    ],
    "short_description": "Chè nõn tôm vùng Thái Nguyên, vị dịu, ít chát.",
-   "description": "Chè nõn tôm Thái Nguyên thuộc dòng chè nõn tôm của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp non một tôm một lá, nước trong, vị dịu và thơm. Sản phẩm có vị dịu, ít chát, phù hợp uống hằng ngày. Quy cách: gói, khối lượng 100g.",
+   "description": "Chè nõn tôm Thái Nguyên là chè nõn tôm vùng Thái Nguyên. Chè hái phần búp non một tôm một lá, cánh nhỏ và đều, nước trong, thơm cốm, chát nhẹ.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 100g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C để giữ hương cốm và vị dịu. Tráng chè nhanh, hãm 30 giây cho nước đầu, các nước sau tăng thêm 10 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -804,8 +886,8 @@
      "price": 180000,
      "stock": 63,
      "images": [
-      "TC027-01.jpg",
-      "TC027-02.jpg"
+      "TC027-01.webp",
+      "TC027-02.webp"
      ]
     }
    ],
@@ -824,7 +906,7 @@
     "qua_bieu"
    ],
    "short_description": "Trà tuyển chọn vùng Thái Nguyên, hương vị đặc trưng vùng Thái Nguyên.",
-   "description": "Trà tuyển chọn hảo hạng thuộc dòng trà tuyển chọn của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Những dòng trà tuyển chọn đặc biệt, phù hợp làm quà. Sản phẩm có hương vị đặc trưng vùng Thái Nguyên, phù hợp làm quà biếu. Quy cách: gói, khối lượng 100g.",
+   "description": "Trà tuyển chọn hảo hạng là dòng trà xanh tuyển chọn vùng Thái Nguyên, búp nhỏ và đều, nước xanh trong.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 100g.\nHợp làm quà biếu và tiếp khách.",
    "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C. Tráng chè nhanh, hãm 40–50 giây. Nên dùng ấm sứ hoặc ấm tử sa để giữ nhiệt ổn định.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -836,8 +918,8 @@
      "price": 120000,
      "stock": 38,
      "images": [
-      "TC028-01.jpg",
-      "TC028-02.jpg"
+      "TC028-01.webp",
+      "TC028-02.webp"
      ]
     }
    ],
@@ -847,7 +929,7 @@
    }
   },
   {
-   "name": "Chè móc câu gia đình",
+   "name": "Chè móc câu gia đình 100g",
    "category": "Chè móc câu",
    "tea_type": "moc_cau",
    "taste": "dam",
@@ -856,7 +938,7 @@
     "uong_hang_ngay"
    ],
    "short_description": "Chè móc câu vùng Thái Nguyên, vị đậm, chát mạnh và hậu ngọt rõ.",
-   "description": "Chè móc câu gia đình thuộc dòng chè móc câu của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp chè cuộn cong như lưỡi câu, vị đậm, hậu ngọt sâu. Sản phẩm có vị đậm, chát mạnh và hậu ngọt rõ, phù hợp uống hằng ngày. Quy cách: gói, khối lượng 100g, 500g, 1000g.",
+   "description": "Chè móc câu gia đình 100g là chè móc câu vùng Thái Nguyên. Cánh chè xoăn nhỏ, cong như lưỡi câu, nước xanh vàng, chát đậm lúc đầu rồi ngọt dần ở hậu vị.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 100g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Tráng ấm chén bằng nước sôi. Dùng 5–7 g chè cho ấm 150 ml, nước 85–90 °C. Tráng chè nhanh 5 giây rồi bỏ nước đầu. Hãm 30–45 giây cho nước đầu, các nước sau tăng thêm 10–15 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -868,30 +950,8 @@
      "price": 65000,
      "stock": 67,
      "images": [
-      "TC029-01.jpg",
-      "TC029-02.jpg"
-     ]
-    },
-    {
-     "sku": "TC030",
-     "weight_g": 500,
-     "packaging": "goi",
-     "price": 330000,
-     "stock": 85,
-     "images": [
-      "TC030-01.jpg",
-      "TC030-02.jpg"
-     ]
-    },
-    {
-     "sku": "TC031",
-     "weight_g": 1000,
-     "packaging": "goi",
-     "price": 650000,
-     "stock": 45,
-     "images": [
-      "TC031-01.jpg",
-      "TC031-02.jpg"
+      "TC029-01.webp",
+      "TC029-02.webp"
      ]
     }
    ],
@@ -901,7 +961,71 @@
    }
   },
   {
-   "name": "Chè nõn tôm gia đình",
+   "name": "Chè móc câu gia đình 500g",
+   "category": "Chè móc câu",
+   "tea_type": "moc_cau",
+   "taste": "dam",
+   "astringency": 4,
+   "purposes": [
+    "uong_hang_ngay"
+   ],
+   "short_description": "Chè móc câu vùng Thái Nguyên, vị đậm, chát mạnh và hậu ngọt rõ.",
+   "description": "Chè móc câu gia đình 500g là chè móc câu vùng Thái Nguyên. Cánh chè xoăn nhỏ, cong như lưỡi câu, nước xanh vàng, chát đậm lúc đầu rồi ngọt dần ở hậu vị.\nGói lớn hút chân không, tiện cho gia đình uống hằng ngày hoặc chia nhỏ dùng dần. Khối lượng tịnh 500g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
+   "brewing_guide": "Tráng ấm chén bằng nước sôi. Dùng 5–7 g chè cho ấm 150 ml, nước 85–90 °C. Tráng chè nhanh 5 giây rồi bỏ nước đầu. Hãm 30–45 giây cho nước đầu, các nước sau tăng thêm 10–15 giây. Pha được 3–4 nước.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": false,
+   "variants": [
+    {
+     "sku": "TC030",
+     "weight_g": 500,
+     "packaging": "goi",
+     "price": 330000,
+     "stock": 85,
+     "images": [
+      "TC030-01.webp",
+      "TC030-02.webp"
+     ]
+    }
+   ],
+   "_reference_source": {
+    "brand": "Chè Tân Cương Thái Nguyên",
+    "url": "https://chetancuongthainguyen.vn/"
+   }
+  },
+  {
+   "name": "Chè móc câu gia đình 1kg",
+   "category": "Chè móc câu",
+   "tea_type": "moc_cau",
+   "taste": "dam",
+   "astringency": 4,
+   "purposes": [
+    "uong_hang_ngay"
+   ],
+   "short_description": "Chè móc câu vùng Thái Nguyên, vị đậm, chát mạnh và hậu ngọt rõ.",
+   "description": "Chè móc câu gia đình 1kg là chè móc câu vùng Thái Nguyên. Cánh chè xoăn nhỏ, cong như lưỡi câu, nước xanh vàng, chát đậm lúc đầu rồi ngọt dần ở hậu vị.\nGói lớn hút chân không, tiện cho gia đình uống hằng ngày hoặc chia nhỏ dùng dần. Khối lượng tịnh 1kg.\nHợp uống hằng ngày và pha mời khách tại nhà.",
+   "brewing_guide": "Tráng ấm chén bằng nước sôi. Dùng 5–7 g chè cho ấm 150 ml, nước 85–90 °C. Tráng chè nhanh 5 giây rồi bỏ nước đầu. Hãm 30–45 giây cho nước đầu, các nước sau tăng thêm 10–15 giây. Pha được 3–4 nước.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": false,
+   "variants": [
+    {
+     "sku": "TC031",
+     "weight_g": 1000,
+     "packaging": "goi",
+     "price": 650000,
+     "stock": 45,
+     "images": [
+      "TC031-01.webp",
+      "TC031-02.webp"
+     ]
+    }
+   ],
+   "_reference_source": {
+    "brand": "Chè Tân Cương Thái Nguyên",
+    "url": "https://chetancuongthainguyen.vn/"
+   }
+  },
+  {
+   "name": "Chè nõn tôm gia đình 100g",
    "category": "Chè nõn tôm",
    "tea_type": "non_tom",
    "taste": "diu",
@@ -910,7 +1034,7 @@
     "uong_hang_ngay"
    ],
    "short_description": "Chè nõn tôm vùng Thái Nguyên, vị dịu, ít chát.",
-   "description": "Chè nõn tôm gia đình thuộc dòng chè nõn tôm của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp non một tôm một lá, nước trong, vị dịu và thơm. Sản phẩm có vị dịu, ít chát, phù hợp uống hằng ngày. Quy cách: gói, khối lượng 100g, 500g, 1000g.",
+   "description": "Chè nõn tôm gia đình 100g là chè nõn tôm vùng Thái Nguyên. Chè hái phần búp non một tôm một lá, cánh nhỏ và đều, nước trong, thơm cốm, chát nhẹ.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 100g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C để giữ hương cốm và vị dịu. Tráng chè nhanh, hãm 30 giây cho nước đầu, các nước sau tăng thêm 10 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -922,30 +1046,8 @@
      "price": 80000,
      "stock": 10,
      "images": [
-      "TC032-01.jpg",
-      "TC032-02.jpg"
-     ]
-    },
-    {
-     "sku": "TC033",
-     "weight_g": 500,
-     "packaging": "goi",
-     "price": 380000,
-     "stock": 30,
-     "images": [
-      "TC033-01.jpg",
-      "TC033-02.jpg"
-     ]
-    },
-    {
-     "sku": "TC034",
-     "weight_g": 1000,
-     "packaging": "goi",
-     "price": 750000,
-     "stock": 99,
-     "images": [
-      "TC034-01.jpg",
-      "TC034-02.jpg"
+      "TC032-01.webp",
+      "TC032-02.webp"
      ]
     }
    ],
@@ -955,7 +1057,71 @@
    }
   },
   {
-   "name": "Chè đinh nõn",
+   "name": "Chè nõn tôm gia đình 500g",
+   "category": "Chè nõn tôm",
+   "tea_type": "non_tom",
+   "taste": "diu",
+   "astringency": 2,
+   "purposes": [
+    "uong_hang_ngay"
+   ],
+   "short_description": "Chè nõn tôm vùng Thái Nguyên, vị dịu, ít chát.",
+   "description": "Chè nõn tôm gia đình 500g là chè nõn tôm vùng Thái Nguyên. Chè hái phần búp non một tôm một lá, cánh nhỏ và đều, nước trong, thơm cốm, chát nhẹ.\nGói lớn hút chân không, tiện cho gia đình uống hằng ngày hoặc chia nhỏ dùng dần. Khối lượng tịnh 500g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
+   "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C để giữ hương cốm và vị dịu. Tráng chè nhanh, hãm 30 giây cho nước đầu, các nước sau tăng thêm 10 giây. Pha được 3–4 nước.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": false,
+   "variants": [
+    {
+     "sku": "TC033",
+     "weight_g": 500,
+     "packaging": "goi",
+     "price": 380000,
+     "stock": 30,
+     "images": [
+      "TC033-01.webp",
+      "TC033-02.webp"
+     ]
+    }
+   ],
+   "_reference_source": {
+    "brand": "Chè Tân Cương Thái Nguyên",
+    "url": "https://chetancuongthainguyen.vn/"
+   }
+  },
+  {
+   "name": "Chè nõn tôm gia đình 1kg",
+   "category": "Chè nõn tôm",
+   "tea_type": "non_tom",
+   "taste": "diu",
+   "astringency": 2,
+   "purposes": [
+    "uong_hang_ngay"
+   ],
+   "short_description": "Chè nõn tôm vùng Thái Nguyên, vị dịu, ít chát.",
+   "description": "Chè nõn tôm gia đình 1kg là chè nõn tôm vùng Thái Nguyên. Chè hái phần búp non một tôm một lá, cánh nhỏ và đều, nước trong, thơm cốm, chát nhẹ.\nGói lớn hút chân không, tiện cho gia đình uống hằng ngày hoặc chia nhỏ dùng dần. Khối lượng tịnh 1kg.\nHợp uống hằng ngày và pha mời khách tại nhà.",
+   "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C để giữ hương cốm và vị dịu. Tráng chè nhanh, hãm 30 giây cho nước đầu, các nước sau tăng thêm 10 giây. Pha được 3–4 nước.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": false,
+   "variants": [
+    {
+     "sku": "TC034",
+     "weight_g": 1000,
+     "packaging": "goi",
+     "price": 750000,
+     "stock": 99,
+     "images": [
+      "TC034-01.webp",
+      "TC034-02.webp"
+     ]
+    }
+   ],
+   "_reference_source": {
+    "brand": "Chè Tân Cương Thái Nguyên",
+    "url": "https://chetancuongthainguyen.vn/"
+   }
+  },
+  {
+   "name": "Chè đinh nõn 100g",
    "category": "Chè đinh",
    "tea_type": "dinh",
    "taste": "diu_nhe",
@@ -964,7 +1130,7 @@
     "qua_bieu"
    ],
    "short_description": "Chè đinh vùng Thái Nguyên, vị dịu nhẹ, thanh.",
-   "description": "Chè đinh nõn thuộc dòng chè đinh của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Chỉ hái phần nõn nhỏ như chiếc đinh, dòng chè cao cấp nhất. Sản phẩm có vị dịu nhẹ, thanh, phù hợp làm quà biếu. Quy cách: gói, khối lượng 100g, 300g, 500g, 1000g.",
+   "description": "Chè đinh nõn 100g là chè đinh vùng Thái Nguyên. Chè chỉ hái phần nõn non nhỏ như chiếc đinh nên sản lượng ít, nước trong, thơm dịu và ngọt hậu.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 100g.\nHợp làm quà biếu và tiếp khách.",
    "brewing_guide": "Chè đinh là búp rất non nên dùng nước 75–80 °C. Dùng 4–5 g chè cho ấm 150 ml, hãm 40–60 giây. Không dùng nước sôi già để tránh làm chín búp và mất vị ngọt.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -976,10 +1142,31 @@
      "price": 250000,
      "stock": 64,
      "images": [
-      "TC035-01.jpg",
-      "TC035-02.jpg"
+      "TC035-01.webp",
+      "TC035-02.webp"
      ]
-    },
+    }
+   ],
+   "_reference_source": {
+    "brand": "Chè Tân Cương Thái Nguyên",
+    "url": "https://chetancuongthainguyen.vn/"
+   }
+  },
+  {
+   "name": "Chè đinh nõn 300g",
+   "category": "Chè đinh",
+   "tea_type": "dinh",
+   "taste": "diu_nhe",
+   "astringency": 1,
+   "purposes": [
+    "qua_bieu"
+   ],
+   "short_description": "Chè đinh vùng Thái Nguyên, vị dịu nhẹ, thanh.",
+   "description": "Chè đinh nõn 300g là chè đinh vùng Thái Nguyên. Chè chỉ hái phần nõn non nhỏ như chiếc đinh nên sản lượng ít, nước trong, thơm dịu và ngọt hậu.\nGói lớn hút chân không, nên chia nhỏ vào hộp kín để giữ hương khi dùng dần. Khối lượng tịnh 300g.\nHợp làm quà biếu và tiếp khách.",
+   "brewing_guide": "Chè đinh là búp rất non nên dùng nước 75–80 °C. Dùng 4–5 g chè cho ấm 150 ml, hãm 40–60 giây. Không dùng nước sôi già để tránh làm chín búp và mất vị ngọt.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": false,
+   "variants": [
     {
      "sku": "TC036",
      "weight_g": 300,
@@ -987,10 +1174,31 @@
      "price": 750000,
      "stock": 53,
      "images": [
-      "TC036-01.jpg",
-      "TC036-02.jpg"
+      "TC036-01.webp",
+      "TC036-02.webp"
      ]
-    },
+    }
+   ],
+   "_reference_source": {
+    "brand": "Chè Tân Cương Thái Nguyên",
+    "url": "https://chetancuongthainguyen.vn/"
+   }
+  },
+  {
+   "name": "Chè đinh nõn 500g",
+   "category": "Chè đinh",
+   "tea_type": "dinh",
+   "taste": "diu_nhe",
+   "astringency": 1,
+   "purposes": [
+    "qua_bieu"
+   ],
+   "short_description": "Chè đinh vùng Thái Nguyên, vị dịu nhẹ, thanh.",
+   "description": "Chè đinh nõn 500g là chè đinh vùng Thái Nguyên. Chè chỉ hái phần nõn non nhỏ như chiếc đinh nên sản lượng ít, nước trong, thơm dịu và ngọt hậu.\nGói lớn hút chân không, nên chia nhỏ vào hộp kín để giữ hương khi dùng dần. Khối lượng tịnh 500g.\nHợp làm quà biếu và tiếp khách.",
+   "brewing_guide": "Chè đinh là búp rất non nên dùng nước 75–80 °C. Dùng 4–5 g chè cho ấm 150 ml, hãm 40–60 giây. Không dùng nước sôi già để tránh làm chín búp và mất vị ngọt.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": false,
+   "variants": [
     {
      "sku": "TC037",
      "weight_g": 500,
@@ -998,10 +1206,31 @@
      "price": 1250000,
      "stock": 45,
      "images": [
-      "TC037-01.jpg",
-      "TC037-02.jpg"
+      "TC037-01.webp",
+      "TC037-02.webp"
      ]
-    },
+    }
+   ],
+   "_reference_source": {
+    "brand": "Chè Tân Cương Thái Nguyên",
+    "url": "https://chetancuongthainguyen.vn/"
+   }
+  },
+  {
+   "name": "Chè đinh nõn 1kg",
+   "category": "Chè đinh",
+   "tea_type": "dinh",
+   "taste": "diu_nhe",
+   "astringency": 1,
+   "purposes": [
+    "qua_bieu"
+   ],
+   "short_description": "Chè đinh vùng Thái Nguyên, vị dịu nhẹ, thanh.",
+   "description": "Chè đinh nõn 1kg là chè đinh vùng Thái Nguyên. Chè chỉ hái phần nõn non nhỏ như chiếc đinh nên sản lượng ít, nước trong, thơm dịu và ngọt hậu.\nGói lớn hút chân không, nên chia nhỏ vào hộp kín để giữ hương khi dùng dần. Khối lượng tịnh 1kg.\nHợp làm quà biếu và tiếp khách.",
+   "brewing_guide": "Chè đinh là búp rất non nên dùng nước 75–80 °C. Dùng 4–5 g chè cho ấm 150 ml, hãm 40–60 giây. Không dùng nước sôi già để tránh làm chín búp và mất vị ngọt.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": false,
+   "variants": [
     {
      "sku": "TC038",
      "weight_g": 1000,
@@ -1009,8 +1238,8 @@
      "price": 2500000,
      "stock": 29,
      "images": [
-      "TC038-01.jpg",
-      "TC038-02.jpg"
+      "TC038-01.webp",
+      "TC038-02.webp"
      ]
     }
    ],
@@ -1029,7 +1258,7 @@
     "uong_hang_ngay"
    ],
    "short_description": "Chè nõn tôm vùng Thái Nguyên, vị dịu, ít chát.",
-   "description": "Chè nõn tôm búp đều thuộc dòng chè nõn tôm của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Búp non một tôm một lá, nước trong, vị dịu và thơm. Sản phẩm có vị dịu, ít chát, phù hợp uống hằng ngày. Quy cách: gói, khối lượng 100g.",
+   "description": "Chè nõn tôm búp đều là chè nõn tôm vùng Thái Nguyên. Chè hái phần búp non một tôm một lá, cánh nhỏ và đều, nước trong, thơm cốm, chát nhẹ.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 100g.\nHợp uống hằng ngày và pha mời khách tại nhà.",
    "brewing_guide": "Dùng 5 g chè cho ấm 150 ml, nước 80–85 °C để giữ hương cốm và vị dịu. Tráng chè nhanh, hãm 30 giây cho nước đầu, các nước sau tăng thêm 10 giây. Pha được 3–4 nước.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -1041,8 +1270,8 @@
      "price": 60000,
      "stock": 37,
      "images": [
-      "TC039-01.jpg",
-      "TC039-02.jpg"
+      "TC039-01.webp",
+      "TC039-02.webp"
      ]
     }
    ],
@@ -1061,7 +1290,7 @@
     "qua_bieu"
    ],
    "short_description": "Chè đinh vùng Thái Nguyên, vị dịu nhẹ, thanh.",
-   "description": "Chè đinh cao cấp thuộc dòng chè đinh của Chè Thái Nguyên, được chọn từ các vùng chè Thái Nguyên. Chỉ hái phần nõn nhỏ như chiếc đinh, dòng chè cao cấp nhất. Sản phẩm có vị dịu nhẹ, thanh, phù hợp làm quà biếu. Quy cách: gói, khối lượng 100g.",
+   "description": "Chè đinh cao cấp là chè đinh vùng Thái Nguyên. Chè chỉ hái phần nõn non nhỏ như chiếc đinh nên sản lượng ít, nước trong, thơm dịu và ngọt hậu.\nGói hút chân không, giữ hương lâu và dễ cất trong tủ chè. Khối lượng tịnh 100g.\nHợp làm quà biếu và tiếp khách.",
    "brewing_guide": "Chè đinh là búp rất non nên dùng nước 75–80 °C. Dùng 4–5 g chè cho ấm 150 ml, hãm 40–60 giây. Không dùng nước sôi già để tránh làm chín búp và mất vị ngọt.",
    "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
    "is_featured": false,
@@ -1073,14 +1302,376 @@
      "price": 300000,
      "stock": 53,
      "images": [
-      "TC040-01.jpg",
-      "TC040-02.jpg"
+      "TC040-01.webp",
+      "TC040-02.webp"
      ]
     }
    ],
    "_reference_source": {
     "brand": "Hải Trà",
     "url": "https://haitratancuong.com/che-thai-nguyen/"
+   }
+  },
+  {
+   "name": "Chè búp bình dân",
+   "category": "Chè xanh đặc sản",
+   "tea_type": "dac_san",
+   "taste": "dam",
+   "astringency": 4,
+   "purposes": [
+    "uong_hang_ngay"
+   ],
+   "short_description": "Chè búp khô giá mềm, cánh xoăn đen, nước vàng xanh, hợp uống mỗi ngày.",
+   "description": "Chè búp bình dân là lựa chọn tiết kiệm cho gia đình và quán nước. Cánh chè xoăn nhỏ, nước vàng xanh, vị chát rõ.\nGói giấy xanh buộc dây vàng. Khối lượng tịnh 200g.\nHợp uống hằng ngày, pha ấm lớn cho nhiều người.",
+   "brewing_guide": "Dùng 6–8 g chè cho ấm 150–200 ml, nước 85–90 °C. Tráng chè nhanh, hãm 40 giây. Có thể pha 3–4 nước, mỗi nước sau tăng thêm 15 giây.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": false,
+   "variants": [
+    {
+     "sku": "TC041",
+     "weight_g": 200,
+     "packaging": "goi",
+     "price": 40000,
+     "stock": 50,
+     "images": [
+      "TC041-01.webp",
+      "TC041-02.webp"
+     ]
+    }
+   ],
+   "_reference_source": {
+    "url": "https://htxtamtraviet.com/bang-gia-che-thai-nguyen-top-8-loai-che-thai-nguyen-ngon-nhat-hien-nay/",
+    "brand": "Giá tham khảo thị trường"
+   }
+  },
+  {
+   "name": "Chè búp loại 1 túi nhỏ",
+   "category": "Chè xanh đặc sản",
+   "tea_type": "dac_san",
+   "taste": "dam_vua",
+   "astringency": 3,
+   "purposes": [
+    "uong_hang_ngay"
+   ],
+   "short_description": "Chè búp loại 1 đóng túi nhỏ, mỗi túi pha vừa một ấm, tiện mang theo.",
+   "description": "Chè búp loại 1 được đóng sẵn từng túi nhỏ hút chân không, mỗi lần pha mở một túi nên chè luôn thơm. Cánh chè xoăn nhỏ, đều, nước xanh vàng, chát vừa.\nVỏ túi màu xanh hoặc đỏ tùy đợt hàng. Khối lượng tịnh 200g.\nTiện dùng ở văn phòng, khách sạn hoặc mang đi xa.",
+   "brewing_guide": "Dùng 6–8 g chè cho ấm 150–200 ml, nước 85–90 °C. Tráng chè nhanh, hãm 40 giây. Có thể pha 3–4 nước, mỗi nước sau tăng thêm 15 giây.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": false,
+   "variants": [
+    {
+     "sku": "TC042",
+     "weight_g": 200,
+     "packaging": "goi",
+     "price": 75000,
+     "stock": 50,
+     "images": [
+      "TC042-01.webp",
+      "TC042-02.webp",
+      "TC042-03.webp",
+      "TC042-04.webp"
+     ]
+    }
+   ],
+   "_reference_source": {
+    "url": "https://htxtamtraviet.com/bang-gia-che-thai-nguyen-top-8-loai-che-thai-nguyen-ngon-nhat-hien-nay/",
+    "brand": "Giá tham khảo thị trường"
+   }
+  },
+  {
+   "name": "Chè búp thượng hạng",
+   "category": "Chè xanh đặc sản",
+   "tea_type": "dac_san",
+   "taste": "dam_vua",
+   "astringency": 3,
+   "purposes": [
+    "uong_hang_ngay"
+   ],
+   "short_description": "Chè búp cánh nhỏ có phấn trắng nhẹ, nước xanh vàng, thơm cốm, gói 500g.",
+   "description": "Chè búp thượng hạng chọn búp nhỏ, xoăn đều, mặt cánh phủ phấn nhẹ. Khi pha búp nở đều, nước xanh vàng, thơm cốm, chát vừa và ngọt hậu.\nGói lớn màu vàng hút chân không. Khối lượng tịnh 500g.\nHợp uống hằng ngày và mời khách tại nhà.",
+   "brewing_guide": "Dùng 6–8 g chè cho ấm 150–200 ml, nước 85–90 °C. Tráng chè nhanh, hãm 40 giây. Có thể pha 3–4 nước, mỗi nước sau tăng thêm 15 giây.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": false,
+   "variants": [
+    {
+     "sku": "TC043",
+     "weight_g": 500,
+     "packaging": "goi",
+     "price": 170000,
+     "stock": 50,
+     "images": [
+      "TC043-01.webp",
+      "TC043-02.webp",
+      "TC043-03.webp"
+     ]
+    }
+   ],
+   "_reference_source": {
+    "url": "https://htxtamtraviet.com/bang-gia-che-thai-nguyen-top-8-loai-che-thai-nguyen-ngon-nhat-hien-nay/",
+    "brand": "Giá tham khảo thị trường"
+   }
+  },
+  {
+   "name": "Chè búp thượng hạng loại 2",
+   "category": "Chè xanh đặc sản",
+   "tea_type": "dac_san",
+   "taste": "dam_vua",
+   "astringency": 3,
+   "purposes": [
+    "uong_hang_ngay"
+   ],
+   "short_description": "Chè búp tuyển, vị đậm vừa, gói đỏ 500g, giá dễ mua hơn loại thượng hạng.",
+   "description": "Chè búp thượng hạng loại 2 cùng dòng với chè búp thượng hạng, giá dễ mua hơn. Nước xanh vàng, vị đậm vừa, có hậu ngọt.\nGói lớn màu đỏ hút chân không. Khối lượng tịnh 500g.\nHợp gia đình uống nhiều hoặc mua chung chia nhỏ.",
+   "brewing_guide": "Dùng 6–8 g chè cho ấm 150–200 ml, nước 85–90 °C. Tráng chè nhanh, hãm 40 giây. Có thể pha 3–4 nước, mỗi nước sau tăng thêm 15 giây.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": false,
+   "variants": [
+    {
+     "sku": "TC044",
+     "weight_g": 500,
+     "packaging": "goi",
+     "price": 140000,
+     "stock": 50,
+     "images": [
+      "TC044-01.webp",
+      "TC044-02.webp"
+     ]
+    }
+   ],
+   "_reference_source": {
+    "url": "https://htxtamtraviet.com/bang-gia-che-thai-nguyen-top-8-loai-che-thai-nguyen-ngon-nhat-hien-nay/",
+    "brand": "Giá tham khảo thị trường"
+   }
+  },
+  {
+   "name": "Chè đinh thượng hạng hộp quà",
+   "category": "Chè đinh",
+   "tea_type": "dinh",
+   "taste": "diu_nhe",
+   "astringency": 1,
+   "purposes": [
+    "qua_bieu"
+   ],
+   "short_description": "Chè đinh đóng gói nhỏ trong hộp quà xanh nắp gập, trang trọng để biếu.",
+   "description": "Chè đinh thượng hạng chỉ hái phần nõn non nhỏ như chiếc đinh, nước trong, thơm dịu, chát nhẹ và ngọt hậu.\nHộp quà màu xanh nắp gập, lót vải vàng, chè chia thành từng gói nhỏ màu vàng. Khối lượng tịnh 200g.\nHợp làm quà biếu dịp lễ, Tết và tiếp khách.",
+   "brewing_guide": "Chè đinh là búp rất non nên dùng nước 75–80 °C. Dùng 4–5 g chè cho ấm 150 ml, hãm 40–60 giây. Không dùng nước sôi già để tránh làm chín búp và mất vị ngọt.",
+   "storage_guide": "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp và mùi lạ. Sau khi mở, gấp kín miệng túi hoặc cho vào hộp kín; nên dùng hết trong 1–2 tháng để giữ hương. Có thể để ngăn mát tủ lạnh nếu dùng lâu, lấy ra để về nhiệt độ phòng trước khi mở.",
+   "is_featured": true,
+   "variants": [
+    {
+     "sku": "TC045",
+     "weight_g": 200,
+     "packaging": "hop",
+     "price": 550000,
+     "stock": 50,
+     "images": [
+      "TC045-01.webp"
+     ]
+    }
+   ],
+   "_reference_source": {
+    "url": "https://htxtamtraviet.com/bang-gia-che-thai-nguyen-top-8-loai-che-thai-nguyen-ngon-nhat-hien-nay/",
+    "brand": "Giá tham khảo thị trường"
+   }
+  },
+  {
+   "name": "Đinh trà Đông Chí",
+   "category": "Chè đinh",
+   "tea_type": "dinh",
+   "taste": "diu_nhe",
+   "astringency": 2,
+   "purposes": [
+    "qua_bieu"
+   ],
+   "short_description": "Hộp quà xanh lam có quai xách, 45 gói 10 g, thơm ngậy cốm, chát nhẹ, ngọt hậu.",
+   "description": "Đinh trà Đông Chí làm từ chè búp trồng dưới chân núi Tam Đảo, xã La Bằng. Trà thơm ngậy cốm, vị đượm, chát nhẹ và ngọt hậu.\nHộp xanh lam họa tiết hoa sen, có quai xách, bên trong có bốn hộp nhỏ. Khối lượng tịnh 450g, gồm 45 gói 10g.\nHợp làm quà biếu đối tác, người lớn tuổi và dịp lễ, Tết.",
+   "brewing_guide": "Tráng ấm bằng nước sôi trước khi pha. Cho 5–10 g trà vào ấm khoảng 150 ml. Rót nước 90 °C, lượng nước tùy độ đậm bạn thích. Hãm 30–40 giây rồi rót ra thưởng thức.",
+   "storage_guide": "Để nơi khô ráo, thoáng mát, tránh ánh sáng trực tiếp, nhiệt độ khoảng 20 °C. Sau khi mở, dùng kẹp nhựa hoặc hộp kín để giữ hương và vị.",
+   "is_featured": true,
+   "traceability": {
+    "certificates": [
+     "ISO 9001:2015",
+     "ISO 22000:2018"
+    ],
+    "material": {
+     "region": "Chân núi Tam Đảo, xã La Bằng",
+     "variety": "Chè cành giống Nhật Bản",
+     "address": "Xã La Bằng, tỉnh Thái Nguyên",
+     "note": "Vùng chè quanh năm khí hậu ẩm mát, nhiều sương mù."
+    },
+    "facility": {
+     "name": "Công ty Cổ phần Chè Hà Thái, Thái Nguyên",
+     "phone": "0335 111 666, 0976 744 898",
+     "address": "Xóm Đồng Tiến, xã La Bằng, tỉnh Thái Nguyên",
+     "note": "Trụ sở: Xã An Khánh, tỉnh Thái Nguyên. Website: www.hathaiteavn.com."
+    },
+    "processing": {
+     "method": "Sao sấy bởi nghệ nhân",
+     "packing": "45 gói 10 g",
+     "packaging": "Hộp giấy, chè chia gói 10 g"
+    },
+    "finished": {
+     "ingredients": "100% chè búp khô",
+     "expiry": "24 tháng kể từ ngày sản xuất",
+     "origin": "Việt Nam",
+     "warning": "Không dùng khi chè biến dạng, mốc ẩm. Không để chè gần nơi có mùi lạ. Gói hút ẩm trong hộp không ăn được.",
+     "made_on": "Xem trên nhãn sản phẩm",
+     "note": "Trà thơm ngậy cốm, vị đượm, chát nhẹ và ngọt hậu.",
+     "images": [
+      "products/TC046-03.webp"
+     ]
+    }
+   },
+   "variants": [
+    {
+     "sku": "TC046",
+     "weight_g": 450,
+     "packaging": "hop",
+     "price": 1350000,
+     "stock": 50,
+     "images": [
+      "TC046-01.webp",
+      "TC046-02.webp",
+      "TC046-03.webp"
+     ]
+    }
+   ],
+   "_reference_source": {
+    "url": "https://htxtamtraviet.com/bang-gia-che-thai-nguyen-top-8-loai-che-thai-nguyen-ngon-nhat-hien-nay/",
+    "brand": "Giá tham khảo thị trường"
+   }
+  },
+  {
+   "name": "Đinh trà Tiến Xuân",
+   "category": "Chè đinh",
+   "tea_type": "dinh",
+   "taste": "diu_nhe",
+   "astringency": 2,
+   "purposes": [
+    "qua_bieu"
+   ],
+   "short_description": "Hộp quà xanh hoặc vàng, hương thơm ngậy cốm, vị đượm chát nhẹ, ngọt hậu.",
+   "description": "Đinh trà Tiến Xuân là chè búp khô nguyên hương, thơm ngậy cốm, vị đượm, chát nhẹ và ngọt hậu.\nHộp giấy có hai màu xanh và vàng, kèm túi xách cùng màu. Hai màu cùng loại chè và cùng khối lượng tịnh 200g; bạn ghi màu muốn nhận ở phần ghi chú đơn hàng.\nHợp làm quà biếu dịp đầu xuân, lễ, Tết.",
+   "brewing_guide": "Tráng ấm bằng nước sôi trước khi pha. Cho 5–10 g trà vào ấm khoảng 150 ml. Rót nước 90 °C, lượng nước tùy độ đậm bạn thích. Hãm 30–40 giây rồi rót ra thưởng thức.",
+   "storage_guide": "Để nơi khô ráo, thoáng mát, tránh ánh sáng trực tiếp, nhiệt độ khoảng 20 °C. Sau khi mở, dùng kẹp nhựa hoặc hộp kín để giữ hương và vị.",
+   "is_featured": true,
+   "traceability": {
+    "certificates": [
+     "ISO 22000:2018",
+     "ISO 9001:2015",
+     "Hữu cơ VCO (TCVN 11041-6:2018)"
+    ],
+    "material": {
+     "variety": "Chè cành giống Nhật Bản",
+     "note": "Chè trồng dưới chân núi, quanh năm khí hậu ẩm mát, nhiều sương mù."
+    },
+    "facility": {
+     "name": "Công ty Cổ phần Chè Hà Thái, Thái Nguyên",
+     "phone": "0335 111 666, 0976 744 898",
+     "address": "Xóm Đồng Tiến, xã La Bằng, tỉnh Thái Nguyên",
+     "note": "Trụ sở: Xóm Suối Cát, xã An Khánh, tỉnh Thái Nguyên. Website: www.hathaiteavn.com."
+    },
+    "processing": {
+     "method": "Sao sấy bởi nghệ nhân",
+     "packing": "Hộp 200 g",
+     "packaging": "Hộp giấy"
+    },
+    "finished": {
+     "ingredients": "Chè búp khô nguyên hương",
+     "expiry": "24 tháng kể từ ngày sản xuất",
+     "origin": "Việt Nam",
+     "warning": "Không dùng khi chè biến dạng, mốc ẩm. Không để chè gần nơi có mùi lạ. Gói hút ẩm trong hộp không ăn được.",
+     "made_on": "Xem trên nhãn sản phẩm",
+     "note": "Trà thơm ngậy cốm, vị đượm, chát nhẹ và ngọt hậu.",
+     "images": [
+      "products/TC047-05.webp"
+     ]
+    }
+   },
+   "variants": [
+    {
+     "sku": "TC047",
+     "weight_g": 200,
+     "packaging": "hop",
+     "price": 600000,
+     "stock": 50,
+     "images": [
+      "TC047-01.webp",
+      "TC047-02.webp",
+      "TC047-03.webp",
+      "TC047-04.webp",
+      "TC047-05.webp",
+      "TC047-06.webp"
+     ]
+    }
+   ],
+   "_reference_source": {
+    "url": "https://htxtamtraviet.com/bang-gia-che-thai-nguyen-top-8-loai-che-thai-nguyen-ngon-nhat-hien-nay/",
+    "brand": "Giá tham khảo thị trường"
+   }
+  },
+  {
+   "name": "Trà Tiến Xuân",
+   "category": "Trà tuyển chọn",
+   "tea_type": "tuyen_chon",
+   "taste": "dam",
+   "astringency": 3,
+   "purposes": [
+    "qua_bieu"
+   ],
+   "short_description": "Hộp quà 50 gói 10 g, chè búp hái một tôm, vị đậm truyền thống.",
+   "description": "Trà Tiến Xuân làm từ chè búp tươi hái một tôm ở vùng La Bằng và Phú Xuyên, sao khô bởi nghệ nhân. Hương thơm, vị đậm truyền thống.\nHộp xanh rêu in hoa mai vàng, kèm túi xách. Khối lượng tịnh 500g, gồm 50 gói 10g.\nHợp làm quà Tết và tiếp khách.",
+   "brewing_guide": "Tráng ấm bằng nước sôi trước khi pha. Cho 5–10 g chè vào ấm khoảng 150 ml. Đun nước sôi 100 °C rồi để nguội còn 90 °C. Rót nước vừa ngập chè, hãm 1–2 phút tùy sở thích rồi rót ra.",
+   "storage_guide": "Để nơi khô ráo, thoáng mát. Sau khi mở, cất trong hộp kín, tránh mùi lạ.",
+   "is_featured": true,
+   "traceability": {
+    "certificates": [],
+    "material": {
+     "region": "Xã La Bằng và xã Phú Xuyên, tỉnh Thái Nguyên",
+     "harvest_method": "Hái một tôm",
+     "address": "Xã La Bằng, tỉnh Thái Nguyên"
+    },
+    "facility": {
+     "name": "Công ty Cổ phần Chè Hà Thái, Thái Nguyên",
+     "phone": "0335 111 666, 0976 744 898",
+     "address": "Xóm Đồng Tiến, xã La Bằng, tỉnh Thái Nguyên",
+     "note": "Trụ sở: Xã An Khánh, tỉnh Thái Nguyên. Website: www.hathaiteavn.com."
+    },
+    "processing": {
+     "method": "Sao sấy bởi nghệ nhân",
+     "packing": "50 gói 10 g",
+     "packaging": "Hộp giấy, chè chia gói 10 g"
+    },
+    "finished": {
+     "ingredients": "100% chè búp tươi hái một tôm, sao khô",
+     "expiry": "12 tháng kể từ ngày sản xuất",
+     "origin": "Việt Nam",
+     "warning": "Không dùng khi hộp không còn nguyên niêm phong hoặc đã quá hạn.",
+     "made_on": "Xem trên nhãn sản phẩm",
+     "standard": "Số tự công bố 03/CTCP CHÈ HÀ THÁI/2025",
+     "note": "Hương thơm ngon, vị đậm truyền thống.",
+     "images": [
+      "products/TC048-03.webp"
+     ]
+    }
+   },
+   "variants": [
+    {
+     "sku": "TC048",
+     "weight_g": 500,
+     "packaging": "hop",
+     "price": 450000,
+     "stock": 50,
+     "images": [
+      "TC048-01.webp",
+      "TC048-02.webp",
+      "TC048-03.webp"
+     ]
+    }
+   ],
+   "_reference_source": {
+    "url": "https://htxtamtraviet.com/bang-gia-che-thai-nguyen-top-8-loai-che-thai-nguyen-ngon-nhat-hien-nay/",
+    "brand": "Giá tham khảo thị trường"
    }
   }
  ]

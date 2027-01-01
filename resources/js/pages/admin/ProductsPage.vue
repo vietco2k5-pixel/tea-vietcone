@@ -9,7 +9,7 @@ import DataTable from '@/components/admin/DataTable.vue';
 import Pager from '@/components/admin/Pager.vue';
 import Icon from '@/components/ui/Icon.vue';
 
-interface Row { id: number; name: string; slug: string; status: string; image: string | null; category?: { name: string }; variants: { price: number; available: number }[] }
+interface Row { id: number; name: string; slug: string; status: string; image: string | null; category?: { name: string }; variants: { sku: string; price: number; available: number }[] }
 const route = useRoute();
 const router = useRouter();
 const rows = ref<Row[]>([]);
@@ -57,6 +57,7 @@ async function removePicked() {
 }
 
 const prices = (r: Row) => (r.variants.length ? money(Math.min(...r.variants.map((v) => v.price))) : '–');
+const codes = (r: Row) => r.variants.map((v) => v.sku).join(', ') || '–';
 const stock = (r: Row) => r.variants.reduce((s, v) => s + v.available, 0);
 </script>
 
@@ -96,10 +97,12 @@ const stock = (r: Row) => r.variants.reduce((s, v) => s + v.available, 0);
       row-key="id"
       :columns="[
         { key: 'name', label: 'Sản phẩm' },
+        { key: 'sku', label: 'Mã' },
         { key: 'category', label: 'Danh mục' },
         { key: 'price', label: 'Giá từ', align: 'right' },
         { key: 'stock', label: 'Khả dụng', align: 'right' },
         { key: 'status', label: 'Trạng thái' },
+        { key: 'actions', label: 'Thao tác', align: 'right' },
       ]"
     >
       <template #cell-name="{ row }">
@@ -112,10 +115,14 @@ const stock = (r: Row) => r.variants.reduce((s, v) => s + v.available, 0);
         </RouterLink>
         </div>
       </template>
+      <template #cell-sku="{ row }"><span class="font-mono text-xs">{{ codes(row) }}</span></template>
       <template #cell-category="{ row }">{{ row.category?.name }}</template>
       <template #cell-price="{ row }">{{ prices(row) }}</template>
       <template #cell-stock="{ row }">{{ stock(row) }}</template>
       <template #cell-status="{ row }">{{ PRODUCT_STATUS[row.status] }}</template>
+      <template #cell-actions="{ row }">
+        <RouterLink :to="`/quan-tri/san-pham/${row.id}`" class="btn-secondary px-4 py-1.5" :aria-label="`Sửa ${row.name}`" data-test="product-edit">Sửa</RouterLink>
+      </template>
     </DataTable>
     <Pager :meta="meta" @go="(p) => router.replace({ query: { ...route.query, page: String(p) } })" />
   </div>

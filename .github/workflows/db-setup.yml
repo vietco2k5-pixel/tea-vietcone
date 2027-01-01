@@ -14,6 +14,10 @@ on:
         description: "Nạp dữ liệu mẫu (sản phẩm, khách, đơn...). Đừng tích khi đã bán hàng thật: sản phẩm mẫu sẽ quay lại"
         type: boolean
         default: false
+      products:
+        description: "Nạp 48 sản phẩm kèm ảnh. Bỏ qua mã đã có, không tạo khách hay đơn mẫu. Deploy bản mới trước để có ảnh"
+        type: boolean
+        default: false
 jobs:
   db:
     runs-on: ubuntu-latest
@@ -50,4 +54,7 @@ jobs:
       - name: Nạp dữ liệu mẫu
         if: ${{ inputs.seed }}
         run: php artisan db:seed --force
+      - name: Nạp sản phẩm
+        if: ${{ inputs.products }}
+        run: php artisan shop:load-products
       - run: php artisan migrate:status

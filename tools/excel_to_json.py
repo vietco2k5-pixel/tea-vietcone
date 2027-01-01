@@ -1,5 +1,8 @@
 """Chuyển kho_du_lieu_che_tan_cuong.xlsx thành JSON cho seeder (đã đổi sang thương hiệu "Chè Thái Nguyên").
 
+LƯU Ý: từ 01/01/2027 database/data/catalog.json được sửa trực tiếp (48 sản phẩm, mỗi mã một sản phẩm, ảnh thật).
+Chạy lại công cụ này sẽ ghi đè catalog.json bằng bản 29 sản phẩm cũ, nên chỉ xuất ra thư mục khác để đối chiếu.
+
 Cách dùng: python3 tools/excel_to_json.py <file.xlsx> <thư_mục_ra>
 - Gộp các SKU cùng thương hiệu gốc + tên gốc thành một sản phẩm, mỗi SKU là một biến thể (giữ mã TC001…TC040).
 - Bỏ mọi tên thương hiệu cũ khỏi tên, mô tả và câu hỏi thử nghiệm AI.
