@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { useLogout } from '@/composables/useLogout';
 import Icon from '@/components/ui/Icon.vue';
 
 const auth = useAuthStore();
-const router = useRouter();
 const links = [
   { to: '/tai-khoan/ho-so', label: 'Hồ sơ', icon: 'user' },
   { to: '/tai-khoan/don-hang', label: 'Đơn hàng', icon: 'box' },
@@ -12,10 +11,7 @@ const links = [
   { to: '/tai-khoan/mat-khau', label: 'Đổi mật khẩu', icon: 'shield' },
 ];
 
-async function logout() {
-  await auth.logout();
-  router.push('/');
-}
+const { loggingOut, logout } = useLogout();
 </script>
 
 <template>
@@ -37,8 +33,8 @@ async function logout() {
             </RouterLink>
           </li>
           <li>
-            <button type="button" class="flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap text-tea-900 hover:bg-leaf-100" @click="logout">
-              <Icon name="logout" :size="18" />Đăng xuất
+            <button type="button" class="flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap text-tea-900 hover:bg-leaf-100" :disabled="loggingOut" @click="logout">
+              <Icon name="logout" :size="18" />{{ loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất' }}
             </button>
           </li>
         </ul>

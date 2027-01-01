@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
-import { api, resetCsrf } from '@/api/client';
+import { api, ApiError, resetCsrf } from '@/api/client';
 import type { User } from '@/types';
 import { useCartStore } from './cart';
 
@@ -32,7 +32,12 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout() {
-    await api.post('/auth/logout');
+    try {
+      await api.post('/auth/logout');
+    } catch (e) {
+      // Phiên đã hết hạn thì coi như đã đăng xuất.
+      if (!(e instanceof ApiError && e.status === 401)) throw e;
+    }
     user.value = null;
     resetCsrf();
     useCartStore().reset();

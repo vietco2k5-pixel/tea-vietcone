@@ -9,7 +9,8 @@ class ResetPasswordVi extends ResetPassword
 {
     protected function resetUrl($notifiable): string
     {
-        return rtrim(config('app.url'), '/').'/dat-lai-mat-khau?'.http_build_query([
+        // Tên miền chính (SITE_URL) để đổi tên miền chỉ cần sửa một biến; không lấy theo request vì ai cũng gửi được yêu cầu này.
+        return rtrim(config('seo.site_url') ?: config('app.url'), '/').'/dat-lai-mat-khau?'.http_build_query([
             'token' => $this->token,
             'email' => $notifiable->getEmailForPasswordReset(),
         ]);

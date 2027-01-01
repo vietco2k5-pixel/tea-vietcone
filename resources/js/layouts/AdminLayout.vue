@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { useLogout } from '@/composables/useLogout';
 import BrandLogo from '@/components/layout/BrandLogo.vue';
 import Icon from '@/components/ui/Icon.vue';
 import ToastStack from '@/components/ui/ToastStack.vue';
@@ -12,6 +13,7 @@ import ToastStack from '@/components/ui/ToastStack.vue';
  */
 const auth = useAuthStore();
 const route = useRoute();
+const { loggingOut, logout } = useLogout('/dang-nhap');
 const open = ref(false);
 watch(() => route.fullPath, () => (open.value = false));
 
@@ -102,6 +104,15 @@ const current = computed(() => groups.flatMap((g) => g.items).find((i) => (i.exa
       <div class="border-t border-white/20 px-5 py-3 text-sm">
         <p class="truncate font-medium">{{ auth.user?.name }}</p>
         <RouterLink to="/" class="text-sun-300 hover:underline">Về trang cửa hàng</RouterLink>
+        <button
+          type="button"
+          class="mt-2 -mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-lg px-2 py-2 font-medium hover:bg-tea-700 disabled:opacity-70"
+          data-test="admin-logout"
+          :disabled="loggingOut"
+          @click="logout"
+        >
+          <Icon name="logout" :size="18" />{{ loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất' }}
+        </button>
       </div>
     </aside>
 
