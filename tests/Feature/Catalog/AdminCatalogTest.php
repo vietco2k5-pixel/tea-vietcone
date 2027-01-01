@@ -169,11 +169,20 @@ class AdminCatalogTest extends TestCase
     {
         $p = Product::factory()->create();
         $admin = $this->admin();
-        $first = $this->actingAs($admin)->getJson('/api/v1/admin/product-image-library')->assertOk()->json('data.0');
+        $name = 'kiem-thu-'.uniqid().'.jpg';
+        $file = public_path('images/products/'.$name);
+        copy(public_path('images/chia-se.jpg'), $file);
+        $this->beforeApplicationDestroyed(fn () => @unlink($file));
+        // Ảnh cũ đã gỡ khỏi repo: không hiện ở đâu và nhường chỗ ảnh chính cho ảnh mới.
+        $old = $p->images()->create(['disk' => 'static', 'path' => 'products/da-go.jpg', 'is_primary' => true, 'sort_order' => 1]);
+        $this->actingAs($admin)->getJson("/api/v1/admin/products/{$p->id}")->assertOk()->assertJsonPath('data.image', null)->assertJsonPath('data.images', []);
+
+        $first = collect($this->getJson('/api/v1/admin/product-image-library')->assertOk()->json('data'))->firstWhere('ref', 'products/'.$name);
         $this->assertMatchesRegularExpression('/\?v=[0-9a-f]{8}$/', $first['url']);
 
         $url = "/api/v1/admin/products/{$p->id}/images";
         $this->postJson($url, ['library' => $first['ref']])->assertCreated()->assertJsonPath('data.url', $first['url'])->assertJsonPath('data.is_primary', true);
+        $this->assertModelMissing($old);
         $this->postJson($url, ['library' => $first['ref']])->assertUnprocessable();
         $this->postJson($url, ['library' => 'products/../../index.php'])->assertUnprocessable();
         $this->postJson($url, [])->assertUnprocessable();

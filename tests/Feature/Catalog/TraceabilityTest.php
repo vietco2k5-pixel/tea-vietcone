@@ -8,6 +8,7 @@ use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductVariant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
@@ -28,7 +29,8 @@ class TraceabilityTest extends TestCase
     public function test_admin_saves_traceability_and_shop_shows_only_filled_parts(): void
     {
         $p = $this->visibleProduct();
-        $image = $this->actingAs(User::factory()->admin()->create())->getJson('/api/v1/admin/product-image-library')->json('data.0');
+        $image = $this->actingAs(User::factory()->admin()->create())
+            ->postJson('/api/v1/admin/product-image-library', ['image' => UploadedFile::fake()->image('doi-che.jpg')])->assertCreated()->json('data');
 
         $this->patchJson("/api/v1/admin/products/{$p->id}", ['traceability' => [
             'certificates' => ['VietGAP', ' '],
