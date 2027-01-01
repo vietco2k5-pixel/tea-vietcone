@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useCatalogStore } from '@/stores/catalog';
 import { useCartStore } from '@/stores/cart';
+import { useLogout } from '@/composables/useLogout';
 import BrandLogo from './BrandLogo.vue';
 import Icon from '@/components/ui/Icon.vue';
 
@@ -45,10 +46,7 @@ function search(term?: string) {
   router.push({ path: '/san-pham', query: value ? { q: value } : {} });
 }
 
-async function logout() {
-  await auth.logout();
-  router.push('/');
-}
+const { loggingOut, logout } = useLogout();
 
 const nav = computed(() => [
   { label: 'Trang chủ', to: '/' },
@@ -129,7 +127,7 @@ const nav = computed(() => [
                 <RouterLink class="block rounded-lg px-3 py-2 text-sm hover:bg-leaf-100" to="/tai-khoan/don-hang" role="menuitem">Đơn hàng</RouterLink>
                 <RouterLink class="block rounded-lg px-3 py-2 text-sm hover:bg-leaf-100" to="/tai-khoan/dia-chi" role="menuitem">Sổ địa chỉ</RouterLink>
                 <RouterLink v-if="auth.isAdmin" class="block rounded-lg px-3 py-2 text-sm hover:bg-leaf-100" to="/quan-tri" role="menuitem">Trang quản trị</RouterLink>
-                <button class="block w-full rounded-lg px-3 py-2 text-left text-sm text-danger hover:bg-leaf-100" role="menuitem" @click="logout">Đăng xuất</button>
+                <button class="block w-full rounded-lg px-3 py-2 text-left text-sm text-danger hover:bg-leaf-100" role="menuitem" :disabled="loggingOut" @click="logout">{{ loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất' }}</button>
               </div>
             </div>
             <RouterLink to="/gio-hang" class="relative -mr-2 rounded-lg p-2.5 hover:bg-tea-700" :aria-label="`Giỏ hàng, ${cart.count} sản phẩm`">
@@ -162,7 +160,7 @@ const nav = computed(() => [
             </li>
           </ul>
           <div class="mt-auto border-t border-paper-200 pt-4">
-            <button v-if="auth.user" class="btn-secondary w-full" @click="logout">Đăng xuất</button>
+            <button v-if="auth.user" class="btn-secondary w-full" :disabled="loggingOut" @click="logout">{{ loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất' }}</button>
             <div v-else class="grid grid-cols-2 gap-2">
               <RouterLink to="/dang-nhap" class="btn-secondary">Đăng nhập</RouterLink>
               <RouterLink to="/dang-ky" class="btn-primary">Đăng ký</RouterLink>

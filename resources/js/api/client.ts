@@ -32,7 +32,9 @@ function readCookie(name: string): string | null {
   return m ? decodeURIComponent(m[1]) : null;
 }
 
-function ensureCsrf(): Promise<void> {
+/** Mọi phản hồi của máy chủ đều kèm cookie XSRF-TOKEN mới nhất, nên chỉ xin riêng khi chưa có hoặc khi máy chủ báo hết hạn (419). */
+function ensureCsrf(refresh: boolean): Promise<void> {
+  if (!refresh && readCookie('XSRF-TOKEN')) return Promise.resolve();
   csrfReady ??= fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' }).then(() => undefined);
   return csrfReady;
 }
@@ -50,7 +52,7 @@ export function buildQuery(params?: Params): string {
 
 async function request<T>(method: string, url: string, body?: unknown, params?: Params, retried = false, extra: Record<string, string> = {}): Promise<T> {
   const write = method !== 'GET';
-  if (write) await ensureCsrf();
+  if (write) await ensureCsrf(retried);
   const headers: Record<string, string> = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', ...extra };
   const xsrf = readCookie('XSRF-TOKEN');
   if (xsrf) headers['X-XSRF-TOKEN'] = xsrf;

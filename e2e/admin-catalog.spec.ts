@@ -61,4 +61,10 @@ test('fr13 fr14 fr15 tạo danh mục, sản phẩm 2 biến thể, nhập kho r
   await expect(page.locator('[data-test="stock"]')).toContainText('Còn 10 sản phẩm');
   await expect(page.locator('[data-test="trace-section-material"]')).toContainText('Đồi chè Hồng Thái');
   await expect(page.getByRole('button', { name: 'Xem ảnh 2' })).toBeVisible();
+
+  await page.goto('/quan-tri');
+  await page.locator('[data-test="admin-logout"]').click();
+  await expect(page).toHaveURL(/\/dang-nhap$/);
+  await page.goto('/quan-tri');
+  await expect(page).toHaveURL(/\/dang-nhap\?redirect=/);
 });

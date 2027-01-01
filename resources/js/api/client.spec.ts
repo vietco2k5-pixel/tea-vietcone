@@ -22,6 +22,21 @@ describe('api client', () => {
     expect(csrfCalls).toHaveLength(1);
   });
 
+  it('reuses an existing XSRF cookie, asks for a new one only after 419', async () => {
+    document.cookie = 'XSRF-TOKEN=cu';
+    let writes = 0;
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
+      if (String(url).includes('csrf-cookie')) return res(204);
+      return ++writes === 2 ? res(419) : res(200);
+    });
+    const csrfCalls = () => fetchMock.mock.calls.filter(([u]) => String(u).includes('csrf-cookie')).length;
+    await api.post('/auth/logout');
+    expect(csrfCalls()).toBe(0);
+    await api.post('/auth/logout');
+    expect([csrfCalls(), writes]).toEqual([1, 3]);
+    document.cookie = 'XSRF-TOKEN=; max-age=0';
+  });
+
   it('on 419 refreshes csrf and retries exactly once', async () => {
     let writes = 0;
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {

@@ -28,12 +28,13 @@ class PasswordResetTest extends TestCase
     public function test_forgot_password_sends_link_to_spa(): void
     {
         Notification::fake();
+        config(['app.url' => 'https://cu.test', 'seo.site_url' => 'https://moi.test/']);
         $user = User::factory()->create();
 
         $this->postJson('/api/v1/auth/password/forgot', ['email' => $user->email])->assertStatus(202);
 
         Notification::assertSentTo($user, ResetPasswordVi::class, function (ResetPasswordVi $n) use ($user) {
-            return str_contains($n->toMail($user)->actionUrl, '/dat-lai-mat-khau?token=');
+            return str_starts_with($n->toMail($user)->actionUrl, 'https://moi.test/dat-lai-mat-khau?token=');
         });
     }
 
