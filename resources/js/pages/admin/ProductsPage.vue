@@ -32,7 +32,8 @@ const apply = () => router.replace({ query: { q: q.value || undefined, status: s
 /* Gỡ sản phẩm: chưa có đơn thì xóa hẳn, đã có đơn thì "Ngừng bán", trừ khi quản trị viên chọn xóa hẳn. */
 const ui = useUiStore();
 const picked = ref<number[]>([]);
-const confirming = ref(false);
+/* Sản phẩm đang hỏi xác nhận xóa: các dòng đã tích, hoặc một dòng khi bấm nút Xóa của dòng đó. */
+const target = ref<Row[]>([]);
 const permanent = ref(false);
 const removing = ref(false);
 const removeError = ref('');
@@ -40,14 +41,19 @@ const allPicked = computed({
   get: () => rows.value.length > 0 && rows.value.every((r) => picked.value.includes(r.id)),
   set: (on) => (picked.value = on ? rows.value.map((r) => r.id) : []),
 });
-async function removePicked() {
+function askRemove(list: Row[]) {
+  removeError.value = '';
+  permanent.value = false;
+  target.value = list;
+}
+async function removeTarget() {
   removing.value = true;
   removeError.value = '';
   try {
-    const { data } = await api.post<{ data: { deleted: number; deactivated: number } }>('/admin/products/remove', { ids: picked.value, permanent: permanent.value });
+    const { data } = await api.post<{ data: { deleted: number; deactivated: number } }>('/admin/products/remove', { ids: target.value.map((r) => r.id), permanent: permanent.value });
     const parts = [data.deleted && `Đã xóa ${data.deleted} sản phẩm.`, data.deactivated && `${data.deactivated} sản phẩm ${permanent.value ? 'còn đơn của khách đang xử lý hoặc còn hạn trả hàng' : 'đã có đơn'} nên chuyển sang Ngừng bán.`];
     ui.toast(parts.filter(Boolean).join(' '));
-    confirming.value = false;
+    target.value = [];
     await load();
   } catch (e) {
     removeError.value = e instanceof ApiError ? e.message : 'Không gỡ được sản phẩm, vui lòng thử lại.';
@@ -76,14 +82,14 @@ const stock = (r: Row) => r.variants.reduce((s, v) => s + v.available, 0);
   </form>
   <div v-if="rows.length" class="mt-4 flex min-h-11 flex-wrap items-center gap-4 text-sm">
     <label class="flex items-center gap-2"><input v-model="allPicked" type="checkbox" class="size-4 accent-tea-700" data-test="pick-all" />Chọn cả trang</label>
-    <button v-if="picked.length" type="button" class="btn-ghost text-danger" data-test="products-remove" @click="removeError = ''; permanent = false; confirming = true">
+    <button v-if="picked.length" type="button" class="btn-ghost text-danger" data-test="products-remove" @click="askRemove(rows.filter((r) => picked.includes(r.id)))">
       <Icon name="trash" :size="18" />Xóa {{ picked.length }} sản phẩm
     </button>
   </div>
   <ConfirmDialog
-    :open="confirming" danger :title="`Xóa ${picked.length} sản phẩm?`" confirm-label="Xóa sản phẩm" :busy="removing" :error="removeError"
+    :open="target.length > 0" danger :title="target.length === 1 ? `Xóa ${target[0].name}?` : `Xóa ${target.length} sản phẩm?`" confirm-label="Xóa sản phẩm" :busy="removing" :error="removeError"
     message="Sản phẩm chưa có đơn sẽ bị xóa hẳn cùng biến thể và tồn kho, không khôi phục được. Ảnh đã tải lên vẫn ở trong kho ảnh. Sản phẩm đã có đơn chỉ chuyển sang Ngừng bán để giữ lịch sử đơn."
-    @confirm="removePicked" @cancel="confirming = false"
+    @confirm="removeTarget" @cancel="target = []"
   >
     <label class="mt-4 flex cursor-pointer gap-3 rounded-[10px] border border-paper-200 p-3 text-sm has-[:checked]:border-danger">
       <input v-model="permanent" type="checkbox" class="mt-0.5 size-4 shrink-0 accent-danger" data-test="remove-permanent" />
@@ -121,7 +127,10 @@ const stock = (r: Row) => r.variants.reduce((s, v) => s + v.available, 0);
       <template #cell-stock="{ row }">{{ stock(row) }}</template>
       <template #cell-status="{ row }">{{ PRODUCT_STATUS[row.status] }}</template>
       <template #cell-actions="{ row }">
-        <RouterLink :to="`/quan-tri/san-pham/${row.id}`" class="btn-secondary px-4 py-1.5" :aria-label="`Sửa ${row.name}`" data-test="product-edit">Sửa</RouterLink>
+        <div class="flex justify-end gap-2">
+          <RouterLink :to="`/quan-tri/san-pham/${row.id}`" class="btn-secondary px-4 py-1.5" :aria-label="`Sửa ${row.name}`" data-test="product-edit">Sửa</RouterLink>
+          <button type="button" class="btn-ghost px-4 py-1.5 text-danger" :aria-label="`Xóa ${row.name}`" data-test="product-remove" @click="askRemove([row])">Xóa</button>
+        </div>
       </template>
     </DataTable>
     <Pager :meta="meta" @go="(p) => router.replace({ query: { ...route.query, page: String(p) } })" />
