@@ -20,6 +20,11 @@ class StaticImage
         return self::$urls[$path] ??= self::build($path);
     }
 
+    public static function exists(string $path): bool
+    {
+        return is_file(public_path('images/'.ltrim($path, '/')));
+    }
+
     private static function build(string $path): string
     {
         $file = public_path('images/'.$path);

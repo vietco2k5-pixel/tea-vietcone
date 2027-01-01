@@ -121,7 +121,7 @@ class PageSeo
     {
         $url = self::siteUrl('san-pham/'.$p->slug);
         $variants = $p->activeVariants;
-        $images = $p->images->map(fn ($i) => $i->url())->values()->all();
+        $images = $p->images->map(fn ($i) => $i->url())->filter()->values()->all();
         $price = number_format((int) $variants->min('price'), 0, ',', '.').' đ';
         $description = $p->short_description ?: $p->description ?: "{$p->name}, chè {$p->origin}.";
 

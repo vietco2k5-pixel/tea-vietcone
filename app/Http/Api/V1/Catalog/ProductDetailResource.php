@@ -17,7 +17,7 @@ class ProductDetailResource extends ProductCardResource
             'brewing_guide' => $this->brewing_guide,
             'storage_guide' => $this->storage_guide,
             'traceability' => Traceability::present($this->traceability),
-            'images' => $this->images->map(fn ($i) => ['url' => $i->url(), 'alt' => $i->alt ?? $this->name])->values(),
+            'images' => $this->images->reject->isMissing()->map(fn ($i) => ['url' => $i->url(), 'alt' => $i->alt ?? $this->name])->values(),
             'variants' => $this->activeVariants->map(fn ($v) => [
                 'id' => $v->id,
                 'sku' => $v->sku,

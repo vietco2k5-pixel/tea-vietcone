@@ -35,7 +35,7 @@ class AdminProductResource extends JsonResource
             'is_featured' => $this->is_featured,
             'sold_count' => $this->sold_count,
             'image' => $this->whenLoaded('primaryImage', fn () => $this->primaryImage?->url()),
-            'images' => $this->whenLoaded('images', fn () => $this->images->map(fn ($i) => [
+            'images' => $this->whenLoaded('images', fn () => $this->images->reject->isMissing()->values()->map(fn ($i) => [
                 'id' => $i->id, 'url' => $i->url(), 'alt' => $i->alt, 'is_primary' => $i->is_primary,
             ])),
             'variants' => $this->whenLoaded('variants', fn () => VariantResource::collection($this->variants)),

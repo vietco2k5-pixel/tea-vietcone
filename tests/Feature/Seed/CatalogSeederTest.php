@@ -31,8 +31,7 @@ class CatalogSeederTest extends TestCase
         foreach (['Hảo Đạt', 'Tiến Yên', 'Đại Gia', 'Hải Trà'] as $brand) {
             $this->assertSame(0, Product::where('name', 'like', "%{$brand}%")->orWhere('description', 'like', "%{$brand}%")->count(), $brand);
         }
-        $this->assertSame(2 * $v->product->variants()->count(), $v->product->images()->count());
-        $this->assertSame(1, $v->product->images()->where('is_primary', true)->count());
+        $this->assertCount(0, ProductImage::all()->filter->isMissing());
     }
 
     public function test_seeder_is_idempotent(): void

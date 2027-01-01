@@ -7,6 +7,7 @@ use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductVariant;
 use App\Domain\Inventory\InventoryService;
 use App\Domain\Inventory\StockLevel;
+use App\Support\StaticImage;
 use App\Support\VietnameseText;
 use Illuminate\Database\Seeder;
 
@@ -55,6 +56,9 @@ class CatalogSeeder extends Seeder
                 }
 
                 foreach ($v['images'] as $i => $file) {
+                    if (! StaticImage::exists("products/{$file}")) {
+                        continue;
+                    }
                     $product->images()->firstOrCreate(['disk' => 'static', 'path' => "products/{$file}"], [
                         'alt' => $product->name.' '.$v['weight_g'].'g',
                         'is_primary' => $sort === 1 && $i === 0,

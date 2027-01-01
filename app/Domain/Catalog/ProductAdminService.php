@@ -173,6 +173,8 @@ class ProductAdminService
     private function attachImage(Product $product, string $disk, string $path, ?string $alt): ProductImage
     {
         return DB::transaction(function () use ($product, $disk, $path, $alt) {
+            // Ảnh cũ đã gỡ khỏi repo không giữ chỗ ảnh chính của ảnh mới.
+            $product->images()->where('disk', 'static')->get()->filter->isMissing()->each->delete();
             $isFirst = ! $product->images()->exists();
             $image = $product->images()->create([
                 'disk' => $disk, 'path' => $path, 'alt' => $alt, 'is_primary' => $isFirst,

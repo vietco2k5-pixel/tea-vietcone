@@ -14,11 +14,18 @@ class ProductImage extends Model
         return ['is_primary' => 'boolean'];
     }
 
-    /** Ảnh dữ liệu mẫu nằm sẵn trong public/images (disk "static"); ảnh tải lên xem MediaImage. */
-    public function url(): string
+    /** Ảnh trong repo nằm ở public/images (disk "static"); ảnh tải lên xem MediaImage. File trong repo đã bị gỡ thì trả null. */
+    public function url(): ?string
     {
-        return $this->disk === 'static'
-            ? StaticImage::url($this->path)
-            : MediaImage::urlFor($this->disk, $this->path);
+        if ($this->disk !== 'static') {
+            return MediaImage::urlFor($this->disk, $this->path);
+        }
+
+        return $this->isMissing() ? null : StaticImage::url($this->path);
+    }
+
+    public function isMissing(): bool
+    {
+        return $this->disk === 'static' && ! StaticImage::exists($this->path);
     }
 }
