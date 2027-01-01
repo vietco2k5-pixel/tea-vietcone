@@ -10,7 +10,7 @@ watch(() => props.images, () => (current.value = 0));
 <template>
   <div>
     <div class="aspect-square overflow-hidden rounded-[var(--radius-card)] bg-leaf-100">
-      <img v-if="images[current]" :src="images[current].url" :alt="images[current].alt || name" class="size-full object-cover" />
+      <img v-if="images[current]" :src="images[current].url" :alt="images[current].alt || name" class="size-full object-contain" />
       <div v-else class="grid size-full place-items-center bg-sun-500"><TeaArt name="bud" :size="160" /></div>
     </div>
     <div v-if="images.length > 1" class="mt-3 flex gap-3">

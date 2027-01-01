@@ -18,20 +18,31 @@ class CatalogSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_seeder_creates_40_variants_with_stock_and_no_old_brands(): void
+    public function test_seeder_creates_48_products_with_own_code_images_and_full_information(): void
     {
         $this->seed(CatalogSeeder::class);
 
-        $this->assertSame(40, ProductVariant::count());
-        $this->assertGreaterThanOrEqual(25, Product::count());
-        $this->assertSame(40, StockMovement::where('type', 'receive')->count());
+        $products = Product::with(['variants', 'images'])->get();
+        $this->assertCount(48, $products);
+        $this->assertSame(48, StockMovement::where('type', 'receive')->count());
+        $this->assertSame(104, ProductImage::count());
+        $this->assertCount(0, ProductImage::all()->filter->isMissing());
+        foreach ($products as $p) {
+            $sku = $p->variants->sole()->sku;
+            $this->assertNotEmpty($p->images, $sku);
+            $this->assertSame(1, $p->images->where('is_primary', true)->count(), $sku);
+            foreach ($p->images as $i) {
+                $this->assertStringStartsWith("products/{$sku}-", $i->path);
+            }
+            foreach (['short_description', 'description', 'brewing_guide', 'storage_guide', 'purposes'] as $f) {
+                $this->assertNotEmpty($p->$f, "{$sku} {$f}");
+            }
+            $this->assertDoesNotMatchRegularExpression('/Hảo Đạt|Tiến Yên|Đại Gia|Hải Trà|ung thư|phóng xạ/u', $p->name.$p->description);
+        }
         $v = ProductVariant::where('sku', 'TC001')->with('stock')->sole();
         $this->assertSame(60000, $v->price);
         $this->assertSame(91, $v->stock->on_hand);
-        foreach (['Hảo Đạt', 'Tiến Yên', 'Đại Gia', 'Hải Trà'] as $brand) {
-            $this->assertSame(0, Product::where('name', 'like', "%{$brand}%")->orWhere('description', 'like', "%{$brand}%")->count(), $brand);
-        }
-        $this->assertCount(0, ProductImage::all()->filter->isMissing());
+        $this->assertSame(1350000, ProductVariant::where('sku', 'TC046')->sole()->price);
     }
 
     public function test_seeder_is_idempotent(): void

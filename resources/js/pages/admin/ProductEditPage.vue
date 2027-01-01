@@ -96,7 +96,7 @@ async function saveVariant() {
   });
   if (ok) {
     editingVariant.value = null;
-    ui.toast('Đã lưu biến thể.');
+    ui.toast('Đã lưu mã sản phẩm.');
     reloadParts();
   }
 }
@@ -225,12 +225,12 @@ async function removeImage(imageId: number) {
   <template v-if="product">
     <section class="mt-10" aria-labelledby="variants-title">
       <div class="flex items-center justify-between">
-        <h2 id="variants-title" class="text-2xl">Biến thể</h2>
-        <button class="btn-secondary" data-test="variant-new" @click="editVariant()"><Icon name="plus" :size="18" />Thêm biến thể</button>
+        <h2 id="variants-title" class="text-2xl">Mã, khối lượng và giá</h2>
+        <button class="btn-secondary" data-test="variant-new" @click="editVariant()"><Icon name="plus" :size="18" />Thêm mã</button>
       </div>
-      <p v-if="!product.variants?.length" class="mt-2 text-sm text-sun-600">Sản phẩm cần ít nhất một biến thể đang bán để hiện trên cửa hàng.</p>
+      <p v-if="!product.variants?.length" class="mt-2 text-sm text-sun-600">Sản phẩm cần ít nhất một mã đang bán để hiện trên cửa hàng.</p>
       <form v-if="editingVariant !== null" class="card mt-4 grid gap-3 p-5 ring-1 ring-paper-200 sm:grid-cols-3" novalidate @submit.prevent="saveVariant">
-        <TextField id="sku" v-model="variantForm.data.sku" label="SKU" :error="variantForm.errors.value.sku" required />
+        <TextField id="sku" v-model="variantForm.data.sku" label="Mã sản phẩm" :error="variantForm.errors.value.sku" required />
         <div>
           <label class="label" for="weight_g">Khối lượng (g)</label>
           <input id="weight_g" v-model.number="variantForm.data.weight_g" type="number" min="1" class="field" data-test="field-weight_g" />
@@ -256,13 +256,13 @@ async function removeImage(imageId: number) {
         </div>
         <p v-if="variantForm.message.value" class="field-error sm:col-span-3">{{ variantForm.message.value }}</p>
         <div class="flex gap-2 sm:col-span-3">
-          <button type="submit" class="btn-primary" :disabled="variantForm.busy.value" data-test="variant-save">Lưu biến thể</button>
+          <button type="submit" class="btn-primary" :disabled="variantForm.busy.value" data-test="variant-save">Lưu mã</button>
           <button type="button" class="btn-ghost" @click="editingVariant = null">Hủy</button>
         </div>
       </form>
       <div class="card mt-4 overflow-x-auto ring-1 ring-paper-200">
         <table class="w-full min-w-[560px] text-sm">
-          <thead class="bg-leaf-50 text-left text-ink-muted"><tr><th class="px-4 py-3">SKU</th><th class="px-4 py-3">Quy cách</th><th class="px-4 py-3 text-right">Giá</th><th class="px-4 py-3 text-right">Tồn / Khả dụng</th><th class="px-4 py-3">Trạng thái</th><th /></tr></thead>
+          <thead class="bg-leaf-50 text-left text-ink-muted"><tr><th class="px-4 py-3">Mã</th><th class="px-4 py-3">Quy cách</th><th class="px-4 py-3 text-right">Giá</th><th class="px-4 py-3 text-right">Tồn / Khả dụng</th><th class="px-4 py-3">Trạng thái</th><th /></tr></thead>
           <tbody class="divide-y divide-paper-200">
             <tr v-for="v in product.variants" :key="v.id">
               <td class="px-4 py-3 font-mono text-xs">{{ v.sku }}</td>
