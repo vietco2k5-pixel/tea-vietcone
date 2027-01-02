@@ -1,5 +1,6 @@
-"""Tạo ảnh minh họa thống nhất cho sản phẩm và danh mục (không dùng ảnh của bên thứ ba).
+"""Tạo ảnh minh họa thống nhất cho sản phẩm (không dùng ảnh của bên thứ ba).
 
+Ảnh danh mục và banner lấy từ ảnh thật, xem make_site_images.py.
 Cách dùng: python3 tools/make_product_images.py database/data/catalog.json public/images
 Ảnh sản phẩm: products/<SKU>-01.jpg (bao bì), products/<SKU>-02.jpg (chén trà). Người dùng có thể chép đè ảnh chụp thật cùng tên.
 """
@@ -172,23 +173,9 @@ def cup(product, variant, out):
     img.resize((900, 900), Image.LANCZOS).save(out, 'JPEG', quality=72, optimize=True, progressive=True)
 
 
-def category_tile(tea_type, label, out):
-    """Ảnh vuông cho danh mục: gói chè nằm nghiêng trên nền chè khô hoặc nền màu."""
-    if tea_type in ('moc_cau', 'dinh'):
-        img = tea_bed((S, S), 5200, tea_type)
-    else:
-        img = Image.new('RGB', (S, S), BACKDROP[tea_type])
-        d = ImageDraw.Draw(img)
-        d.polygon([(0, S), (0, 760), (S, 420), (S, S)], fill=shade(BACKDROP[tea_type], -26))
-        dry_tea(d, (-40, 900, S + 40, S + 40), 1100, tea_type)
-    draw_package(img, tea_type, '', tea_type in ('dinh', 'tuyen_chon'), S / 2, 590, 0.98, {'moc_cau': 12, 'dinh': -10, 'non_tom': -7, 'dac_san': 8, 'tuyen_chon': 6}[tea_type])
-    img.resize((900, 900), Image.LANCZOS).save(out, 'JPEG', quality=78, optimize=True, progressive=True)
-
-
 def main(catalog_path, out_dir):
     out = Path(out_dir)
     (out / 'products').mkdir(parents=True, exist_ok=True)
-    (out / 'categories').mkdir(parents=True, exist_ok=True)
     catalog = json.loads(Path(catalog_path).read_text(encoding='utf-8'))
     n = 0
     for p in catalog['products']:
@@ -196,9 +183,7 @@ def main(catalog_path, out_dir):
             package(p, v, out / 'products' / f"{v['sku']}-01.jpg")
             cup(p, v, out / 'products' / f"{v['sku']}-02.jpg")
             n += 2
-    for c in catalog['categories']:
-        category_tile(c['tea_type'], c['name'], out / 'categories' / f"{c['tea_type']}.jpg")
-    print(f'Đã tạo {n} ảnh sản phẩm, {len(catalog["categories"])} ảnh danh mục')
+    print(f'Đã tạo {n} ảnh sản phẩm')
 
 
 if __name__ == '__main__':

@@ -32,7 +32,7 @@ test('fr13 fr14 fr15 tạo danh mục, sản phẩm 2 biến thể, nhập kho r
   await page.locator('[data-test="field-category_id"]').selectOption({ label: categoryName });
   await page.locator('[data-test="field-status"]').selectOption('active');
   // Hai ảnh từ máy và một mục truy xuất nguồn gốc, nhập ngay khi thêm sản phẩm.
-  await page.locator('[data-test="images-file"]').setInputFiles(['public/images/tro-ly-che.jpg', 'public/images/categories/dinh.jpg']);
+  await page.locator('[data-test="images-file"]').setInputFiles(['public/images/categories/moc_cau.jpg', 'public/images/categories/dinh.jpg']);
   await expect(page.locator('[data-test="product-images"] li')).toHaveCount(2);
   await page.locator('[data-test="trace-material"]').click();
   await page.getByLabel('Vùng trồng', { exact: true }).fill('Đồi chè Hồng Thái');

@@ -14,7 +14,7 @@ const prompts = [
 <template>
   <section class="grid bg-tea-900 text-white lg:grid-cols-2" aria-labelledby="ai-title">
     <div class="h-64 overflow-hidden sm:h-96 lg:h-auto lg:min-h-[620px]">
-      <img src="/images/tro-ly-che.jpg" alt="Chén chè móc câu đặt trên chè khô" loading="lazy" class="size-full object-cover" />
+      <img src="/images/banners/tro-ly.webp" alt="Chén nước chè vàng xanh đặt giữa những búp chè khô" loading="lazy" class="size-full object-cover" />
     </div>
     <div class="flex flex-col justify-center px-4 py-12 sm:px-10 lg:px-16">
       <h2 id="ai-title" class="max-w-xl text-3xl text-white sm:text-[2.6rem]">Kể cho trợ lý nghe bạn cần gì, trợ lý chọn chè giúp bạn</h2>
