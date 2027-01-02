@@ -101,7 +101,7 @@ async function place() {
     const res = await api.postWithHeaders<{ data: Order }>('/orders', {
       address_id: addressId.value, payment_method: method.value, ...selection.value, note: note.value || undefined, expected_total: preview.value.total,
     }, { 'Idempotency-Key': idempotencyKey });
-    await cart.load();
+    cart.load().catch(() => undefined); // đơn đã tạo: làm mới giỏ lỗi cũng không được báo là đặt hàng lỗi
     const o = res.data;
     router.replace(o.status === 'pending_payment' ? `/thanh-toan/${o.order_code}` : `/tai-khoan/don-hang/${o.order_code}?moi=1`);
   } catch (e) {

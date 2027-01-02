@@ -21,10 +21,13 @@ const open = ref<Detail | null>(null);
 
 async function load() {
   loading.value = true;
-  const r = await api.get<{ data: Row[]; meta: typeof meta.value }>('/admin/advisor/sessions', { page: page.value, mode: mode.value || undefined });
-  rows.value = r.data;
-  meta.value = r.meta;
-  loading.value = false;
+  try {
+    const r = await api.get<{ data: Row[]; meta: typeof meta.value }>('/admin/advisor/sessions', { page: page.value, mode: mode.value || undefined });
+    rows.value = r.data;
+    meta.value = r.meta;
+  } finally {
+    loading.value = false;
+  }
 }
 async function show(id: number) {
   open.value = (await api.get<{ data: Detail }>(`/admin/advisor/sessions/${id}`)).data;

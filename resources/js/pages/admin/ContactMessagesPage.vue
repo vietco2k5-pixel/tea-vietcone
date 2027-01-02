@@ -7,8 +7,11 @@ interface Msg { id: number; name: string; email: string; phone: string | null; m
 const rows = ref<Msg[]>([]);
 const loading = ref(true);
 onMounted(async () => {
-  rows.value = (await api.get<{ data: Msg[] }>('/admin/contact-messages')).data;
-  loading.value = false;
+  try {
+    rows.value = (await api.get<{ data: Msg[] }>('/admin/contact-messages')).data;
+  } finally {
+    loading.value = false;
+  }
 });
 async function handled(m: Msg) {
   const r = await api.post<{ data: Msg }>(`/admin/contact-messages/${m.id}/handled`);

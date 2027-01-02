@@ -22,10 +22,13 @@ const lowOnly = ref(route.query.low_stock === '1');
 
 async function load() {
   loading.value = true;
-  const r = await api.get<{ data: Row[]; meta: typeof meta.value }>('/admin/inventory', { q: route.query.q as string, low_stock: route.query.low_stock as string, page: route.query.page as string });
-  rows.value = r.data;
-  meta.value = r.meta;
-  loading.value = false;
+  try {
+    const r = await api.get<{ data: Row[]; meta: typeof meta.value }>('/admin/inventory', { q: route.query.q as string, low_stock: route.query.low_stock as string, page: route.query.page as string });
+    rows.value = r.data;
+    meta.value = r.meta;
+  } finally {
+    loading.value = false;
+  }
 }
 watch(() => route.query, load, { immediate: true });
 const apply = () => router.replace({ query: { q: q.value || undefined, low_stock: lowOnly.value ? '1' : undefined } });

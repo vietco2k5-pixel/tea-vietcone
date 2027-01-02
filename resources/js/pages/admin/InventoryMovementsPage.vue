@@ -16,10 +16,13 @@ const page = ref(1);
 
 async function load() {
   loading.value = true;
-  const r = await api.get<{ data: Mv[]; meta: typeof meta.value }>(`/admin/inventory/${route.params.variantId}/movements`, { page: page.value });
-  rows.value = r.data;
-  meta.value = r.meta;
-  loading.value = false;
+  try {
+    const r = await api.get<{ data: Mv[]; meta: typeof meta.value }>(`/admin/inventory/${route.params.variantId}/movements`, { page: page.value });
+    rows.value = r.data;
+    meta.value = r.meta;
+  } finally {
+    loading.value = false;
+  }
 }
 watch([() => route.params.variantId, page], load, { immediate: true });
 </script>

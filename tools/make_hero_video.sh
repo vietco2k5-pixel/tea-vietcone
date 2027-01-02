@@ -9,7 +9,7 @@ out="$(cd "$(dirname "$0")/.." && pwd)/resources/media/hero"
 mkdir -p "$out"
 ff() { ffmpeg -hide_banner -loglevel error -y "$@"; }
 
-prep="fps=30,scale=1600:900:force_original_aspect_ratio=increase:flags=lanczos,crop=1600:900,setsar=1"
+prep="fps=24,scale=1280:720:force_original_aspect_ratio=increase:flags=lanczos,crop=1280:720,setsar=1"
 if [ "$start" = 0 ]; then
   graph="[0:v]$prep,format=yuv420p[v]"
 else
@@ -18,7 +18,7 @@ else
     [tail][head]xfade=transition=fade:duration=$fade:offset=$(awk -v t="$tail" -v f="$fade" 'BEGIN{print t-f-0.04}'),format=yuv420p[v]"
 fi
 ff -i "$src" -an -map_metadata -1 -filter_complex "$graph" -map "[v]" -c:v libx264 -profile:v high -preset slow \
-  -crf 26 -maxrate 2100k -bufsize 4200k -g 60 -movflags +faststart "$out/may-tinh.mp4"
+  -crf 29 -maxrate 900k -bufsize 1800k -g 48 -movflags +faststart "$out/may-tinh.mp4"
 ff -i "$out/may-tinh.mp4" -frames:v 1 -q:v 4 "$out/may-tinh.jpg"
 ff -ss "$photo" -i "$src" -frames:v 1 -vf "scale=1600:-2:flags=lanczos" -q:v 4 "$out/dien-thoai.jpg"
 ls -lh "$out"

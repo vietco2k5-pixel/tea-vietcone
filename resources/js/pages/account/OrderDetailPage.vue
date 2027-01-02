@@ -67,7 +67,7 @@ async function run(fn: () => Promise<unknown>, done: string) {
     await fn();
     ui.toast(done);
     cancelOpen.value = methodOpen.value = returnOpen.value = false;
-    await load();
+    await load().catch(() => undefined);
   } catch (e) {
     error.value = e instanceof ValidationError ? (Object.values(e.errors)[0]?.[0] ?? e.message) : (e as Error).message;
   } finally {

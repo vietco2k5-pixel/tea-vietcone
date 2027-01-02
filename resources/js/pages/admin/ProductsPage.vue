@@ -20,11 +20,14 @@ const status = ref((route.query.status as string) ?? '');
 
 async function load() {
   loading.value = true;
-  const r = await api.get<{ data: Row[]; meta: typeof meta.value }>('/admin/products', { q: route.query.q as string, status: route.query.status as string, page: route.query.page as string });
-  rows.value = r.data;
-  meta.value = r.meta;
-  picked.value = [];
-  loading.value = false;
+  try {
+    const r = await api.get<{ data: Row[]; meta: typeof meta.value }>('/admin/products', { q: route.query.q as string, status: route.query.status as string, page: route.query.page as string });
+    rows.value = r.data;
+    meta.value = r.meta;
+    picked.value = [];
+  } finally {
+    loading.value = false;
+  }
 }
 watch(() => route.query, load, { immediate: true });
 const apply = () => router.replace({ query: { q: q.value || undefined, status: status.value || undefined } });

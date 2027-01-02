@@ -17,14 +17,17 @@ const page = ref(1);
 
 async function load() {
   loading.value = true;
-  const r = await api.get<{ data: Log[]; meta: typeof meta.value }>('/admin/audit-logs', { action: action.value, page: page.value });
-  rows.value = r.data;
-  meta.value = r.meta;
-  loading.value = false;
+  try {
+    const r = await api.get<{ data: Log[]; meta: typeof meta.value }>('/admin/audit-logs', { action: action.value, page: page.value });
+    rows.value = r.data;
+    meta.value = r.meta;
+  } finally {
+    loading.value = false;
+  }
 }
+watch(action, () => (page.value = 1)); // đặt trước để đổi bộ lọc chỉ tải một lần, từ trang 1
 watch([action, page], load, { immediate: true });
-watch(action, () => (page.value = 1));
-const summary = (c: Record<string, unknown> | null) => (c ? Object.entries(c).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join('; ') : '');
+const summary = (c: Record<string, unknown> | null) => (c ? Object.entries(c).map(([k, v]) => `${k}: ${v === null || v === '' ? '(trống)' : typeof v === 'object' ? JSON.stringify(v) : v}`).join('; ') : '');
 </script>
 
 <template>
