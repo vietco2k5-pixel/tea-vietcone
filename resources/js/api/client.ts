@@ -11,12 +11,25 @@ export class ValidationError extends ApiError {
   }
 }
 
+/** Thông báo mặc định tiếng Anh của Laravel → câu tiếng Việt cho khách. Thông báo nghiệp vụ của cửa hàng giữ nguyên. */
+function friendly(status: number, message?: string): string {
+  if (status === 429 && (!message || message === 'Too Many Attempts.')) return 'Bạn thao tác hơi nhanh, đợi một phút rồi thử lại nhé.';
+  if (message === 'Unauthenticated.') return 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.';
+  if (message === 'CSRF token mismatch.') return 'Phiên làm việc đã hết hạn, hãy tải lại trang rồi thử lại.';
+  if (status === 404 && (!message || /^(No query results|The route)/.test(message))) return 'Không tìm thấy dữ liệu này.';
+  if (status >= 500 && (!message || message === 'Server Error' || message === 'Service Unavailable')) return 'Hệ thống đang bận, vui lòng thử lại sau ít phút.';
+  return message || 'Đã có lỗi xảy ra, vui lòng thử lại.';
+}
+const offline = () => new ApiError(0, 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.', 'offline');
+
 type Params = Record<string, string | number | boolean | null | undefined | (string | number)[]>;
 type Handler = (e: ApiError) => void;
 
 const BASE = '/api/v1';
 let csrfReady: Promise<void> | null = null;
 const handlers: Handler[] = [];
+/** Lệnh đăng xuất đang chạy nền: các thao tác ghi khác phải chờ xong để không dùng nhầm phiên cũ. */
+let closing: Promise<unknown> | null = null;
 
 export function resetCsrf() {
   csrfReady = null;
@@ -35,7 +48,13 @@ function readCookie(name: string): string | null {
 /** Mọi phản hồi của máy chủ đều kèm cookie XSRF-TOKEN mới nhất, nên chỉ xin riêng khi chưa có hoặc khi máy chủ báo hết hạn (419). */
 function ensureCsrf(refresh: boolean): Promise<void> {
   if (!refresh && readCookie('XSRF-TOKEN')) return Promise.resolve();
-  csrfReady ??= fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' }).then(() => undefined);
+  csrfReady ??= fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' }).then(
+    () => undefined,
+    () => {
+      csrfReady = null; // mất mạng: lần sau xin lại, không giữ kết quả hỏng
+      throw offline();
+    },
+  );
   return csrfReady;
 }
 
@@ -50,8 +69,9 @@ export function buildQuery(params?: Params): string {
   return s ? `?${s}` : '';
 }
 
-async function request<T>(method: string, url: string, body?: unknown, params?: Params, retried = false, extra: Record<string, string> = {}): Promise<T> {
+async function request<T>(method: string, url: string, body?: unknown, params?: Params, retried = false, extra: Record<string, string> = {}, init: RequestInit = {}): Promise<T> {
   const write = method !== 'GET';
+  if (write && closing && !init.keepalive) await closing;
   if (write) await ensureCsrf(retried);
   const headers: Record<string, string> = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', ...extra };
   const xsrf = readCookie('XSRF-TOKEN');
@@ -63,24 +83,36 @@ async function request<T>(method: string, url: string, body?: unknown, params?: 
     payload = JSON.stringify(body);
   }
 
-  const res = await fetch(BASE + url + buildQuery(params), { method, headers, body: payload, credentials: 'same-origin' });
+  const res = await fetch(BASE + url + buildQuery(params), { method, headers, body: payload, credentials: 'same-origin', ...init }).catch(() => {
+    throw offline();
+  });
 
   if (res.status === 419 && !retried) {
     resetCsrf();
-    return request<T>(method, url, body, params, true, extra);
+    return request<T>(method, url, body, params, true, extra, init);
   }
   if (res.status === 204) return undefined as T;
 
   const data = await res.json().catch(() => ({}));
   if (res.ok) return data as T;
 
-  const message = (data as { message?: string }).message || 'Đã có lỗi xảy ra, vui lòng thử lại.';
+  const message = friendly(res.status, (data as { message?: string }).message);
   const err =
     res.status === 422
       ? new ValidationError(message, (data as { errors?: Record<string, string[]> }).errors ?? {})
       : new ApiError(res.status, message, (data as { code?: string }).code, data);
   handlers.forEach((h) => h(err));
   throw err;
+}
+
+/** Kết thúc phiên ở chế độ nền: `keepalive` giữ yêu cầu chạy tiếp kể cả khi khách đóng hoặc tải lại trang. */
+export function closeSession(): Promise<void> {
+  const p = request<void>('POST', '/auth/logout', {}, undefined, false, {}, { keepalive: true, priority: 'high' });
+  const settled = p.catch(() => undefined).finally(() => {
+    if (closing === settled) closing = null;
+  });
+  closing = settled;
+  return p;
 }
 
 export const api = {

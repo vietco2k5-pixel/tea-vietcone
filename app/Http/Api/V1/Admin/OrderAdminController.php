@@ -25,7 +25,8 @@ class OrderAdminController
                 $q->where($f, $v);
             }
         }
-        if ($s = trim((string) $request->query('q'))) {
+        $s = $request->query('q');
+        if (is_string($s) && ($s = trim($s)) !== '') {
             $q->where(fn ($w) => $w->where('order_code', 'like', "%{$s}%")->orWhere('recipient_name', 'like', "%{$s}%")->orWhere('recipient_phone', 'like', "%{$s}%"));
         }
 

@@ -71,4 +71,18 @@ describe('api client', () => {
     await api.get('/products', { q: 'móc câu', page: 2, empty: '', none: undefined });
     expect(String(fetchMock.mock.calls[0][0])).toBe('/api/v1/products?q=m%C3%B3c+c%C3%A2u&page=2');
   });
+
+  it('đổi thông báo tiếng Anh mặc định và lỗi mạng sang tiếng Việt, giữ thông báo của cửa hàng', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    const said = (status: number, message: string) => {
+      fetchMock.mockImplementationOnce(() => res(status, { message }));
+      return api.get('/x').catch((e: ApiError) => e.message);
+    };
+    expect(await said(429, 'Too Many Attempts.')).toContain('đợi một phút');
+    expect(await said(500, 'Server Error')).toContain('Hệ thống đang bận');
+    expect(await said(401, 'Unauthenticated.')).toContain('đăng nhập lại');
+    expect(await said(429, 'Còn 3 lần thử')).toBe('Còn 3 lần thử');
+    fetchMock.mockImplementationOnce(() => Promise.reject(new TypeError('Failed to fetch')));
+    await expect(api.get('/x')).rejects.toMatchObject({ status: 0, message: expect.stringContaining('Không kết nối được') });
+  });
 });

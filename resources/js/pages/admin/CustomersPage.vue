@@ -23,10 +23,13 @@ const busy = ref(false);
 
 async function load() {
   loading.value = true;
-  const r = await api.get<{ data: Customer[]; meta: typeof meta.value }>('/admin/customers', { q: route.query.q as string, status: route.query.status as string, page: route.query.page as string });
-  rows.value = r.data;
-  meta.value = r.meta;
-  loading.value = false;
+  try {
+    const r = await api.get<{ data: Customer[]; meta: typeof meta.value }>('/admin/customers', { q: route.query.q as string, status: route.query.status as string, page: route.query.page as string });
+    rows.value = r.data;
+    meta.value = r.meta;
+  } finally {
+    loading.value = false;
+  }
 }
 watch(() => route.query, load, { immediate: true });
 const apply = () => router.replace({ query: { q: q.value || undefined, status: status.value || undefined } });

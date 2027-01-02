@@ -1,6 +1,6 @@
 # Đầu trang chủ
 
-- `may-tinh.mp4`: video cho máy có chuột, 1600×900, nên dưới 4 MB
+- `may-tinh.mp4`: video cho máy có chuột, 1280×720, nên dưới 2 MB (video nặng làm các thao tác khác trên trang chủ chậm theo)
 - `may-tinh.jpg`: khung hình đầu của video, hiện trong lúc chờ video
 - `dien-thoai.jpg`: ảnh cho điện thoại và máy tính bảng (không tải video)
 

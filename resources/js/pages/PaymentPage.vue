@@ -21,18 +21,20 @@ const error = ref('');
 const busy = ref(false);
 const expired = ref(false);
 let poll: ReturnType<typeof setInterval> | undefined;
+let left = false; // khách đã sang trang khác: câu trả lời đến muộn không được kéo họ về trang đơn
 
 const detailUrl = computed(() => `/tai-khoan/don-hang/${code}`);
 
 async function load() {
   order.value = (await api.get<{ data: Order }>(`/orders/${encodeURIComponent(code)}`)).data;
+  if (left) return;
   if (order.value.status !== 'pending_payment') {
     router.replace(detailUrl.value);
     return;
   }
   if (order.value.payment_method === 'vietqr') {
     await start(); // phát (hoặc lấy lại) mã QR
-    poll ??= setInterval(checkPaid, 5000);
+    if (!left) poll ??= setInterval(checkPaid, 5000);
   }
 }
 
@@ -44,6 +46,7 @@ async function checkPaid() {
   if (expired.value) return clearInterval(poll);
   try {
     const o = (await api.post<{ data: { status: string; payment_status: string } }>(`/orders/${encodeURIComponent(code)}/payments/check`)).data;
+    if (left) return;
     if (o.status !== 'pending_payment') {
       qrUrl.value = null;
       clearInterval(poll);
@@ -75,7 +78,10 @@ async function copy(text: string, what: string) {
 }
 
 onMounted(() => load().catch((e) => (error.value = (e as Error).message)));
-onBeforeUnmount(() => clearInterval(poll));
+onBeforeUnmount(() => {
+  left = true;
+  clearInterval(poll);
+});
 </script>
 
 <template>

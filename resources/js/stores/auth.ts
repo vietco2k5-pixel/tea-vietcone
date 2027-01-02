@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
-import { api, ApiError, resetCsrf } from '@/api/client';
+import { api, ApiError, closeSession, resetCsrf } from '@/api/client';
 import type { User } from '@/types';
 import { useCartStore } from './cart';
 
@@ -31,16 +31,26 @@ export const useAuthStore = defineStore('auth', () => {
     return (await api.post<{ data: User }>('/auth/register', payload)).data;
   }
 
+  /**
+   * Giao diện về trạng thái khách ngay, lệnh đăng xuất gửi nền: trang cửa hàng đang tải ảnh và video
+   * có thể làm yêu cầu này chậm vài giây. Máy chủ không nhận được thì khôi phục để khách biết mình vẫn đang đăng nhập.
+   */
   async function logout() {
+    const before = user.value;
+    const cart = useCartStore();
+    user.value = null;
+    cart.reset();
     try {
-      await api.post('/auth/logout');
+      await closeSession();
     } catch (e) {
       // Phiên đã hết hạn thì coi như đã đăng xuất.
-      if (!(e instanceof ApiError && e.status === 401)) throw e;
+      if (!(e instanceof ApiError && e.status === 401)) {
+        user.value = before;
+        cart.load().catch(() => undefined);
+        throw e;
+      }
     }
-    user.value = null;
     resetCsrf();
-    useCartStore().reset();
   }
 
   return { user, loaded, isAdmin, isVerified, fetchMe, login, register, logout };

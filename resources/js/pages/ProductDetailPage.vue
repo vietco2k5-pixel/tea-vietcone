@@ -22,20 +22,30 @@ const cart = useCartStore();
 const product = ref<ProductDetail | null>(null);
 const related = ref<Card[]>([]);
 const notFound = ref(false);
+const failed = ref(false);
 const buying = ref<{ variantId: number; quantity: number } | null>(null);
 
+let latest = '';
 async function load(slug: string) {
-  notFound.value = false;
+  latest = slug; // bấm nhanh qua nhiều sản phẩm: chỉ nhận kết quả của sản phẩm sau cùng
+  notFound.value = failed.value = false;
+  related.value = [];
   product.value = null;
   buying.value = null;
   try {
-    product.value = (await api.get<{ data: ProductDetail }>(`/products/${encodeURIComponent(slug)}`)).data;
+    const { data } = await api.get<{ data: ProductDetail }>(`/products/${encodeURIComponent(slug)}`);
+    if (latest !== slug) return;
+    product.value = data;
     document.title = `${product.value.name} | Chè Thái Nguyên`;
-    related.value = (await api.get<{ data: Card[] }>(`/products/${encodeURIComponent(slug)}/related`)).data;
   } catch (e) {
+    if (latest !== slug) return;
     if (e instanceof ApiError && e.status === 404) notFound.value = true;
-    else throw e;
+    else failed.value = true;
+    return;
   }
+  // Sản phẩm liên quan chỉ là phần phụ: tải lỗi thì ẩn, không ảnh hưởng trang.
+  const more = await api.get<{ data: Card[] }>(`/products/${encodeURIComponent(slug)}/related`).catch(() => null);
+  if (more && latest === slug) related.value = more.data;
 }
 watch(() => route.params.slug as string, (s) => s && load(s), { immediate: true });
 
@@ -54,6 +64,12 @@ async function onAdd(e: { variantId: number; quantity: number }) {
 
 <template>
   <NotFoundPage v-if="notFound" />
+  <div v-else-if="failed" class="container-page py-16">
+    <div class="card p-8 text-center">
+      <p>Không tải được sản phẩm. Kiểm tra kết nối mạng rồi thử lại.</p>
+      <button type="button" class="btn-secondary mt-4" @click="load(route.params.slug as string)">Tải lại</button>
+    </div>
+  </div>
   <div v-else-if="!product" class="container-page grid gap-10 py-10 lg:grid-cols-2" aria-busy="true">
     <div class="aspect-square animate-pulse rounded-[var(--radius-card)] bg-leaf-100" />
     <div class="space-y-4">

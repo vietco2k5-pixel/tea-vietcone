@@ -136,6 +136,7 @@ class AdminOrderFlowTest extends TestCase
         $this->actingAs($this->admin)->getJson('/api/v1/admin/orders?status=pending_confirmation')->assertOk()
             ->assertJsonCount(1, 'data')->assertJsonPath('data.0.order_code', $o->order_code);
         $this->actingAs($this->admin)->getJson('/api/v1/admin/orders?q='.$o->order_code)->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/admin/orders?q[]=a')->assertOk();
         $this->actingAs($this->admin)->getJson("/api/v1/admin/orders/{$o->order_code}")->assertOk()->assertJsonPath('data.customer.email', $o->user->email);
         $this->assertSame(OrderStatus::PendingConfirmation, $o->fresh()->status);
     }

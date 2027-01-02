@@ -23,8 +23,11 @@ const { data, errors, message, busy, submit } = useForm(blank());
 
 async function load() {
   loading.value = true;
-  rows.value = (await api.get<{ data: Entry[] }>('/admin/tea-knowledge')).data;
-  loading.value = false;
+  try {
+    rows.value = (await api.get<{ data: Entry[] }>('/admin/tea-knowledge')).data;
+  } finally {
+    loading.value = false;
+  }
 }
 onMounted(load);
 

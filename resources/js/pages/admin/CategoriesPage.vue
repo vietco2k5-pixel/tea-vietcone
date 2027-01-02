@@ -19,8 +19,11 @@ const { data, errors, message, busy, submit } = useForm({ name: '', slug: '', de
 
 async function load() {
   loading.value = true;
-  rows.value = (await api.get<{ data: Cat[] }>('/admin/categories')).data;
-  loading.value = false;
+  try {
+    rows.value = (await api.get<{ data: Cat[] }>('/admin/categories')).data;
+  } finally {
+    loading.value = false;
+  }
 }
 onMounted(load);
 
